@@ -2,7 +2,7 @@
 
 ## Modelo
 
-Frontend React compilado y prerenderizado a archivos estáticos. Sin backend ni base de datos en el MVP.
+Frontend React compilado y prerenderizado a archivos estáticos. Sin backend ni base de datos.
 
 ```text
 React + MDX + datos + SVG + imágenes
@@ -64,7 +64,6 @@ src/
 public/
 ├── images/
 ├── og/
-└── cv.pdf                # solo si se publica
 assets/                   # originales; no necesariamente públicos
 scripts/
 tests/

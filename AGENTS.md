@@ -2,9 +2,9 @@
 
 ## Misión
 
-Construir `galimberti.dev` de forma **agentica y verificable**. Emilio define qué feature se trabaja; no está estudiando frontend ni quiere tener que revisar cada decisión técnica o visual.
+Construir `galimberti.dev` de forma **agentica y verificable**. Emilio define qué feature se trabaja.
 
-El agente debe investigar, implementar, ejecutar, probar e inspeccionar el resultado con autonomía, dentro de las decisiones documentadas. No convertir cada detalle de frontend en una pregunta para el usuario.
+El agente debe investigar, implementar, ejecutar, probar e inspeccionar el resultado con autonomía, dentro de las decisiones documentadas. 
 
 ## Inicio obligatorio de cada sesión
 
@@ -15,6 +15,16 @@ El agente debe investigar, implementar, ejecutar, probar e inspeccionar el resul
 5. Ejecutar `git status --short --branch` y revisar cambios existentes antes de editar.
 6. Si existe `package.json`, revisar sus scripts y dependencias; no asumir comandos ni versiones.
 7. Ejecutar `node scripts/validate-features.mjs` antes de modificar el backlog.
+
+## Selección de skills
+Después de que Emilio seleccione una feature y antes de implementarla:
+
+1. Lee la feature, sus criterios de aceptación y los documentos enlazados.
+2. Elige las skills cuyas descripciones correspondan al trabajo concreto de esa feature.
+3. Carga y sigue solo esas skills; no leas ni apliques todas por defecto.
+4. Si ninguna aplica, continúa avisa sin skills.
+5. `AGENTS.md` y las decisiones de `docs/`, una skill las contradice preguntar al usuario que hacer y explicar porque se contradicen.
+6. Al entregar, informa brevemente qué skills usaste y por qué.
 
 ### Si no hay feature seleccionada
 
