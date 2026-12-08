@@ -3,8 +3,15 @@ dist/
 build/
 .env
 .env.local
+.dev.vars
+.dev.vars.*
 *.pem
 .DS_Store
 Thumbs.db
+coverage/
+playwright-report/
+test-results/
+artifacts/
+.wrangler/
 .agents/
 skills-lock.json

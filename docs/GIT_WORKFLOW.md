@@ -82,7 +82,7 @@ Tipos válidos:
 ```
 feat: add project detail modal with image gallery
 fix: correct mobile nav z-index overlapping hero section
-chore: update astro to 5.x and regenerate lockfile
+chore: update vite and regenerate lockfile
 ```
 
 ❌ Malos: `update stuff`, `fix`, `wip`, `final portfolio v2 lol`, `commit`.
@@ -200,7 +200,7 @@ jobs:
 
 ### CD — deploy automático al mergear a `main`
 
-Según plataforma: GitHub Pages, Vercel, Netlify o Cloudflare Pages. El deploy se dispara solo desde `main` (o desde tags de release). **Nunca desplegar desde ramas.**
+En este proyecto se usa **Cloudflare Workers Static Assets** con salida `dist/`. Producción se publica solo desde `main` o tags autorizados. Las ramas pueden generar **previews no productivas** si la integración está configurada; nunca se despliega producción desde una feature branch. Cualquier deploy manual requiere autorización explícita del dueño.
 
 ### Proteger `main` (obligatorio — bloquea el push directo)
 
@@ -281,4 +281,4 @@ git blame <archivo>                    # última modificación línea a línea
 
 ---
 
-*Última actualización: 2026-12-06. Actualizar este documento si cambian las convenciones, vía PR con commit `docs:`.*
+*Última actualización: 2026-12-08. Actualizar este documento si cambian las convenciones, vía PR con commit `docs:`.*
