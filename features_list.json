@@ -1,0 +1,934 @@
+{
+  "schemaVersion": 1,
+  "project": "galimberti.dev",
+  "updatedAt": "2026-12-08",
+  "currentFeatureId": null,
+  "policy": {
+    "userSelectsFeature": true,
+    "oneFeatureAtATime": true,
+    "autoSelectNextFeature": false,
+    "doneRequiresExplicitUserApproval": true,
+    "validStatuses": ["pending", "in_progress", "blocked", "review", "done"],
+    "agentMaySetStatuses": ["pending", "in_progress", "blocked", "review"],
+    "userOnlyStatus": "done",
+    "reviewMeaning": "Implementada y verificada por el agente; todavía no aceptada por el usuario.",
+    "doneMeaning": "Aceptada explícitamente por Emilio; no se infiere de CI, PR, merge o deploy.",
+    "dependencyRule": "Todas las dependencias deben estar done antes de iniciar, salvo autorización explícita del usuario.",
+    "onDone": "Registrar approval y limpiar currentFeatureId si corresponde.",
+    "validationCommand": "node scripts/validate-features.mjs"
+  },
+  "features": [
+    {
+      "id": "F001",
+      "title": "Scaffold de React, Vite y TypeScript",
+      "phase": "foundation",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": [],
+      "description": "Crear la aplicación sin borrar el harness, Git, CI ni documentación existente, con estructura inicial mínima y lockfile.",
+      "acceptanceCriteria": [
+        "React, Vite y TypeScript funcionan en una home mínima.",
+        "Existe package-lock.json y los scripts dev, build y preview.",
+        "No se incorporan Next.js, Astro ni backend.",
+        "El repositorio conserva AGENTS.md, docs, features_list.json y CI."
+      ],
+      "verification": [
+        "npm install y npm run build terminan correctamente.",
+        "La home mínima abre en navegador sin errores de consola."
+      ],
+      "docs": ["docs/ARCHITECTURE.md", "docs/decisions/D001-react-vite.md"],
+      "approval": null
+    },
+    {
+      "id": "F002",
+      "title": "Tooling y contrato de comandos",
+      "phase": "foundation",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F001"],
+      "description": "Configurar ESLint, formato, typecheck, validadores y bases de Vitest/Playwright con los comandos documentados.",
+      "acceptanceCriteria": [
+        "Existen lint, format:check, typecheck, test, test:e2e y check.",
+        "El validador de features se integra al chequeo sin dependencias externas nuevas.",
+        "La configuración ignora artefactos y no formatea archivos fuera de alcance.",
+        "Los comandos documentados existen o su ausencia se justifica explícitamente."
+      ],
+      "verification": [
+        "npm run lint, format:check, typecheck y test pasan.",
+        "node scripts/validate-features.mjs y npm run check pasan."
+      ],
+      "docs": ["AGENTS.md", "docs/TESTING.md"],
+      "approval": null
+    },
+    {
+      "id": "F003",
+      "title": "Tokens, tema oscuro y tipografías",
+      "phase": "foundation",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F001"],
+      "description": "Implementar fondo carbón, acento azul, superficies, bordes, escalas, Geist principal y JetBrains Mono secundaria.",
+      "acceptanceCriteria": [
+        "Los tokens centralizan colores, fuentes, espaciado y medidas.",
+        "Geist se usa en lectura y JetBrains Mono solo en detalles técnicos.",
+        "Texto, enlaces y focus tienen contraste suficiente.",
+        "Tailwind y CSS específico no compiten por los mismos estilos."
+      ],
+      "verification": [
+        "Una página de muestra se inspecciona en 1440px, 390px y 320px.",
+        "Se verifican contraste, carga de fuentes y ausencia de overflow."
+      ],
+      "docs": ["docs/VISUAL_DESIGN.md", "docs/decisions/D010-visual-identity.md", "docs/decisions/D011-typography.md"],
+      "approval": null
+    },
+    {
+      "id": "F004",
+      "title": "Router y shell de páginas",
+      "phase": "foundation",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F001"],
+      "description": "Configurar React Router, páginas base, layout compartido y comportamiento de navegación sin introducir header persistente.",
+      "acceptanceCriteria": [
+        "Existen home, ruta de artículo y fallback 404 básico.",
+        "El shell no usa header fixed ni sticky.",
+        "La navegación y el foco tienen comportamiento predecible.",
+        "No se crean anchors muertos en el layout base."
+      ],
+      "verification": [
+        "Se navega entre home y rutas de prueba sin errores.",
+        "El refresh directo funciona en el entorno configurado."
+      ],
+      "docs": ["docs/ARCHITECTURE.md", "docs/decisions/D012-static-header.md"],
+      "approval": null
+    },
+    {
+      "id": "F005",
+      "title": "Pipeline del asset del hero",
+      "phase": "experience",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F001"],
+      "description": "Preservar la fotografía original y generar variantes optimizadas y responsive para desktop y mobile.",
+      "acceptanceCriteria": [
+        "assets/hero/hero-original.jpg permanece intacto.",
+        "Se generan formatos y tamaños apropiados con dimensiones declaradas.",
+        "Las variantes mobile conservan rostro, persona y notebook.",
+        "Los assets públicos tienen nombres y rutas consistentes."
+      ],
+      "verification": [
+        "Se comparan visualmente original y variantes en viewports objetivo.",
+        "Se revisan pesos, dimensiones y requests de imágenes."
+      ],
+      "docs": ["docs/HERO.md", "docs/PERFORMANCE_SEO.md", "docs/decisions/D014-hero-asset.md"],
+      "approval": null
+    },
+    {
+      "id": "F006",
+      "title": "Footer y configuración de contacto",
+      "phase": "experience",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F004"],
+      "description": "Construir footer data-driven con copyright y soporte para email, GitHub, LinkedIn y CV reales, omitiendo datos desconocidos.",
+      "acceptanceCriteria": [
+        "Los datos de contacto se leen desde una única configuración.",
+        "Campos ausentes no producen links vacíos o ficticios.",
+        "El footer no duplica toda la navegación del header.",
+        "El layout funciona en desktop y mobile."
+      ],
+      "verification": [
+        "Se prueban configuraciones con datos completos y ausentes.",
+        "Se inspeccionan foco, contraste y responsive."
+      ],
+      "docs": ["docs/VISUAL_DESIGN.md", "docs/CONTENT.md"],
+      "approval": null
+    },
+    {
+      "id": "F007",
+      "title": "Hero estático responsive",
+      "phase": "experience",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F003", "F004", "F005"],
+      "description": "Construir el primer viewport con la fotografía, tratamiento visual y nombre/rol hacia la derecha, sin efecto de cursor todavía.",
+      "acceptanceCriteria": [
+        "La imagen cubre el primer viewport con composición cuidada.",
+        "Galimberti, Emilio Andrés y Estudiante de Ingeniería en Sistemas son legibles.",
+        "Texto y overlays no tapan el rostro.",
+        "El contenido aparece sin esperar GSAP y no hay overflow a 320px."
+      ],
+      "verification": [
+        "Se inspeccionan capturas en 1440px, 768px, 390px y 320px.",
+        "Se revisan LCP inicial, consola y scroll inmediato."
+      ],
+      "docs": ["docs/HERO.md", "docs/VISUAL_DESIGN.md"],
+      "approval": null
+    },
+    {
+      "id": "F008",
+      "title": "Halftone estático del hero",
+      "phase": "experience",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F007"],
+      "description": "Agregar textura de puntos blancos o negros con CSS/SVG, preservando lectura y sujeto de la fotografía.",
+      "acceptanceCriteria": [
+        "El patrón se percibe como halftone y no como ruido o moiré.",
+        "La implementación inicial no usa Canvas ni WebGL.",
+        "Nombre, rol y rostro mantienen legibilidad/visibilidad.",
+        "Existe una variante estática para touch y reduced motion."
+      ],
+      "verification": [
+        "Se inspeccionan capturas con distintos tamaños de viewport y DPR.",
+        "No hay errores, CLS ni regresiones de contraste."
+      ],
+      "docs": ["docs/HERO.md", "docs/decisions/D007-effects-scope.md"],
+      "approval": null
+    },
+    {
+      "id": "F009",
+      "title": "Máscara halftone reactiva al cursor",
+      "phase": "experience",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F008"],
+      "description": "Implementar una máscara radial eficiente que siga el cursor y modifique el patrón o revele parte de la imagen.",
+      "acceptanceCriteria": [
+        "El efecto funciona con pointer fino y no simula cursor en touch.",
+        "No hay setState de React por cada pointermove.",
+        "Reduced motion desactiva el seguimiento no esencial.",
+        "Listeners y recursos se limpian al desmontar."
+      ],
+      "verification": [
+        "Se prueba movimiento, salida del viewport y navegación sin errores.",
+        "Se inspeccionan fluidez, consola y comportamiento touch/reduced motion."
+      ],
+      "docs": ["docs/HERO.md", "docs/ACCESSIBILITY.md", "docs/PERFORMANCE_SEO.md"],
+      "approval": null
+    },
+    {
+      "id": "F010",
+      "title": "Fixtures de contenido para prototipo",
+      "phase": "content",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F001"],
+      "description": "Crear contenido ficticio claramente marcado para raíces, tronco y frutos, sin presentarlo como biografía real.",
+      "acceptanceCriteria": [
+        "Todos los fixtures tienen isPlaceholder: true o equivalente.",
+        "No hay clientes, métricas, logros ni estudios ficticios presentados como reales.",
+        "El texto permite visualizar previews y artículos con lenguaje claro para RR. HH.",
+        "El contenido puede reemplazarse sin editar componentes visuales."
+      ],
+      "verification": [
+        "La validación identifica todos los placeholders.",
+        "Se revisan manualmente textos y ausencia de afirmaciones engañosas."
+      ],
+      "docs": ["docs/CONTENT.md", "docs/decisions/D013-demo-content.md"],
+      "approval": null
+    },
+    {
+      "id": "F011",
+      "title": "Loader MDX y esquema de contenido",
+      "phase": "content",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F001"],
+      "description": "Configurar MDX, frontmatter tipado y validación con errores comprensibles para artículos y visuales.",
+      "acceptanceCriteria": [
+        "Existe un único esquema para frontmatter y visuales.",
+        "Slugs/IDs duplicados y campos inválidos fallan el build o validador.",
+        "npm run validate:content valida los artículos disponibles.",
+        "MDX se integra con las versiones reales de Vite y React instaladas."
+      ],
+      "verification": [
+        "Tests cubren contenido válido, inválido y duplicados.",
+        "npm run validate:content y npm run build pasan con fixtures válidos."
+      ],
+      "docs": ["docs/CONTENT.md", "docs/decisions/D006-mdx-prerender.md"],
+      "approval": null
+    },
+    {
+      "id": "F012",
+      "title": "Prerender estático y rutas de artículos",
+      "phase": "content",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F010", "F011"],
+      "description": "Evaluar e integrar la solución de prerender para generar home y artículos MDX con React Router y salida estática.",
+      "acceptanceCriteria": [
+        "La elección documenta mantenimiento, compatibilidad y motivo.",
+        "Home y cada artículo publicado generan HTML con contenido real del fixture.",
+        "Refresh directo y 404 funcionan en preview estático.",
+        "El build es reproducible y compatible con dist/ en CI."
+      ],
+      "verification": [
+        "Se inspeccionan los HTML generados, no solo la SPA en navegador.",
+        "Se prueban home, un artículo y slug inexistente tras un build limpio."
+      ],
+      "docs": ["docs/ARCHITECTURE.md", "docs/PERFORMANCE_SEO.md", "docs/decisions/D006-mdx-prerender.md"],
+      "approval": null
+    },
+    {
+      "id": "F013",
+      "title": "Layout responsive de artículos",
+      "phase": "content",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F003", "F012"],
+      "description": "Crear encabezado, lectura a la izquierda y columna visual en desktop, con una sola columna en mobile.",
+      "acceptanceCriteria": [
+        "El ancho de lectura es aproximadamente 65–75 caracteres en desktop.",
+        "El visual lateral no reduce la legibilidad ni altera el flujo del contenido.",
+        "Mobile integra visuales cerca de su sección sin sticky lateral.",
+        "El artículo es comprensible sin JavaScript de cambio visual."
+      ],
+      "verification": [
+        "Se inspecciona un artículo largo en desktop, tablet y mobile.",
+        "Se prueban zoom 200%, 320px y navegación por headings."
+      ],
+      "docs": ["docs/ARTICLES.md", "docs/decisions/D008-article-layout.md"],
+      "approval": null
+    },
+    {
+      "id": "F014",
+      "title": "Visuales sticky sincronizados con secciones",
+      "phase": "content",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F013"],
+      "description": "Cambiar suavemente imagen/frase del panel según la sección visible, con transiciones discretas y fallback estático.",
+      "acceptanceCriteria": [
+        "Los IDs de sección y visuals se validan.",
+        "El cambio no salta scroll ni interrumpe lectura.",
+        "Reduced motion elimina transiciones grandes.",
+        "Observers/listeners se limpian y el contenido no depende del cambio."
+      ],
+      "verification": [
+        "Se recorre un artículo en ambos sentidos sin errores ni saltos.",
+        "Se prueban mobile, reduced motion y visual inexistente."
+      ],
+      "docs": ["docs/ARTICLES.md", "docs/CONTENT.md", "docs/ACCESSIBILITY.md"],
+      "approval": null
+    },
+    {
+      "id": "F015",
+      "title": "Datos e integridad del árbol",
+      "phase": "tree",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F010", "F011"],
+      "description": "Modelar nodos, secciones, posiciones y relaciones con artículos mediante una única fuente de datos validada.",
+      "acceptanceCriteria": [
+        "TreeNode tipa título, resumen, slug, sección y posición.",
+        "IDs/slugs duplicados y destinos inexistentes fallan la validación.",
+        "Las coordenadas están dentro del viewBox.",
+        "El árbol y la lista mobile pueden compartir los mismos datos."
+      ],
+      "verification": [
+        "Tests cubren relaciones válidas, huérfanos, duplicados y coordenadas.",
+        "npm run validate:content pasa con el fixture del árbol."
+      ],
+      "docs": ["docs/CONTENT.md", "docs/TREE.md", "docs/decisions/D005-svg-tree.md"],
+      "approval": null
+    },
+    {
+      "id": "F016",
+      "title": "Árbol SVG estático por capas",
+      "phase": "tree",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F003", "F015"],
+      "description": "Diseñar e implementar raíces, tronco, ramas, frutos y anclajes con arte SVG limpio y responsive, sin animación todavía.",
+      "acceptanceCriteria": [
+        "Las capas y paths están identificados para una animación posterior.",
+        "La composición es comprensible y no está saturada de nodos.",
+        "El SVG usa viewBox y no un PNG con hotspots.",
+        "El árbol estático funciona aunque GSAP no exista."
+      ],
+      "verification": [
+        "Se inspeccionan capturas desktop/mobile y complejidad/peso del SVG.",
+        "Se comprueba que el contenido y los nodos no dependen de animación."
+      ],
+      "docs": ["docs/TREE.md", "docs/decisions/D005-svg-tree.md"],
+      "approval": null
+    },
+    {
+      "id": "F017",
+      "title": "Nodos, previews y navegación a artículos",
+      "phase": "tree",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F012", "F016"],
+      "description": "Implementar nodos accesibles con resumen al hover/focus y navegación por click, Enter y touch.",
+      "acceptanceCriteria": [
+        "Cada nodo visible es un enlace real con destino válido.",
+        "Hover y foco muestran un preview equivalente sin recortes.",
+        "Click/Enter abre el artículo y touch no exige hover ni doble tap.",
+        "El preview no oculta el target ni es la única vía de información esencial."
+      ],
+      "verification": [
+        "Se recorren nodos con mouse y teclado y se abren artículos.",
+        "Se prueban bordes del viewport, touch y errores de consola."
+      ],
+      "docs": ["docs/TREE.md", "docs/ACCESSIBILITY.md"],
+      "approval": null
+    },
+    {
+      "id": "F018",
+      "title": "Árbol mobile y lista equivalente",
+      "phase": "tree",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F017"],
+      "description": "Crear una representación mobile simplificada y lista de los mismos artículos agrupados por raíces, tronco y frutos.",
+      "acceptanceCriteria": [
+        "Todos los destinos desktop están disponibles en mobile.",
+        "La lista usa los mismos datos y no duplica contenido editorial.",
+        "No hay pinning, hover obligatorio ni targets difíciles de tocar.",
+        "A 320px no hay overflow ni previews recortados."
+      ],
+      "verification": [
+        "Se navegan todos los grupos en 390px y 320px.",
+        "Se comparan automáticamente destinos de lista y árbol."
+      ],
+      "docs": ["docs/TREE.md", "docs/ACCESSIBILITY.md"],
+      "approval": null
+    },
+    {
+      "id": "F019",
+      "title": "Animación GSAP automática de una sola vez",
+      "phase": "tree",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F017"],
+      "description": "Animar raíces, tronco, ramas, frutos y nodos al entrar en pantalla, sin scrub ni pinning.",
+      "acceptanceCriteria": [
+        "IntersectionObserver activa una única timeline al entrar aproximadamente 25%.",
+        "La secuencia completa dura aproximadamente 2–3 segundos.",
+        "El scroll permanece libre y la animación no se repite al subir/bajar.",
+        "Timeline, observer y listeners se limpian al desmontar."
+      ],
+      "verification": [
+        "Se prueba entrada, salida, reingreso y scroll durante la secuencia.",
+        "Se inspecciona la animación en navegador y se verifica ausencia de pinning/scrub."
+      ],
+      "docs": ["docs/TREE.md", "docs/decisions/D004-tree-animation.md"],
+      "approval": null
+    },
+    {
+      "id": "F020",
+      "title": "Resiliencia y reduced motion del árbol",
+      "phase": "tree",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F017", "F018", "F019"],
+      "description": "Garantizar árbol completo con movimiento reducido y navegación funcional si la animación falla o se desmonta.",
+      "acceptanceCriteria": [
+        "Reduced motion muestra todo inmediatamente sin secuencia decorativa.",
+        "Los enlaces existen antes, durante y después de GSAP.",
+        "Navegar fuera de home no deja observers, timelines ni errores.",
+        "La experiencia no depende de color o animación para entender las secciones."
+      ],
+      "verification": [
+        "E2E cubre reduced motion, navegación repetida y enlaces durante la animación.",
+        "Se inspeccionan foco, consola y contenido completo."
+      ],
+      "docs": ["docs/TREE.md", "docs/ACCESSIBILITY.md"],
+      "approval": null
+    },
+    {
+      "id": "F021",
+      "title": "Secciones de home y presentación para RR. HH.",
+      "phase": "experience",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F007", "F010", "F016"],
+      "description": "Componer trayectoria, proyectos, sobre mí y contacto con anchors reales y texto claro, usando fixtures solo donde estén identificados.",
+      "acceptanceCriteria": [
+        "Todas las secciones de navegación existen y tienen IDs únicos.",
+        "La presentación explica perfil y recorrido sin jerga innecesaria.",
+        "El contenido ficticio está marcado y no inventa experiencia real.",
+        "La home mantiene espacio negativo, identidad oscura y acento azul."
+      ],
+      "verification": [
+        "Se prueban anchors, headings, lectura y responsive.",
+        "Se inspeccionan capturas de la home completa en desktop y mobile."
+      ],
+      "docs": ["docs/PROJECT_OVERVIEW.md", "docs/VISUAL_DESIGN.md", "docs/CONTENT.md"],
+      "approval": null
+    },
+    {
+      "id": "F022",
+      "title": "Header estático y navegación por anchors",
+      "phase": "experience",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F006", "F021"],
+      "description": "Implementar marca, Trayectoria, Proyectos, Sobre mí, Contacto y CV condicional sin seguimiento del scroll.",
+      "acceptanceCriteria": [
+        "Todos los enlaces visibles apuntan a secciones o recursos reales.",
+        "El header no usa fixed/sticky ni acompaña el scroll.",
+        "La marca permite volver a home desde artículos.",
+        "Teclado, foco, contraste y mobile funcionan sin menú persistente."
+      ],
+      "verification": [
+        "Se prueban todos los anchors y navegación desde un artículo.",
+        "Se inspecciona que el header sale de pantalla al scrollear."
+      ],
+      "docs": ["docs/VISUAL_DESIGN.md", "docs/decisions/D012-static-header.md"],
+      "approval": null
+    },
+    {
+      "id": "F023",
+      "title": "Página 404",
+      "phase": "content",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F004"],
+      "description": "Crear una salida clara para rutas inexistentes con acceso a home y artículos sin depender de JavaScript para el contenido base.",
+      "acceptanceCriteria": [
+        "La página explica que el recurso no existe sin mensajes técnicos crudos.",
+        "Incluye navegación útil a home.",
+        "El build/prerender y hosting contemplan el fallback.",
+        "El diseño respeta tema, responsive y accesibilidad."
+      ],
+      "verification": [
+        "Se abre una URL inexistente directamente y desde navegación.",
+        "Se revisa el archivo/salida estática y el comportamiento en preview."
+      ],
+      "docs": ["docs/ARCHITECTURE.md", "docs/PERFORMANCE_SEO.md"],
+      "approval": null
+    },
+    {
+      "id": "F024",
+      "title": "Artículos completos de demostración",
+      "phase": "content",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F010", "F013", "F014"],
+      "description": "Escribir al menos un artículo ficticio identificado por categoría para demostrar raíces, formación y caso de estudio de proyecto.",
+      "acceptanceCriteria": [
+        "Hay al menos una raíz, un tronco y un fruto navegables.",
+        "Cada artículo tiene estructura y longitud suficientes para validar lectura/visual.",
+        "Todos están marcados como placeholders y evitan afirmaciones reales falsas.",
+        "Los proyectos demo no inventan clientes, métricas o resultados verosímiles."
+      ],
+      "verification": [
+        "Se abren desde el árbol los tres tipos y se revisa lectura completa.",
+        "La validación detecta los placeholders y los metadatos corresponden a cada artículo."
+      ],
+      "docs": ["docs/ARTICLES.md", "docs/CONTENT.md", "docs/decisions/D013-demo-content.md"],
+      "approval": null
+    },
+    {
+      "id": "F025",
+      "title": "SEO, Open Graph, sitemap y robots",
+      "phase": "quality",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F012", "F024"],
+      "description": "Generar metadatos por ruta, canonical del dominio, recursos sociales, sitemap y robots para el prototipo controlado.",
+      "acceptanceCriteria": [
+        "Home y artículos tienen title, description y canonical propios.",
+        "Open Graph usa URLs e imágenes válidas.",
+        "Sitemap/robots incluyen únicamente rutas publicables.",
+        "Borradores y placeholders no se presentan como contenido real del release."
+      ],
+      "verification": [
+        "Se inspeccionan HTML, sitemap, robots y URLs generadas.",
+        "Se validan previews sociales con las herramientas disponibles sin afirmar resultados no medidos."
+      ],
+      "docs": ["docs/PERFORMANCE_SEO.md", "docs/CLOUDFLARE.md"],
+      "approval": null
+    },
+    {
+      "id": "F026",
+      "title": "Pruebas unitarias e integración de contenido y árbol",
+      "phase": "quality",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F011", "F015", "F017"],
+      "description": "Automatizar validaciones de frontmatter, slugs, relaciones, previews, contacto y placeholders con Vitest/Testing Library.",
+      "acceptanceCriteria": [
+        "Se cubren casos válidos e inválidos de las reglas de contenido.",
+        "Se prueba que campos de contacto ausentes no generen links falsos.",
+        "Se prueba equivalencia básica de previews y enlaces.",
+        "Los tests son deterministas y no buscan cobertura artificial."
+      ],
+      "verification": [
+        "npm run test pasa localmente con casos de error demostrados.",
+        "Una mutación temporal de datos inválidos hace fallar el test correspondiente."
+      ],
+      "docs": ["docs/TESTING.md", "docs/CONTENT.md"],
+      "approval": null
+    },
+    {
+      "id": "F027",
+      "title": "Pruebas E2E de los recorridos principales",
+      "phase": "quality",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F009", "F014", "F017", "F018", "F019", "F020", "F023", "F024"],
+      "description": "Automatizar home, hero, árbol, artículos, refresh, 404, mobile y reduced motion con Playwright.",
+      "acceptanceCriteria": [
+        "Se prueban scroll libre y animación de una sola ejecución.",
+        "Se abre contenido mediante mouse y teclado.",
+        "Se cubren refresh de artículo, slug inexistente y mobile.",
+        "Reduced motion y cambio de visual no producen errores ni saltos."
+      ],
+      "verification": [
+        "npm run test:e2e pasa contra un build/preview reproducible.",
+        "Los reportes no contienen errores de consola o requests críticos fallidos inesperados."
+      ],
+      "docs": ["docs/TESTING.md", "docs/ACCESSIBILITY.md"],
+      "approval": null
+    },
+    {
+      "id": "F028",
+      "title": "QA visual responsive con evidencia",
+      "phase": "quality",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F021", "F022", "F024"],
+      "description": "Inspeccionar home, árbol, artículo, header y footer en viewports y estados relevantes mediante capturas reales.",
+      "acceptanceCriteria": [
+        "Se revisan 1440px, 768px, 390px y 320px.",
+        "Se inspeccionan hover, focus, árbol completo y artículo largo cuando aplican.",
+        "No hay overflow, recortes, texto sobre rostro ni anchors/visuals fuera de pantalla.",
+        "Los problemas encontrados se corrigen y vuelven a verificar."
+      ],
+      "verification": [
+        "Las capturas se inspeccionan manualmente por el agente y se resume la evidencia.",
+        "Consola y red están libres de errores inesperados en los recorridos revisados."
+      ],
+      "docs": ["docs/TESTING.md", "docs/VISUAL_DESIGN.md", "docs/HERO.md"],
+      "approval": null
+    },
+    {
+      "id": "F029",
+      "title": "Auditoría de accesibilidad",
+      "phase": "quality",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F020", "F022", "F024"],
+      "description": "Validar semántica, teclado, foco, contraste, imágenes, zoom, reduced motion y alternativas de navegación.",
+      "acceptanceCriteria": [
+        "Home y artículos se recorren completamente con teclado.",
+        "Contraste y foco son visibles en el tema oscuro.",
+        "Reduced motion y zoom 200% conservan funcionalidad y contenido.",
+        "No quedan errores automáticos críticos sin justificar en la herramienta configurada."
+      ],
+      "verification": [
+        "Se ejecuta axe o equivalente y revisión manual de teclado/contraste/capturas.",
+        "Se documentan limitaciones reales; no se declara accesibilidad solo por el resultado automático."
+      ],
+      "docs": ["docs/ACCESSIBILITY.md", "docs/TESTING.md"],
+      "approval": null
+    },
+    {
+      "id": "F030",
+      "title": "Auditoría y optimización de rendimiento",
+      "phase": "quality",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F009", "F014", "F019", "F024"],
+      "description": "Medir home/artículo y optimizar imágenes, SVG, JavaScript, animaciones y carga de visuales según evidencia.",
+      "acceptanceCriteria": [
+        "Se miden LCP/CLS y requests con herramientas disponibles.",
+        "Hero e imágenes tienen formatos/tamaños apropiados y sin CLS evitable.",
+        "No hay renders React por frame ni recursos 404.",
+        "Las optimizaciones muestran comparación antes/después o justificación medible."
+      ],
+      "verification": [
+        "Se ejecuta Lighthouse o equivalente en home y artículo.",
+        "Se revisan bundle, SVG, consola y comportamiento mobile con throttling disponible."
+      ],
+      "docs": ["docs/PERFORMANCE_SEO.md", "docs/TESTING.md"],
+      "approval": null
+    },
+    {
+      "id": "F031",
+      "title": "Configuración de Cloudflare Workers Static Assets",
+      "phase": "delivery",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F012", "F025"],
+      "description": "Configurar Wrangler para servir dist/ y verificar localmente home, artículos, assets, refresh y 404 sin desplegar producción.",
+      "acceptanceCriteria": [
+        "wrangler.jsonc usa la salida y configuración compatibles con la versión instalada.",
+        "El entorno local de Wrangler sirve home y artículos prerenderizados.",
+        "Refresh directo, 404 y assets funcionan sin fallback SPA vacío.",
+        "No se ejecuta deploy ni se modifican recursos remotos."
+      ],
+      "verification": [
+        "npx wrangler dev y el recorrido de rutas funcionan localmente.",
+        "npm run build limpio y validación de configuración terminan correctamente."
+      ],
+      "docs": ["docs/CLOUDFLARE.md", "docs/decisions/D003-cloudflare.md"],
+      "approval": null
+    },
+    {
+      "id": "F032",
+      "title": "CI completa y reproducible",
+      "phase": "delivery",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F002", "F026", "F027", "F031"],
+      "description": "Ampliar GitHub Actions para ejecutar validaciones, typecheck, tests, build/prerender y E2E prioritarios de forma reproducible.",
+      "acceptanceCriteria": [
+        "CI no se limita a lint/build cuando ya existen más validaciones obligatorias.",
+        "Playwright y browsers se instalan de forma reproducible.",
+        "Los artefactos útiles se conservan con política razonable.",
+        "Un fallo real de tests o build bloquea el check; no se omite para obtener verde."
+      ],
+      "verification": [
+        "El workflow pasa en GitHub Actions en el PR de la feature.",
+        "Se inspeccionan logs y artefactos del job ejecutado."
+      ],
+      "docs": ["docs/TESTING.md", "docs/GIT_WORKFLOW.md"],
+      "approval": null
+    },
+    {
+      "id": "F033",
+      "title": "Dominio, HTTPS y redirect www",
+      "phase": "delivery",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F031"],
+      "requiresUserInput": true,
+      "description": "Con autorización, conectar galimberti.dev, validar HTTPS y configurar www como redirect al dominio raíz.",
+      "acceptanceCriteria": [
+        "galimberti.dev entrega el sitio correcto con HTTPS.",
+        "www redirige a la raíz o queda explícitamente no publicado.",
+        "Canonical y recursos usan el dominio definitivo.",
+        "No se modifican registros ajenos al alcance sin revisión."
+      ],
+      "verification": [
+        "Se prueban home, artículo, refresh, 404, OG y redirect en producción.",
+        "Se registra qué acciones realizó el usuario y cuáles el agente autorizado."
+      ],
+      "docs": ["docs/CLOUDFLARE.md", "docs/PERFORMANCE_SEO.md"],
+      "approval": null
+    },
+    {
+      "id": "F034",
+      "title": "Email real del dominio",
+      "phase": "delivery",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F006"],
+      "requiresUserInput": true,
+      "description": "Elegir dirección, configurar recepción y determinar proveedor saliente sin romper DNS existente; luego conectar el footer.",
+      "acceptanceCriteria": [
+        "La dirección elegida recibe correo en una casilla real.",
+        "El método de envío queda documentado aunque lo configure el usuario.",
+        "MX/SPF/DKIM/DMARC se revisan sin sobrescribir otros registros.",
+        "El footer usa únicamente el email confirmado."
+      ],
+      "verification": [
+        "Se realiza una prueba real de recepción y, si está configurado, envío.",
+        "El enlace mailto y la presentación mobile/desktop se verifican."
+      ],
+      "docs": ["docs/CLOUDFLARE.md", "docs/CONTENT.md"],
+      "approval": null
+    },
+    {
+      "id": "F035",
+      "title": "Redes reales y decisión de CV",
+      "phase": "delivery",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F006", "F022"],
+      "requiresUserInput": true,
+      "description": "Incorporar GitHub/LinkedIn confirmados y publicar CV solo si Emilio lo aporta y decide compartirlo.",
+      "acceptanceCriteria": [
+        "Todas las URLs visibles son reales y fueron confirmadas.",
+        "El CV aparece solo si existe y está autorizado; en caso contrario se omite.",
+        "Header y footer consumen la misma configuración.",
+        "No quedan placeholders de contacto en la entrega real."
+      ],
+      "verification": [
+        "Se abren los enlaces y el CV en desktop/mobile si está publicado.",
+        "Se revisa que ningún link apunte a ejemplo, vacío o cuenta inventada."
+      ],
+      "docs": ["docs/CONTENT.md", "docs/VISUAL_DESIGN.md"],
+      "approval": null
+    },
+    {
+      "id": "F036",
+      "title": "Contenido real de raíces y formación",
+      "phase": "delivery",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F024"],
+      "requiresUserInput": true,
+      "description": "Reemplazar fixtures biográficos y académicos con material confirmado por Emilio, manteniendo claridad para RR. HH.",
+      "acceptanceCriteria": [
+        "Raíces y tronco publicados describen hechos confirmados.",
+        "No quedan placeholders biográficos/académicos visibles en el release.",
+        "Materias, proyectos y aprendizajes no exageran experiencia.",
+        "El árbol y los slugs siguen siendo íntegros tras reemplazar contenido."
+      ],
+      "verification": [
+        "La validación no encuentra placeholders en estas categorías publicadas.",
+        "Se revisan artículos, previews, metadatos y enlaces actualizados."
+      ],
+      "docs": ["docs/CONTENT.md", "docs/ARTICLES.md", "docs/PROJECT_OVERVIEW.md"],
+      "approval": null
+    },
+    {
+      "id": "F037",
+      "title": "Casos de estudio reales de proyectos",
+      "phase": "delivery",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F024"],
+      "requiresUserInput": true,
+      "description": "Reemplazar frutos ficticios por proyectos publicables con contexto, rol, decisiones, dificultades y resultados demostrables.",
+      "acceptanceCriteria": [
+        "Cada proyecto visible fue confirmado y no viola confidencialidad.",
+        "No hay clientes, métricas, resultados ni repositorios inventados.",
+        "Los casos explican rol y aprendizaje con claridad para RR. HH.",
+        "No quedan frutos placeholder en el release."
+      ],
+      "verification": [
+        "Se validan links, capturas, slugs, metadatos y ausencia de placeholders.",
+        "Se inspecciona el recorrido completo desde cada fruto."
+      ],
+      "docs": ["docs/ARTICLES.md", "docs/CONTENT.md"],
+      "approval": null
+    },
+    {
+      "id": "F038",
+      "title": "Visuales de artículos con derechos claros",
+      "phase": "delivery",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F014", "F024"],
+      "requiresUserInput": true,
+      "description": "Sustituir referencias provisionales por imágenes propias, autorizadas o licenciadas y frases confirmadas.",
+      "acceptanceCriteria": [
+        "Cada visual publicado tiene origen y derecho de uso documentado.",
+        "No se publican capturas de Frieren u otras obras asumiendo que son libres.",
+        "Alt, captions y frases HTML son apropiados.",
+        "El cambio de visual funciona sin depender de texto incrustado."
+      ],
+      "verification": [
+        "Se revisa inventario de imágenes/licencias y requests de cada artículo.",
+        "Se validan desktop, mobile y reduced motion con los visuales finales."
+      ],
+      "docs": ["docs/ARTICLES.md", "docs/ACCESSIBILITY.md", "docs/CONTENT.md"],
+      "approval": null
+    },
+    {
+      "id": "F039",
+      "title": "Release MVP y validación de producción",
+      "phase": "delivery",
+      "mvp": true,
+      "status": "pending",
+      "dependsOn": ["F028", "F029", "F030", "F032", "F033", "F034", "F035", "F036", "F037", "F038"],
+      "requiresUserInput": true,
+      "description": "Preparar README/changelog, validar que no haya fixtures ni errores y acompañar el release con merge, tag y acciones externas del dueño.",
+      "acceptanceCriteria": [
+        "El sitio de producción contiene solo información y contacto confirmados.",
+        "Build, CI, E2E, accesibilidad, responsive y rendimiento tienen evidencia actualizada.",
+        "README y CHANGELOG describen stack, comandos y alcance real.",
+        "Merge/tag/release los realiza o autoriza explícitamente el dueño según Git workflow."
+      ],
+      "verification": [
+        "Se ejecuta un checklist completo contra galimberti.dev y el commit de release.",
+        "Se verifica que no haya placeholders, links falsos, errores de consola ni recursos críticos rotos."
+      ],
+      "docs": ["docs/GIT_WORKFLOW.md", "docs/TESTING.md", "docs/CLOUDFLARE.md"],
+      "approval": null
+    },
+    {
+      "id": "F040",
+      "title": "Mejora opcional del halftone con Canvas",
+      "phase": "post-mvp",
+      "mvp": false,
+      "status": "pending",
+      "dependsOn": ["F009", "F030"],
+      "description": "Solo si el usuario la selecciona, evaluar una conversión más rica de píxeles a puntos sin perder rendimiento ni accesibilidad.",
+      "acceptanceCriteria": [
+        "Existe una razón visual concreta frente a la versión CSS/SVG.",
+        "Se comparan calidad, bundle, CPU y comportamiento mobile antes de adoptar.",
+        "Reduced motion y fallback estático se conservan.",
+        "Si no mejora lo suficiente, se documenta y no se adopta Canvas."
+      ],
+      "verification": [
+        "Se inspeccionan capturas y mediciones comparativas antes/después.",
+        "Se prueban pointer, touch, resize, navegación y limpieza de recursos."
+      ],
+      "docs": ["docs/HERO.md", "docs/decisions/D007-effects-scope.md"],
+      "approval": null
+    },
+    {
+      "id": "F041",
+      "title": "Visuales de valores en la home",
+      "phase": "post-mvp",
+      "mvp": false,
+      "status": "pending",
+      "dependsOn": ["F021", "F038"],
+      "description": "Evaluar e implementar, solo por selección explícita, imágenes/frases de valores en home sin sobrecargar hero o árbol.",
+      "acceptanceCriteria": [
+        "La incorporación tiene una ubicación y función narrativa clara.",
+        "No degrada legibilidad, árbol, rendimiento ni identidad visual.",
+        "Todos los assets tienen derechos claros.",
+        "Mobile y reduced motion tienen composición propia."
+      ],
+      "verification": [
+        "Se comparan capturas antes/después en viewports objetivo.",
+        "Se miden regresiones visuales, de consola y rendimiento."
+      ],
+      "docs": ["docs/ARTICLES.md", "docs/VISUAL_DESIGN.md"],
+      "approval": null
+    },
+    {
+      "id": "F042",
+      "title": "Analytics opcional posterior al MVP",
+      "phase": "post-mvp",
+      "mvp": false,
+      "status": "pending",
+      "dependsOn": ["F033"],
+      "requiresUserInput": true,
+      "description": "Evaluar y configurar Cloudflare Web Analytics u opción elegida solo con autorización y sin afectar la estética o privacidad innecesariamente.",
+      "acceptanceCriteria": [
+        "La herramienta y motivo quedan documentados.",
+        "No se agregan cookies o tracking adicional sin decisión explícita.",
+        "El script no genera errores ni regresión relevante de rendimiento.",
+        "La configuración se verifica en el entorno autorizado."
+      ],
+      "verification": [
+        "Se comprueba recepción de datos y consola/red en producción.",
+        "Se compara rendimiento antes/después con evidencia disponible."
+      ],
+      "docs": ["docs/CLOUDFLARE.md", "docs/PERFORMANCE_SEO.md"],
+      "approval": null
+    },
+    {
+      "id": "F043",
+      "title": "Formulario de contacto posterior al MVP",
+      "phase": "post-mvp",
+      "mvp": false,
+      "status": "pending",
+      "dependsOn": ["F034", "F039"],
+      "requiresUserInput": true,
+      "description": "Solo mediante una nueva decisión, diseñar formulario con servicio de envío, validación, antispam, estados accesibles y privacidad.",
+      "acceptanceCriteria": [
+        "Existe una decisión documentada de proveedor y arquitectura antes de implementar.",
+        "No se exponen secretos en el bundle frontend.",
+        "Incluye antispam, errores, éxito, foco y protección contra abuso.",
+        "El mailto permanece como fallback si corresponde."
+      ],
+      "verification": [
+        "Se prueban envío real autorizado, validaciones, spam, errores y teclado/mobile.",
+        "Se revisan logs sin almacenar datos sensibles innecesarios."
+      ],
+      "docs": ["docs/CLOUDFLARE.md", "docs/decisions/D009-no-backend.md"],
+      "approval": null
+    }
+  ]
+}

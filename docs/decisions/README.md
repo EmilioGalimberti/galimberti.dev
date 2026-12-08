@@ -1,0 +1,29 @@
+# Registro de decisiones
+
+Decisiones vigentes para agentes. Cada nota explica contexto, decisión, motivo y consecuencias. Las propuestas anteriores se conservan como historia, no como instrucciones activas.
+
+| ID | Decisión | Estado |
+|---|---|---|
+| [D001](./D001-react-vite.md) | React + Vite sobre Next.js | Vigente |
+| [D002](./D002-styling.md) | Tailwind + tokens + CSS específico | Vigente |
+| [D003](./D003-cloudflare.md) | Cloudflare Workers Static Assets | Vigente |
+| [D004](./D004-tree-animation.md) | Árbol automático, sin scrub/pinning | Vigente |
+| [D005](./D005-svg-tree.md) | Árbol SVG basado en datos | Vigente |
+| [D006](./D006-mdx-prerender.md) | MDX + prerender estático | Vigente; librería pendiente |
+| [D007](./D007-effects-scope.md) | CSS/SVG primero; no 3D/Canvas inicial | Vigente |
+| [D008](./D008-article-layout.md) | Artículo izquierda, visual sticky derecha | Vigente en desktop |
+| [D009](./D009-no-backend.md) | Sin backend/CMS en MVP | Vigente |
+| [D010](./D010-visual-identity.md) | Oscuro, azul, Vercel + claridad Cloudflare | Vigente; actualiza estética inicial |
+| [D011](./D011-typography.md) | Geist principal; JetBrains Mono secundaria | Vigente; actualiza tipografía inicial |
+| [D012](./D012-static-header.md) | Header que no sigue el scroll | Vigente |
+| [D013](./D013-demo-content.md) | Fixtures ficticios solo para prototipo | Vigente |
+| [D014](./D014-hero-asset.md) | Fotografía definitiva del hero | Vigente |
+| [D015](./D015-agentic-development.md) | Desarrollo y validación agenticos | Vigente |
+| [D016](./D016-feature-approval.md) | Una feature y aprobación explícita para `done` | Vigente |
+
+## Cambiar una decisión
+
+1. Requerir una instrucción o necesidad nueva clara.
+2. No borrar la decisión anterior: marcarla como reemplazada y enlazar la nueva.
+3. Actualizar documentos temáticos, features afectadas y este índice en el mismo cambio.
+4. No modificar el alcance de una feature activa silenciosamente.
