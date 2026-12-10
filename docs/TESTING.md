@@ -30,6 +30,23 @@ Priorizar lógica observable:
 - Mobile y reduced motion.
 - Cambio de visual sin saltos de lectura.
 
+## Comandos del contrato (F002)
+
+| Comando | Qué hace |
+|---|---|
+| `npm run lint` | ESLint con información de tipos sobre `src/` y `tests/`. |
+| `npm run format`, `npm run format:check` | Prettier sobre el código de la aplicación. |
+| `npm run typecheck` | `tsc -b --force` sobre los proyectos `app`, `node` y `test`. |
+| `npm run validate:features` | `node scripts/validate-features.mjs`, con casos de error cubiertos en `tests/unit`. |
+| `npm run test`, `npm run test:watch` | Vitest + Testing Library en jsdom (`tests/unit`). |
+| `npm run test:e2e`, `npm run test:e2e:ui` | Playwright (`tests/e2e`) contra `npm run preview`, en 1440px, 390px y 320px. |
+| `npm run check` | `format:check` + `lint` + `typecheck` + `validate:features` + `test`. |
+
+`docs/`, `scripts/`, `assets/`, `public/`, `*.md`, `features_list.json` y lockfiles quedan fuera del
+lint y del formateo automático: son harness y material editorial, no código de la aplicación. El
+contrato todavía incluye `validate:content`, que pertenece al pipeline de MDX (F011) y por lo tanto
+no existe aún.
+
 ## Inspección visual
 
 Para cambios de UI:
