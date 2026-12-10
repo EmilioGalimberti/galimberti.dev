@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Home } from '../pages/Home'
-import '../styles/base.css'
+import '../styles/index.css'
 
 const container = document.getElementById('root')
 
