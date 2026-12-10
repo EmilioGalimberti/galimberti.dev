@@ -24,8 +24,8 @@ export function Article() {
       <h1 className="max-w-[30ch] text-3xl font-semibold text-balance">{slug}</h1>
 
       <p className="max-w-(--measure-prose) border-l border-line-strong pl-4 font-mono text-xs tracking-label text-ink-faint">
-        Ruta de artículo montada sobre el shell. Todavía no carga contenido: el pipeline de
-        artículos y su layout de lectura se agregan en las features siguientes.
+        Esta ruta todavía no carga contenido: el pipeline de artículos y su layout de lectura llegan
+        más adelante.
       </p>
 
       <Link to={paths.home} className="mt-4 text-base">
