@@ -17,3 +17,5 @@ Modificación directa del usuario en el documento de diseño. La audiencia prior
 - Sin neón, glassmorphism, gradientes recargados o clichés tech.
 - No copiar marcas.
 - El token azul exacto se elige y valida por contraste durante implementación.
+- Elegido e implementado en F003: `--color-brand: #3e9bff`, 6.89:1 sobre el carbón `#080b10`.
+  La rampa completa y su verificación están en `docs/VISUAL_DESIGN.md`.
