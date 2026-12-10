@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "project": "galimberti.dev",
-  "updatedAt": "2026-12-08",
-  "currentFeatureId": null,
+  "updatedAt": "2026-12-09",
+  "currentFeatureId": "F001",
   "policy": {
     "userSelectsFeature": true,
     "oneFeatureAtATime": true,
@@ -23,7 +23,7 @@
       "title": "Scaffold de React, Vite y TypeScript",
       "phase": "foundation",
       "mvp": true,
-      "status": "pending",
+      "status": "review",
       "dependsOn": [],
       "description": "Crear la aplicación sin borrar el harness, Git, CI ni documentación existente, con estructura inicial mínima y lockfile.",
       "acceptanceCriteria": [
