@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "galimberti.dev",
   "updatedAt": "2026-12-10",
-  "currentFeatureId": null,
+  "currentFeatureId": "F002",
   "policy": {
     "userSelectsFeature": true,
     "oneFeatureAtATime": true,
@@ -48,7 +48,7 @@
       "title": "Tooling y contrato de comandos",
       "phase": "foundation",
       "mvp": true,
-      "status": "pending",
+      "status": "in_progress",
       "dependsOn": ["F001"],
       "description": "Configurar ESLint, formato, typecheck, validadores y bases de Vitest/Playwright con los comandos documentados.",
       "acceptanceCriteria": [
