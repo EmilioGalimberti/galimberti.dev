@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "project": "galimberti.dev",
-  "updatedAt": "2026-12-09",
-  "currentFeatureId": "F001",
+  "updatedAt": "2026-12-10",
+  "currentFeatureId": null,
   "policy": {
     "userSelectsFeature": true,
     "oneFeatureAtATime": true,
@@ -23,7 +23,7 @@
       "title": "Scaffold de React, Vite y TypeScript",
       "phase": "foundation",
       "mvp": true,
-      "status": "review",
+      "status": "done",
       "dependsOn": [],
       "description": "Crear la aplicación sin borrar el harness, Git, CI ni documentación existente, con estructura inicial mínima y lockfile.",
       "acceptanceCriteria": [
@@ -37,7 +37,11 @@
         "La home mínima abre en navegador sin errores de consola."
       ],
       "docs": ["docs/ARCHITECTURE.md", "docs/decisions/D001-react-vite.md"],
-      "approval": null
+      "approval": {
+        "by": "user",
+        "date": "2026-12-10",
+        "confirmation": "ya la aprobé e hice el merge"
+      }
     },
     {
       "id": "F002",
