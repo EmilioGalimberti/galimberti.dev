@@ -20,6 +20,7 @@ Decisiones vigentes para agentes. Cada nota explica contexto, decisión, motivo 
 | [D014](./D014-hero-asset.md) | Fotografía definitiva del hero | Vigente |
 | [D015](./D015-agentic-development.md) | Desarrollo y validación agenticos | Vigente |
 | [D016](./D016-feature-approval.md) | Una feature y aprobación explícita para `done` | Vigente |
+| [D017](./D017-quality-tooling.md) | ESLint + Prettier + Vitest + Playwright; TypeScript 6 fijado | Vigente |
 
 ## Cambiar una decisión
 
