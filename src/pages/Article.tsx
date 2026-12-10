@@ -18,10 +18,10 @@ export function Article() {
 
   return (
     <Page>
-      <p className="font-mono text-xs tracking-label text-ink-faint">
+      <p className="break-words font-mono text-xs tracking-label text-ink-faint">
         {articlePathFromParams(slug)}
       </p>
-      <h1 className="max-w-[30ch] text-3xl font-semibold text-balance">{slug}</h1>
+      <h1 className="max-w-[30ch] break-words text-3xl font-semibold text-balance">{slug}</h1>
 
       <p className="max-w-(--measure-prose) border-l border-line-strong pl-4 font-mono text-xs tracking-label text-ink-faint">
         Esta ruta todavía no carga contenido: el pipeline de artículos y su layout de lectura llegan

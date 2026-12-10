@@ -21,8 +21,9 @@ export function NotFound() {
       <h1 className="max-w-[24ch] text-3xl font-semibold text-balance">Página no encontrada</h1>
 
       <p className="max-w-(--measure-prose) text-lg text-ink-muted">
-        No hay nada en <span className="font-mono text-base text-ink">{location.pathname}</span>.
-        Esta página es provisoria: la versión 404 con diseño propio llega más adelante.
+        No hay nada en{' '}
+        <span className="break-words font-mono text-base text-ink">{location.pathname}</span>. Esta
+        página es provisoria: la versión 404 con diseño propio llega más adelante.
       </p>
 
       <Link to={paths.home} className="mt-4 text-base">

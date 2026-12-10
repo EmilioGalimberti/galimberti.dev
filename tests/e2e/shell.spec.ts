@@ -28,6 +28,14 @@ function settle(page: Page): Promise<unknown> {
   return page.evaluate(() => document.fonts.ready)
 }
 
+async function expectNoOverflow(page: Page) {
+  const widths = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }))
+  expect(widths.scrollWidth, `${page.url()} desborda`).toBe(widths.clientWidth)
+}
+
 test('la home, un artículo y el 404 existen y refrescan directo', async ({ page }) => {
   for (const [path, heading] of [
     ['/', 'Emilio Andrés Galimberti'],
@@ -163,12 +171,22 @@ test('después de navegar el foco queda en el contenido y los enlaces conservan 
 test('no hay desborde horizontal en las tres vistas', async ({ page }) => {
   for (const path of ['/', articlePath, '/sin-nada-aqui']) {
     await page.goto(path)
-    const widths = await page.evaluate(() => ({
-      scrollWidth: document.documentElement.scrollWidth,
-      clientWidth: document.documentElement.clientWidth,
-    }))
-    expect(widths.scrollWidth, `${path} desborda`).toBe(widths.clientWidth)
+    await expectNoOverflow(page)
   }
+})
+
+test('una ruta con contenido largo sin espacios no rompe el shell', async ({ page }) => {
+  // Slugs y paths los define el contenido (o un visitante que escribe mal la URL):
+  // un token de 90 caracteres sin espacios no puede ensanchar el documento.
+  const monster = 'a'.repeat(90)
+
+  await page.goto(`/articulos/${monster}`)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(monster)
+  await expectNoOverflow(page)
+
+  await page.goto(`/${monster}`)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Página no encontrada')
+  await expectNoOverflow(page)
 })
 
 test('la consola y la red quedan limpias al recorrer el shell', async ({ page }) => {
