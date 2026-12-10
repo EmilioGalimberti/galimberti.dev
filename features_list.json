@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "galimberti.dev",
   "updatedAt": "2026-12-10",
-  "currentFeatureId": "F002",
+  "currentFeatureId": null,
   "policy": {
     "userSelectsFeature": true,
     "oneFeatureAtATime": true,
@@ -48,7 +48,7 @@
       "title": "Tooling y contrato de comandos",
       "phase": "foundation",
       "mvp": true,
-      "status": "review",
+      "status": "done",
       "dependsOn": ["F001"],
       "description": "Configurar ESLint, formato, typecheck, validadores y bases de Vitest/Playwright con los comandos documentados.",
       "acceptanceCriteria": [
@@ -62,7 +62,11 @@
         "node scripts/validate-features.mjs y npm run check pasan."
       ],
       "docs": ["AGENTS.md", "docs/TESTING.md"],
-      "approval": null
+      "approval": {
+        "by": "user",
+        "date": "2026-12-10",
+        "confirmation": "F002, done, aproval for use ts 6. go with F003"
+      }
     },
     {
       "id": "F003",
