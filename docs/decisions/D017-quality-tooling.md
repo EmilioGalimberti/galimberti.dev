@@ -1,6 +1,6 @@
 # D017 — Herramientas de calidad y versión de TypeScript
 
-**Fecha:** 2026-12-10 · **Estado:** vigente
+**Fecha:** 2026-12-10 · **Estado:** vigente · **Aprobada:** el 2026-12-10 por Emilio al aceptar F002 ("approval for use ts 6")
 
 ## Contexto
 

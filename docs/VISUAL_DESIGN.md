@@ -44,7 +44,64 @@ Definir variables para:
 - Tipografías, escala y medidas de lectura.
 - Espaciado, radios y duraciones.
 
-El valor hexadecimal exacto del azul no está predeterminado: elegir uno con contraste suficiente sobre fondo oscuro y validarlo. No pedir al usuario una decisión rutinaria de tokens.
+### Valores implementados (F003)
+
+Viven en `src/styles/tokens.css` como `@theme` de Tailwind v4: cada token es a la vez variable CSS
+(`var(--color-brand)`) y utilidad (`text-brand`, `bg-canvas`). No hay colores literales en componentes.
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--color-canvas` | `#080b10` | fondo del documento (carbón frío, no negro puro) |
+| `--color-surface` | `#0e131a` | bloques y tarjetas |
+| `--color-raised` | `#151c26` | hover y controles elevados |
+| `--color-tint` | `#10263f` | fondo suave de acento |
+| `--color-ink` | `#e9eef5` | texto primario |
+| `--color-ink-muted` | `#a7b4c6` | texto secundario |
+| `--color-ink-faint` | `#8494a8` | etiquetas técnicas |
+| `--color-line` | `#22303f` | divisores decorativos |
+| `--color-line-strong` | `#4c688a` | bordes funcionales |
+| `--color-brand` | `#3e9bff` | enlaces, foco, datos, estados |
+| `--color-brand-hover` | `#6bb6ff` | hover del acento |
+| `--color-brand-pressed` | `#2e90fa` | activo del acento |
+| `--color-on-brand` | `#05101c` | texto sobre relleno de acento |
+
+Contraste WCAG 2.2 AA verificado (`src/lib/contrast.ts` + `tests/unit/tokens.test.ts`; mínimo 4.5 para
+texto y 3 para elementos de interfaz):
+
+| Par | Razón |
+|---|---|
+| ink / canvas | 16.90:1 |
+| ink / surface · ink / raised | 15.99:1 · 14.69:1 |
+| ink-muted / canvas | 9.37:1 |
+| ink-faint / canvas | 6.36:1 |
+| brand / canvas (enlace y anillo de foco) | 6.89:1 |
+| brand / surface | 6.51:1 |
+| brand-hover / canvas | 9.16:1 |
+| on-brand / brand (botón) | 6.69:1 |
+| line-strong / canvas (borde funcional) | 3.43:1 |
+| ink / tint | 13.14:1 |
+
+Escala tipográfica: `xs 12 · sm 14 · base 16 · lg 18 · xl 22 · 2xl 28 · 3xl 36 · display clamp(2.25rem → 3.5rem)` con
+line-heights 1.45→1.05 y tracking `-0.035em` en display. Retícula de 4px (`--spacing: 0.25rem`),
+radios `4/6/10/16`, medidas `--page-max: 72rem`, `--page-gutter: clamp(1.25rem → 3rem)`,
+`--measure-prose: 68ch`, `--section-gap: clamp(4rem → 8rem)`. Duraciones `120/200/320ms` con curvas
+`ease-out` y `ease-in-out`, sin rebotes. `color-scheme: dark` y foco visible de 2px con offset 3px.
+
+## Carga de fuentes
+
+Confirmada al implementar F003:
+
+- **Geist Sans** (variable, peso 100–900) y **JetBrains Mono** (variable, 100–800) bajo licencia
+  **OFL-1.1**, autohospedadas vía `@fontsource-variable/geist` y
+  `@fontsource-variable/jetbrains-mono` dentro del bundle. Sin peticiones a servicios de terceros.
+- Se importa `wght.css` (peso normal) con `font-display: swap` y subconjuntos por `unicode-range`;
+  el navegador descarga solo los que necesita: en la home, `geist-latin` 29 kB y
+  `jetbrains-mono-latin` 40 kB verificado con Playwright.
+- Fallback declarado en el token: `ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`
+  y `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`.
+- Las cursivas todavía no se cargan: si una feature las necesita, se agrega `wght-italic.css` y se
+  documenta ahí.
+
 
 ## Header
 

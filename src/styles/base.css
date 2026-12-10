@@ -1,51 +1,65 @@
 /*
- * Base mínima del scaffold (F001): reset y estructura de lectura.
- * Los tokens de tema, tipografía (Geist / JetBrains Mono) y espaciado
- * corresponden a F003; aquí no se define identidad visual.
+ * Valores por defecto a nivel de elemento (F003).
+ *
+ * Los componentes se pintan con utilidades de Tailwind sobre los tokens de
+ * `tokens.css`; acá solo vive lo que corresponde al documento. El CSS específico
+ * queda reservado para efectos (halftone, máscaras, SVG) y todavía no hace
+ * falta nada de eso.
  */
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--color-canvas);
+    -webkit-text-size-adjust: 100%;
+  }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+  body {
+    min-height: 100dvh;
+    margin: 0;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    text-wrap: pretty;
+  }
 
-html {
-  -webkit-text-size-adjust: 100%;
-}
+  /* Enlaces: azul de acento (6.9 contra canvas) y subrayado discreto. */
+  a {
+    color: var(--color-brand);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--color-brand) 45%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.1875rem;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
 
-body {
-  margin: 0;
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
-  line-height: 1.5;
-}
+  a:hover {
+    color: var(--color-brand-hover);
+    text-decoration-color: currentColor;
+  }
 
-.page {
-  max-width: 68ch;
-  margin-inline: auto;
-  padding: 4rem 1.5rem;
-}
+  /* Focus visible compatible con el tema oscuro (ACCESSIBILITY.md). */
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 3px;
+    border-radius: var(--radius-xs);
+  }
 
-.name {
-  margin: 0;
-  font-size: clamp(2rem, 1.2rem + 3vw, 3rem);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-}
+  ::selection {
+    background-color: var(--color-tint);
+    color: var(--color-ink);
+  }
 
-.role {
-  margin: 0.5rem 0 0;
-  font-size: 1.125rem;
-}
-
-.scaffold-note {
-  margin-top: 3rem;
-  font-size: 0.875rem;
-  border-left: 2px solid rgba(128, 128, 128, 0.4);
-  padding-left: 1rem;
+  /* Sin movimiento para quien lo pide: el contenido no depende de él. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
