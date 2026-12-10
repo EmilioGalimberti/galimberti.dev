@@ -665,7 +665,7 @@
       "title": "Configuración de Cloudflare Workers Static Assets",
       "phase": "delivery",
       "mvp": true,
-      "status": "in_progress",
+      "status": "review",
       "dependsOn": ["F012", "F025"],
       "description": "Configurar Wrangler para servir dist/ y verificar localmente home, artículos, assets, refresh y 404 sin desplegar producción.",
       "acceptanceCriteria": [
