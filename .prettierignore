@@ -1,0 +1,21 @@
+# Artefactos y dependencias: nunca son fuente formateable
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+artifacts/
+.wrangler/
+.agents/
+
+# Materiales y contenido editorial: el formato automático no los toca
+assets/
+public/
+docs/
+scripts/
+*.md
+features_list.json
+skills-lock.json
+
+# Generado por npm
+package-lock.json
