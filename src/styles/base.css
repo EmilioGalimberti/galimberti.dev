@@ -1,0 +1,46 @@
+/*
+ * Base mínima del scaffold (F001): reset y estructura de lectura.
+ * Los tokens de tema, tipografía (Geist / JetBrains Mono) y espaciado
+ * corresponden a F003; aquí no se define identidad visual.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+.page {
+  max-width: 68ch;
+  margin-inline: auto;
+  padding: 4rem 1.5rem;
+}
+
+.name {
+  margin: 0;
+  font-size: clamp(2rem, 1.2rem + 3vw, 3rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.role {
+  margin: 0.5rem 0 0;
+  font-size: 1.125rem;
+}
+
+.scaffold-note {
+  margin-top: 3rem;
+  font-size: 0.875rem;
+  border-left: 2px solid rgba(128, 128, 128, 0.4);
+  padding-left: 1rem;
+}
