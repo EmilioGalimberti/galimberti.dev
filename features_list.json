@@ -665,7 +665,7 @@
       "title": "Configuración de Cloudflare Workers Static Assets",
       "phase": "delivery",
       "mvp": true,
-      "status": "review",
+      "status": "done",
       "dependsOn": ["F012", "F025"],
       "description": "Configurar Wrangler para servir dist/ y verificar localmente home, artículos, assets, refresh y 404 sin desplegar producción.",
       "acceptanceCriteria": [
@@ -679,7 +679,11 @@
         "npm run build limpio y validación de configuración terminan correctamente."
       ],
       "docs": ["docs/CLOUDFLARE.md", "docs/decisions/D003-cloudflare.md"],
-      "approval": null
+       "approval": {
+        "by": "user",
+        "date": "2026-12-10",
+        "confirmation": "local listo, F012 y F025 NO SE HICIERON"
+      }
     },
     {
       "id": "F032",
