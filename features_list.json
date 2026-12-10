@@ -48,7 +48,7 @@
       "title": "Tooling y contrato de comandos",
       "phase": "foundation",
       "mvp": true,
-      "status": "in_progress",
+      "status": "review",
       "dependsOn": ["F001"],
       "description": "Configurar ESLint, formato, typecheck, validadores y bases de Vitest/Playwright con los comandos documentados.",
       "acceptanceCriteria": [
