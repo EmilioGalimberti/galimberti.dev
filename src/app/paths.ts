@@ -6,7 +6,7 @@
  * (criterio "no anchors muertos"). F022 agregará los anchors de la home y
  * F012 los slugs reales, con datos en `src/data/`.
  */
-export const articlesPath = '/articulos'
+const articlesPath = '/articulos'
 
 export const paths = {
   home: '/',
