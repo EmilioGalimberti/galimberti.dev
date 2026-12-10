@@ -19,6 +19,15 @@ function focusRing(page: Page): Promise<string> {
   })
 }
 
+/**
+ * Espera a que terminen las cargas antes de la siguiente navegación. Sin esto,
+ * Chromium aborta los woff2 en vuelo y `requestfailed` reporta ERR_ABORTED: ruido
+ * del recorrido, no un defecto de la app (la aserción sigue siendo estricta).
+ */
+function settle(page: Page): Promise<unknown> {
+  return page.evaluate(() => document.fonts.ready)
+}
+
 test('la home, un artículo y el 404 existen y refrescan directo', async ({ page }) => {
   for (const [path, heading] of [
     ['/', 'Emilio Andrés Galimberti'],
@@ -179,10 +188,15 @@ test('la consola y la red quedan limpias al recorrer el shell', async ({ page })
   })
 
   await page.goto('/')
+  await settle(page)
   await page.getByRole('banner').getByRole('link').click()
+  await settle(page)
   await page.goto(articlePath)
+  await settle(page)
   await page.getByRole('link', { name: 'Volver a la home' }).click()
+  await settle(page)
   await page.goto('/una-ruta-olvidada')
+  await settle(page)
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Página no encontrada')
   expect(consoleMessages).toEqual([])
