@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "galimberti.dev",
   "updatedAt": "2026-12-10",
-  "currentFeatureId": null,
+  "currentFeatureId": "F003",
   "policy": {
     "userSelectsFeature": true,
     "oneFeatureAtATime": true,
@@ -73,7 +73,7 @@
       "title": "Tokens, tema oscuro y tipografías",
       "phase": "foundation",
       "mvp": true,
-      "status": "pending",
+      "status": "in_progress",
       "dependsOn": ["F001"],
       "description": "Implementar fondo carbón, acento azul, superficies, bordes, escalas, Geist principal y JetBrains Mono secundaria.",
       "acceptanceCriteria": [
