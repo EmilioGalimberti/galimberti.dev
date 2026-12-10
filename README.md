@@ -18,8 +18,8 @@ No se avanza automáticamente a otra feature. El merge a `main` tampoco lo reali
 
 - Repositorio, GitHub, CI inicial y workflow Git existentes.
 - Harness de documentación y backlog disponible.
-- Aplicación todavía no scaffoldada.
-- Ninguna feature seleccionada: `currentFeatureId: null`.
+- Aplicación scaffoldada: React + Vite + TypeScript con una home mínima (F001).
+- Feature activa: `F001`. El estado de cada feature vive en [`features_list.json`](./features_list.json).
 
 ## Decisiones principales
 
@@ -42,6 +42,20 @@ No se avanza automáticamente a otra feature. El merge a `main` tampoco lo reali
 - [`docs/VISUAL_DESIGN.md`](./docs/VISUAL_DESIGN.md): identidad visual vigente.
 - [`docs/decisions/README.md`](./docs/decisions/README.md): decisiones y motivos.
 
+## Comandos de la aplicación
+
+Requieren Node.js 22 y npm (`docs/PREREQUISITES.md`). La versión queda fijada en `.node-version` para gestoras como fnm o nvm.
+
+```bash
+npm install                        # o npm ci, ya existe package-lock.json
+npm run dev -- --host 127.0.0.1    # servidor de desarrollo
+npm run build                      # tsc -b && vite build → dist/
+npm run preview -- --host 127.0.0.1
+npm run lint                       # oxlint, provisorio: F002 define el conjunto de calidad
+```
+
+`format:check`, `typecheck`, `test`, `test:e2e` y `check` del contrato completo siguen pendientes de la feature de tooling (F002).
+
 ## Comandos disponibles desde el harness
 
 ```bash
@@ -55,4 +69,4 @@ Si Node aún no está instalado y Bun sí está disponible, solo para el validad
 bun scripts/validate-features.mjs
 ```
 
-Los comandos npm de desarrollo, testing y build se incorporan con las features de scaffold/tooling. El contrato esperado está en [`AGENTS.md`](./AGENTS.md).
+Los comandos de desarrollo, build, preview y lint ya existen con el scaffold. El resto del contrato —`format:check`, `typecheck`, `validate:content`, `test`, `test:e2e` y `check`— lo define la feature de tooling; está documentado en [`AGENTS.md`](./AGENTS.md).
