@@ -12,8 +12,8 @@ export function Home() {
       <h1 className="name">Emilio Andrés Galimberti</h1>
       <p className="role">Estudiante de Ingeniería en Sistemas</p>
       <p className="scaffold-note">
-        Sitio en construcción: todavía no están el diseño definitivo, la navegación ni el
-        contenido. Esta página solo confirma que la aplicación funciona.
+        Sitio en construcción: todavía no están el diseño definitivo, la navegación ni el contenido.
+        Esta página solo confirma que la aplicación funciona.
       </p>
     </main>
   )
