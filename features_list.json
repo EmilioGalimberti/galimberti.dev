@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "galimberti.dev",
   "updatedAt": "2026-12-10",
-  "currentFeatureId": "F003",
+  "currentFeatureId": "F031",
   "policy": {
     "userSelectsFeature": true,
     "oneFeatureAtATime": true,
@@ -665,7 +665,7 @@
       "title": "Configuración de Cloudflare Workers Static Assets",
       "phase": "delivery",
       "mvp": true,
-      "status": "pending",
+      "status": "in_progress",
       "dependsOn": ["F012", "F025"],
       "description": "Configurar Wrangler para servir dist/ y verificar localmente home, artículos, assets, refresh y 404 sin desplegar producción.",
       "acceptanceCriteria": [
