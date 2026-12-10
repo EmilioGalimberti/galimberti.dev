@@ -98,7 +98,7 @@
       "title": "Router y shell de páginas",
       "phase": "foundation",
       "mvp": true,
-      "status": "in_progress",
+      "status": "review",
       "dependsOn": ["F001"],
       "description": "Configurar React Router, páginas base, layout compartido y comportamiento de navegación sin introducir header persistente.",
       "acceptanceCriteria": [
