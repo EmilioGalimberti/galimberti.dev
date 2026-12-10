@@ -73,7 +73,7 @@
       "title": "Tokens, tema oscuro y tipografías",
       "phase": "foundation",
       "mvp": true,
-      "status": "in_progress",
+      "status": "review",
       "dependsOn": ["F001"],
       "description": "Implementar fondo carbón, acento azul, superficies, bordes, escalas, Geist principal y JetBrains Mono secundaria.",
       "acceptanceCriteria": [
