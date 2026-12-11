@@ -148,9 +148,12 @@ for (const file of readdirSync(outputDir)) {
 manifest.sort((a, b) => a.name.localeCompare(b.name))
 
 const total = manifest.reduce((sum, entry) => sum + entry.bytes, 0)
-const lines = manifest.map((entry) =>
-  `  {\n    name: '${entry.name}',\n    src: '${entry.src}',\n    type: '${entry.type}',\n    format: '${entry.format}',\n    variant: '${entry.variant}',\n    width: ${entry.width},\n    height: ${entry.height},\n    bytes: ${entry.bytes},\n    crop: ${JSON.stringify(entry.crop)},\n  },`,
-)
+const lines = manifest.map((entry) => {
+  // El crop se escribe con el estilo que Prettier mantiene en este archivo: así
+  // `npm run images:hero` es idempotente y no deja el manifiesto sucio en git.
+  const crop = `{ left: ${entry.crop.left}, top: ${entry.crop.top}, width: ${entry.crop.width}, height: ${entry.crop.height} }`
+  return `  {\n    name: '${entry.name}',\n    src: '${entry.src}',\n    type: '${entry.type}',\n    format: '${entry.format}',\n    variant: '${entry.variant}',\n    width: ${entry.width},\n    height: ${entry.height},\n    bytes: ${entry.bytes},\n    crop: ${crop},\n  },`
+})
 
 const boxEntries = Object.entries(SUBJECT_BOXES)
   .map(([subject, box]) => `  ${subject}: [${box.join(', ')}] as const,`)
@@ -204,7 +207,9 @@ export function heroByFormat(format: HeroVariant['format']): HeroVariant[] {
 }
 
 /** Anchos disponibles por clase de pantalla, para el \`srcset\` de F007. */
-export const heroVariantNames = ${JSON.stringify(VARIANTS.map((variant) => variant.name))} as const
+export const heroVariantNames = [
+${VARIANTS.map((variant) => `  '${variant.name}',`).join('\n')}
+] as const
 `,
   'utf8',
 )
