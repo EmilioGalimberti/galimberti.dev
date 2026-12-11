@@ -98,7 +98,7 @@
       "title": "Router y shell de páginas",
       "phase": "foundation",
       "mvp": true,
-      "status": "review",
+      "status": "done",
       "dependsOn": ["F001"],
       "description": "Configurar React Router, páginas base, layout compartido y comportamiento de navegación sin introducir header persistente.",
       "acceptanceCriteria": [
@@ -112,7 +112,11 @@
         "El refresh directo funciona en el entorno configurado."
       ],
       "docs": ["docs/ARCHITECTURE.md", "docs/decisions/D012-static-header.md"],
-      "approval": null
+      "approval": {
+        "by": "user",
+        "date": "2026-12-10",
+        "confirmation": "F004, done"
+      }
     },
     {
       "id": "F005",
