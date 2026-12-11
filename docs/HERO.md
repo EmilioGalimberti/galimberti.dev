@@ -40,6 +40,35 @@ No empezar por la animación.
 - No ocultar imagen o texto esperando JavaScript/GSAP.
 - No sobrescribir el JPG original.
 
+### Implementado en F005
+
+Paso 1 del orden de arriba. `npm run images:hero` (sharp, D019) genera y deja commiteadas seis
+variantes en `public/images/hero/`, cada una en AVIF, WebP y JPEG:
+
+| Variante | Píxeles | Aspect | AVIF | WebP | JPEG | Para qué |
+|---|---|---|---|---|---|---|
+| `hero-desktop-1600` | 1600×900 | 16:9 | 69.7 kB | 76.9 kB | 125.7 kB | desktop ≥1280, primer viewport |
+| `hero-desktop-1280` | 1280×720 | 16:9 | 43.4 kB | 52.7 kB | 80.5 kB | laptops |
+| `hero-desktop-960` | 960×540 | 16:9 | 26.7 kB | 34.4 kB | 50.1 kB | desktop chico |
+| `hero-portrait-900` | 900×1200 | 3:4 | 45.6 kB | 51.6 kB | 85.3 kB | tablet vertical |
+| `hero-mobile-630` | 630×1200 | ~1:2 | 33.3 kB | 37.0 kB | 62.7 kB | móvil 390–430 (~1.5×) |
+| `hero-mobile-470` | 470×895 | ~1:2 | 19.7 kB | 24.0 kB | 37.4 kB | móvil angosto 320 |
+
+Recortes sobre el original de 1600×1200, anclados a las cajas medidas del sujeto (rostro
+`[1010,455,1180,730]`, persona `[795,455,1400,1060]`, notebook `[915,790,1320,1060]`):
+
+- Desktop: banda completa `x 0–1600`, `y 240–1140`. Conserva cielo, rostro, notebook; el texto puede
+  ir sobre el sector izquierdo (sofá y ciudad) sin tapar la cara.
+- Tablet: `x 645–1545`, alto completo.
+- Mobile: `x 785–1415`, alto completo. Emilio queda centrado; ningún recorte móvil pierde cara ni
+  notebook, y el pipeline lo verifica en vez de confiar en `object-fit: cover`.
+
+`src/data/hero.ts` (generado) expone `heroVariants`, `heroByFormat()` y `heroOriginal` con las
+dimensiones y pesos reales: F007 declara `width`/`height` en el `<img>` desde ahí y reserva el espacio.
+
+Límites: el techo es el original (en 2560 px de ancho el CSS escala ~1.6×), y la variante que descarga
+una visita es una sola; los ~957 kB son el peso del repo, no de la página.
+
 ## Halftone
 
 Primera versión con CSS/SVG:
