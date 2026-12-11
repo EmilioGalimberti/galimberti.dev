@@ -123,7 +123,7 @@
       "title": "Pipeline del asset del hero",
       "phase": "experience",
       "mvp": true,
-      "status": "in_progress",
+      "status": "review",
       "dependsOn": ["F001"],
       "description": "Preservar la fotografía original y generar variantes optimizadas y responsive para desktop y mobile.",
       "acceptanceCriteria": [
