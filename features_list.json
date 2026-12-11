@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "project": "galimberti.dev",
-  "updatedAt": "2026-12-10",
-  "currentFeatureId": "F004",
+  "updatedAt": "2026-12-11",
+  "currentFeatureId": "F005",
   "policy": {
     "userSelectsFeature": true,
     "oneFeatureAtATime": true,
@@ -123,7 +123,7 @@
       "title": "Pipeline del asset del hero",
       "phase": "experience",
       "mvp": true,
-      "status": "pending",
+      "status": "in_progress",
       "dependsOn": ["F001"],
       "description": "Preservar la fotografía original y generar variantes optimizadas y responsive para desktop y mobile.",
       "acceptanceCriteria": [
