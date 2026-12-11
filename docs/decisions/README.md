@@ -21,6 +21,7 @@ Decisiones vigentes para agentes. Cada nota explica contexto, decisión, motivo 
 | [D015](./D015-agentic-development.md) | Desarrollo y validación agenticos | Vigente |
 | [D016](./D016-feature-approval.md) | Una feature y aprobación explícita para `done` | Vigente |
 | [D017](./D017-quality-tooling.md) | ESLint + Prettier + Vitest + Playwright; TypeScript 6 fijado | Vigente |
+| [D018](./D018-router-data-mode.md) | React Router v8 en data mode y shell de páginas | Vigente |
 
 ## Cambiar una decisión
 

@@ -13,7 +13,8 @@ describe('Home del scaffold', () => {
   it('declara que el sitio sigue en construcción', () => {
     render(<Home />)
 
-    expect(screen.getByRole('main')).toHaveTextContent('Sitio en construcción')
+    // Desde F004 el `<main>` pertenece al shell: la home solo aporta contenido.
+    expect(screen.getByText(/^Sitio en construcción/)).toBeVisible()
   })
 
   it('no publica enlaces ni contactos inventados', () => {

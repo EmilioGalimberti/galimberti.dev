@@ -21,7 +21,7 @@ Cloudflare Workers Static Assets
 | Área | Decisión |
 |---|---|
 | UI/build | React + Vite + TypeScript |
-| Routing | React Router |
+| Routing | React Router v8 en data mode ([D018](./decisions/D018-router-data-mode.md)) |
 | Estilos | Tailwind + variables CSS + CSS para efectos |
 | Contenido | MDX + frontmatter + Zod |
 | Entrega HTML | Prerender en build; librería a evaluar en su feature |
@@ -42,7 +42,28 @@ No fijar versiones desde memoria. En el scaffold, revisar compatibilidad y docum
 /*                        404
 ```
 
+Implementado en F004 sobre React Router v8 en data mode ([D018](./decisions/D018-router-data-mode.md)):
+la tabla es un `RouteObject[]` exportado en `src/app/routes.ts`, envuelto por un shell sin path que
+aporta `banner` y el único `<main>`. Los destinos internos salen de `src/app/paths.ts`.
+
 Home y cada artículo publicado deben generar HTML prerenderizado y metadatos. El fallback de hosting debe ser coherente con esa estrategia; una SPA con un `index.html` vacío no cumple el requisito.
+
+Medido al cerrar F004: el refresh directo de una ruta client-side responde en `npm run dev` y
+`npm run preview` (SPA fallback de Vite), pero en `wrangler dev` sobre `dist/` devuelve 404 vacío
+porque todavía no hay HTML por ruta ni `404.html`. Ese es exactamente el trabajo de F012 y F023; el
+`wrangler.jsonc` de F031 queda correcto para salida prerenderizada.
+
+## Shell de páginas
+
+```text
+RootLayout
+├── SiteHeader        marca → home; sin fixed ni sticky (D012)
+├── main#contenido    foco al navegar, sin anillo (no es un control)
+└── ScrollRestoration arriba en ruta nueva, posición guardada al volver
+    └── Page          medidas: page-max, page-gutter, section-gap
+```
+
+El header definitivo con navegación por anchors es F022; el footer es F006.
 
 ## Estructura objetivo
 

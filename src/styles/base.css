@@ -46,6 +46,14 @@
     border-radius: var(--radius-xs);
   }
 
+  /* F004: `<main>` recibe foco programático al navegar para que Tab y los
+     lectores de pantalla arranquen en la vista nueva. No es un control, así que
+     no pinta anillo: el foco visible queda para enlaces y componentes reales. */
+  [data-route-focus]:focus,
+  [data-route-focus]:focus-visible {
+    outline: none;
+  }
+
   ::selection {
     background-color: var(--color-tint);
     color: var(--color-ink);

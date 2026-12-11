@@ -8,6 +8,9 @@ La interfaz visual debe tener una alternativa funcional equivalente.
 - Navegación completa con teclado.
 - Enlaces reales en los nodos, no solo grupos SVG con handlers.
 - Focus visible y compatible con el tema oscuro.
+- Al cambiar de ruta, el foco pasa al contenido principal (`main#contenido`), sin anillo en ese
+  contenedor: no es un control. La posición de scroll la gobierna el router (arriba en una ruta
+  nueva, restaurada al volver). Implementado en F004.
 - Preview disponible con foco, no solo hover.
 - Lista equivalente de artículos en mobile.
 - Targets touch cómodos y sin doble tap obligatorio.

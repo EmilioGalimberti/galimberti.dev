@@ -82,8 +82,8 @@ test('Geist carga como fuente principal y JetBrains Mono solo en la etiqueta té
 test('el foco por teclado es visible con el azul de acento', async ({ page }) => {
   await page.goto('/')
 
-  // En la home todavía no hay enlaces: se inserta uno efímero para medir el
-  // estado :focus-visible definido en base.css sobre los tokens.
+  // Sonda efímera en lugar de un enlace del shell: mide el `:focus-visible` de
+  // base.css sobre los tokens sin acoplarse a la navegación, que cambia con F022.
   await page.evaluate(() => {
     const probe = document.createElement('a')
     probe.href = '#'
