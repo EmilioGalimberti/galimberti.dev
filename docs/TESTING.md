@@ -82,7 +82,15 @@ Nunca escribir “se ve bien”, “responsive” o “accesible” sin evidenci
 
 ## CI
 
-La CI inicial ejecuta lint y build cuando existe lockfile. Las features de testing/CI deben ampliar gradualmente:
+La CI ejecuta `lint` y `build` en cada PR contra `main` y en los pushes a `main`. Corrección hecha al
+implementar F004: el workflow original condicionaba el job con
+`if: hashFiles('package-lock.json') != ''` y GitHub rechaza esa sintaxis — en
+`jobs.<job_id>.if` solo están disponibles los contextos `github`, `needs`, `vars`, `inputs` y las
+funciones `always`, `cancelled`, `success`, `failure`; `hashFiles` pertenece a `jobs.<job_id>.steps.*`.
+El archivo era inválido y ningún run de CI llegaba a ejecutarse. Como hay lockfile desde F001, el
+guard ya no tenía caso y se eliminó.
+
+Las features de testing/CI deben ampliar gradualmente:
 
 - Typecheck.
 - Validación de contenido y backlog.

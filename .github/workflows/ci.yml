@@ -10,9 +10,12 @@ jobs:
   check:
     name: Lint and build
     runs-on: ubuntu-latest
-    # Se activa sola cuando exista package.json (el repo aún no tiene código).
-    # Mientras tanto el job queda "skipped", que GitHub cuenta como pasado.
-    if: hashFiles('package-lock.json') != ''
+    # Sin guard de `hashFiles`: en `jobs.<job_id>.if` GitHub Actions solo admite
+    # los contextos github/needs/vars/inputs y las funciones
+    # always/cancelled/success/failure. `hashFiles` existe únicamente en
+    # `jobs.<job_id>.steps.*`, por eso el workflow era inválido y CI no corría.
+    # Además el guard ya no tiene caso: hay lockfile desde F001 y el job siempre
+    # debe correr.
     steps:
       - name: Checkout
         uses: actions/checkout@v4
