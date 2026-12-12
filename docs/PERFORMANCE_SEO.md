@@ -22,6 +22,18 @@ Prerender es generación durante build, no SSR ni backend.
 - No cargar todas las imágenes laterales pesadas antes de necesitarlas.
 - No ocultar contenido hasta cargar GSAP.
 
+### Estado del hero (F005)
+
+El ladder existe y está medido: seis variantes en `public/images/hero/` con AVIF, WebP y JPEG, cada
+archivo por debajo de 126 kB y el probable LCP (`hero-desktop-1600`) en 69.7 kB de AVIF. Las
+dimensiones reales viven en `src/data/hero.ts` para que F007 reserve el espacio del `<img>` (CLS) y
+`<picture>` elija formato. Los pesos verificados por variante, incluyendo la regla de que AVIF pese
+menos que WebP y WebP menos que JPEG, están en `tests/unit/hero-assets.test.ts`; el Content-Type y la
+decodificación en el navegador, en `tests/e2e/hero-assets.spec.ts`.
+
+Falta en su feature: `fetchpriority="high"` / `preload` y la medición de LCP real del hero (F007 y
+F030), lazy loading de las imágenes laterales de artículos (F014, F024).
+
 ## SVG y animación
 
 - Limpiar paths exportados.
