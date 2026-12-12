@@ -30,12 +30,22 @@ describe('SiteFooter (F006)', () => {
     expect(screen.getByRole('contentinfo')).toHaveTextContent('© 2026 Emilio Andrés Galimberti')
   })
 
-  it('con config real muestra solo GitHub y ningún contacto inventado', () => {
+  it('con config real muestra lo aportado y ningún contacto inventado', () => {
     render(<SiteFooter />)
 
-    expect(footerLinks()).toEqual([{ text: 'GitHub', href: 'https://github.com/EmilioGalimberti' }])
+    expect(footerLinks()).toEqual([
+      { text: 'GitHub', href: 'https://github.com/EmilioGalimberti' },
+      { text: 'LinkedIn', href: 'https://www.linkedin.com/in/emiliogalimberti' },
+      {
+        text: 'CV',
+        href: 'https://drive.google.com/file/d/1OTw8sWwfBJdGj1EnLqBwLSIAKwwvqLJ6/view',
+      },
+    ])
+
+    // Email sigue pendiente (F034): no aparece como enlace ni como texto suelto.
     const footer = screen.getByRole('contentinfo')
-    expect(footer.textContent).not.toMatch(/mailto:|linkedin|hola@|emilio@/i)
+    expect(footer.querySelector('a[data-contact="email"]')).toBeNull()
+    expect(footer.textContent).not.toMatch(/mailto:|hola@|emilio@/i)
   })
 
   it('con datos completos muestra los cuatro, cada uno con su destino', () => {

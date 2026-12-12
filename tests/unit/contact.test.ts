@@ -1,14 +1,20 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { contactSource } from '../../src/data/contact'
-import { contactLabels, resolveContact, type ContactSource } from '../../src/lib/contact'
+import {
+  contactLabels,
+  describeContactIssues,
+  resolveContact,
+  type ContactSource,
+} from '../../src/lib/contact'
 
 /**
  * Contacto data-driven (F006).
  *
- * El criterio que se prueba acá es "campos ausentes no producen links vacíos o
- * ficticios": cada caso inválido tiene que desaparecer en silencio, y ninguno puede
- * generar un href vacío, relativo o de plantilla.
+ * Dos criterios se prueban acá: lo ausente no genera enlace, y lo presente pero mal
+ * escrito no se descarta en silencio — tiene que aparecer en `describeContactIssues`
+ * con una razón entendible. Eso es lo que pasó al cargar LinkedIn y el CV reales:
+ * el validador los rechazaba y el footer no decía nada.
  */
 
 const full: ContactSource = {
@@ -36,12 +42,34 @@ describe('resolveContact (F006)', () => {
     expect(entries.map((entry) => entry.kind)).toEqual(['mail', 'external', 'external', 'file'])
   })
 
-  it('con la config real solo muestra lo confirmado', () => {
-    const entries = resolveContact(contactSource)
+  it('con la config real muestra los tres datos aportados', () => {
+    expect(resolveContact(contactSource)).toEqual([
+      {
+        key: 'github',
+        label: 'GitHub',
+        href: 'https://github.com/EmilioGalimberti',
+        kind: 'external',
+      },
+      {
+        key: 'linkedin',
+        label: 'LinkedIn',
+        href: 'https://www.linkedin.com/in/emiliogalimberti',
+        kind: 'external',
+      },
+      {
+        key: 'cv',
+        label: 'CV',
+        href: 'https://drive.google.com/file/d/1OTw8sWwfBJdGj1EnLqBwLSIAKwwvqLJ6/view',
+        kind: 'file',
+      },
+    ])
+  })
 
-    // GitHub está confirmado por el remote del repo; el resto llega con F034/F035.
-    expect(entries.map((entry) => entry.key)).toEqual(['github'])
-    expect(entries[0]?.href).toBe('https://github.com/EmilioGalimberti')
+  it('la config real no tiene valores rotos ni campos vacíos ambiguos', () => {
+    // Si alguien escribe un dato mal formado en src/data/contact.ts, esto falla y
+    // muestra la razón. Un campo vacío es intencional (todavía no existe).
+    expect(describeContactIssues(contactSource)).toEqual([])
+    expect(contactSource.email).toBe('')
   })
 
   it('un config vacío no produce ningún enlace', () => {
@@ -51,23 +79,20 @@ describe('resolveContact (F006)', () => {
   })
 
   it('ningún enlace sale con href vacío o falso', () => {
-    const hostile: ContactSource = {
-      github: 'github.com/alguien',
-      linkedin: 'linkedin.com',
-      cv: 'cv',
-    }
+    const hostile: ContactSource = { linkedin: 'linkedin.com', cv: 'cv' }
 
     const entries = resolveContact(hostile)
     for (const entry of entries) {
       expect(entry.href.trim()).not.toBe('')
       expect(entry.href).not.toBe('#')
     }
+    // Ninguno de los dos es utilizable tal cual, y los dos se reportan.
     expect(entries).toEqual([])
-  })
-
-  it('normaliza un mailto escrito en la config sin duplicar el prefijo', () => {
-    expect(hrefs({ email: 'mailto:hola@galimberti.dev' })).toEqual(['mailto:hola@galimberti.dev'])
-    expect(hrefs({ email: 'MailTo:hola@galimberti.dev' })).toEqual(['mailto:hola@galimberti.dev'])
+    expect(
+      describeContactIssues(hostile)
+        .map((issue) => issue.key)
+        .sort(),
+    ).toEqual(['cv', 'linkedin'])
   })
 
   it.each([
@@ -84,39 +109,65 @@ describe('resolveContact (F006)', () => {
     ['github con query', { github: 'https://github.com/EmilioGalimberti?tab=repositories' }],
     ['linkedin que no es /in/', { linkedin: 'https://www.linkedin.com/company/algo' }],
     ['linkedin por http', { linkedin: 'http://linkedin.com/in/algo' }],
-    ['cv que no es pdf', { cv: 'https://drive.google.com/file/1' }],
-    ['cv sin protocolo', { cv: 'ftp://galimberti.dev/cv.pdf' }],
+    ['cv que no es documento', { cv: 'https://drive.google.com/maps/place/abc' }],
+    ['cv sin protocolo ni host', { cv: 'mi-cv' }],
     ['cv relativo raro', { cv: '../cv.pdf' }],
     ['texto suelto de TODO', { cv: 'TODO' }],
   ])('descarta %s', (_label, source) => {
     expect(resolveContact(source as ContactSource)).toEqual([])
   })
 
-  it('normaliza la barra final y el host de LinkedIn', () => {
+  it('cada descarte trae una razón legible', () => {
+    const issues = describeContactIssues({
+      github: 'https://gitlab.com/emilio',
+      linkedin: 'https://www.linkedin.com/company/galimberti',
+      cv: 'https://example.com/cv.docx',
+      email: 'no-es-email',
+    })
+
+    expect(issues.map((issue) => issue.key).sort()).toEqual(['cv', 'email', 'github', 'linkedin'])
+    expect(issues.find((issue) => issue.key === 'github')?.reason).toContain('github.com')
+    expect(issues.find((issue) => issue.key === 'linkedin')?.reason).toContain('/in/')
+    expect(issues.find((issue) => issue.key === 'cv')?.reason).toContain('plantilla')
+    expect(issues.find((issue) => issue.key === 'email')?.reason).toContain('email')
+  })
+
+  it('normaliza el modo humano de escribir los datos', () => {
+    // Sin protocolo (así llegó LinkedIn de Emilio).
+    expect(hrefs({ linkedin: 'www.linkedin.com/in/emiliogalimberti' })).toEqual([
+      'https://www.linkedin.com/in/emiliogalimberti',
+    ])
+    // Barra final de perfil.
     expect(hrefs({ github: 'https://github.com/EmilioGalimberti/' })).toEqual([
       'https://github.com/EmilioGalimberti',
     ])
-    expect(hrefs({ linkedin: 'https://www.linkedin.com/in/emilio-g/' })).toEqual([
-      'https://www.linkedin.com/in/emilio-g',
+    // GitHub sin protocolo.
+    expect(hrefs({ github: 'github.com/emiliogalimberti' })).toEqual([
+      'https://github.com/emiliogalimberti',
     ])
-    expect(hrefs({ linkedin: 'https://linkedin.com/in/emilio-g' })).toEqual([
-      'https://linkedin.com/in/emilio-g',
-    ])
+    // Link de Drive con parámetro de compartido (así llegó el CV).
+    expect(
+      hrefs({
+        cv: 'https://drive.google.com/file/d/1OTw8sWwfBJdGj1EnLqBwLSIAKwwvqLJ6/view?usp=sharing',
+      }),
+    ).toEqual(['https://drive.google.com/file/d/1OTw8sWwfBJdGj1EnLqBwLSIAKwwvqLJ6/view'])
+    // Drive en su forma canónica, ya limpia.
+    expect(
+      hrefs({ cv: 'https://drive.google.com/file/d/1OTw8sWwfBJdGj1EnLqBwLSIAKwwvqLJ6/view' }),
+    ).toEqual(['https://drive.google.com/file/d/1OTw8sWwfBJdGj1EnLqBwLSIAKwwvqLJ6/view'])
+    // mailto escrito a mano no duplica el prefijo.
+    expect(hrefs({ email: 'MailTo:hola@galimberti.dev' })).toEqual(['mailto:hola@galimberti.dev'])
   })
 
-  it('admite un CV remoto https', () => {
+  it('no inventa un host cuando el valor no parece una URL', () => {
+    expect(hrefs({ github: 'EmilioGalimberti' })).toEqual([])
+    expect(hrefs({ cv: 'cv.pdf' })).toEqual([])
+  })
+
+  it('admite un CV pdf remoto o del sitio', () => {
     expect(hrefs({ cv: 'https://galimberti.dev/cv/emilio.pdf' })).toEqual([
       'https://galimberti.dev/cv/emilio.pdf',
     ])
-  })
-
-  it('la config pública no trae datos inventados', () => {
-    const values = Object.values(contactSource).filter(Boolean)
-    for (const value of values) {
-      expect(value).toMatch(/^https:\/\/github\.com\/[\w.-]+$/)
-    }
-    expect(contactSource.email ?? '').toBe('')
-    expect(contactSource.linkedin ?? '').toBe('')
-    expect(contactSource.cv ?? '').toBe('')
+    expect(hrefs({ cv: '/cv/emilio.pdf' })).toEqual(['/cv/emilio.pdf'])
   })
 })

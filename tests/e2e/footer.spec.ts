@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { contrastRatio } from '../../src/lib/contrast'
+import { resolveContact } from '../../src/lib/contact'
 import { contactSource } from '../../src/data/contact'
 
 /**
@@ -49,10 +50,14 @@ for (const route of ['/', '/articulos/una-prueba', '/ruta-que-no-es']) {
       })),
     )
 
-    // Hoy el único dato confirmado es GitHub; email/LinkedIn/CV no se inventan.
-    expect(links).toEqual([{ text: 'GitHub', href: contactSource.github }])
+    // El pie refleja exactamente lo que la config aprueba: ni un enlace de más
+    // (no inventar) ni uno de menos (no descartar en silencio).
+    expect(links).toEqual(
+      resolveContact(contactSource).map((entry) => ({ text: entry.label, href: entry.href })),
+    )
+    expect(links.map((link) => link.text)).toEqual(['GitHub', 'LinkedIn', 'CV'])
     expect(links.every((link) => link.href.trim() !== '')).toBe(true)
-    await expect(footer.getByText(/mailto:|linkedin\.com|hola@/i)).toHaveCount(0)
+    await expect(footer.getByText(/mailto:|hola@/i)).toHaveCount(0)
   })
 }
 
