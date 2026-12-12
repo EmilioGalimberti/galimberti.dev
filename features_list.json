@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "galimberti.dev",
   "updatedAt": "2026-12-12",
-  "currentFeatureId": "F006",
+  "currentFeatureId": "F007",
   "policy": {
     "userSelectsFeature": true,
     "oneFeatureAtATime": true,
@@ -173,7 +173,7 @@
       "title": "Hero estático responsive",
       "phase": "experience",
       "mvp": true,
-      "status": "pending",
+      "status": "in_progress",
       "dependsOn": ["F003", "F004", "F005"],
       "description": "Construir el primer viewport con la fotografía, tratamiento visual y nombre/rol hacia la derecha, sin efecto de cursor todavía.",
       "acceptanceCriteria": [
