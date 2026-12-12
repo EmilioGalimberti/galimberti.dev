@@ -69,7 +69,7 @@ test('el navegador decodifica cada variante con las dimensiones del manifiesto',
   }
 })
 
-test('el home actual no pide todavía las variantes (el hero es F007)', async ({ page }) => {
+test('la home pide una sola variante del hero, no las dieciocho', async ({ page }) => {
   const imageRequests: string[] = []
   page.on('request', (request) => {
     if (request.url().includes('/images/hero/')) imageRequests.push(request.url())
@@ -78,7 +78,15 @@ test('el home actual no pide todavía las variantes (el hero es F007)', async ({
   await page.goto('/')
   await page.waitForLoadState('networkidle')
 
-  // F005 entrega el pipeline, no la composición: si la home empezara a pedir el
-  // hero acá, alguien metió F007 en esta feature.
-  expect(imageRequests).toEqual([])
+  // F005 dejó el ladder commiteado; F007 lo conecta. El archivo de los ~957 kB que
+  // llega al visitante es uno: si esto crece, el `<picture>` o el `preload` de
+  // index.html están ofreciendo más de lo que corresponden al viewport.
+  const files = [...new Set(imageRequests.map((url) => url.split('/').pop() ?? url))]
+  expect(files).toHaveLength(1)
+
+  const served = files[0] ?? ''
+  expect(
+    heroVariants.some((entry) => entry.src.endsWith(served)),
+    `variante fuera del manifiesto: ${served}`,
+  ).toBe(true)
 })

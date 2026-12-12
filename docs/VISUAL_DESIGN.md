@@ -140,6 +140,21 @@ Concentra contacto, no duplica navegación:
   mal escrito no desaparece en silencio: `describeContactIssues` lo reporta y `npm run check` falla.
   No se agregan links a secciones: esa navegación es del header (F022).
 
+## Hero
+
+### Implementado en F007
+
+Fotografía de borde a borde en el primer viewport, con nombre y rol abajo y a la izquierda del
+encuadre pero **alineados hacia el sujeto** (D020). Composición y medidas en `HERO.md`.
+
+- Sección `min-h: calc(100dvh - var(--shell-header))`, contenido anclado abajo, `overflow-hidden`.
+  El header sigue en flujo: no hay `z-index` ni foto debajo de la marca.
+- Grado de la foto y scrim en `src/styles/hero.css` (D002: Tailwind para lo común, CSS propio para
+  el efecto). Sin color literal; todo sale de `tokens.css`.
+- Nombre `text-display` (56 → 36 px) en `--color-ink`, rol en `--color-ink-muted`; el contraste se
+  verifica sobre los píxeles reales detrás del texto, no sobre `--color-canvas`.
+- Un solo `<h1>` en la página (regla 2 de `ACCESSIBILITY.md`).
+
 ## Interacción
 
 - Hover y focus equivalentes.

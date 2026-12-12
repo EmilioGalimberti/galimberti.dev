@@ -23,7 +23,6 @@ Prerender es generación durante build, no SSR ni backend.
 - No ocultar contenido hasta cargar GSAP.
 
 ### Estado del hero (F005)
-
 El ladder existe y está medido: seis variantes en `public/images/hero/` con AVIF, WebP y JPEG, cada
 archivo por debajo de 126 kB y el probable LCP (`hero-desktop-1600`) en 69.7 kB de AVIF. Las
 dimensiones reales viven en `src/data/hero.ts` para que F007 reserve el espacio del `<img>` (CLS) y
@@ -33,6 +32,28 @@ decodificación en el navegador, en `tests/e2e/hero-assets.spec.ts`.
 
 Falta en su feature: `fetchpriority="high"` / `preload` y la medición de LCP real del hero (F007 y
 F030), lazy loading de las imágenes laterales de artículos (F014, F024).
+
+### Hero conectado (F007)
+
+Hecho en F007: el `<img>` lleva `fetchpriority="high"` + `loading="eager"` + dimensiones del
+manifiesto, y `index.html` declara tres `<link rel="preload" as="image">` —uno por bucket, con
+`imagesrcset`/`imagesizes`— que espejan los `<source media>` del `<picture>`. Los strings los
+genera `heroPreloadLinks()` y `tests/unit/hero.test.ts` compara el archivo contra el manifiesto,
+así que el preload no puede quedarse atrás cuando cambia una variante.
+
+Medido en Chromium sobre `dist/` (`tests/e2e/hero.spec.ts`): en 1440/1024/768/390/320 se descarga
+**un solo** archivo de `/images/hero/`, del bucket esperado, y esa misma URL es la entrada de LCP
+con `size > 10 kB`; CLS < 0.001 (el `<img>` va `absolute inset-0` dentro de una sección con alto
+propio, así que la proporción declarada no mueve nada).
+
+Detalle que costó encontrar: Chromium evalúa el `media` de un **preload contra el `screen`**, no
+contra el viewport. Los proyectos móviles de Playwright heredaban `screen` de `Desktop Chrome`
+(1280×720), así que la suite veía dos descargas donde un teléfono real ve una. Se corrigió
+declarando `screen` explícito en `playwright.config.ts`; cualquier emulación móvil nueva tiene que
+hacer lo mismo o mide red falsa.
+
+Pendiente: número objetivo de LCP bajo throttling (F030) y la ganancia extra de prerenderizar el
+`<img>` en el HTML (F012), que además elimina la dependencia del arranque de React.
 
 ## SVG y animación
 

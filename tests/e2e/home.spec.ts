@@ -10,7 +10,7 @@ test('la home renderiza nombre y formación', async ({ page }) => {
 
   await expect(page).toHaveTitle(/galimberti\.dev/)
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Emilio Andrés Galimberti' }),
+    page.getByRole('heading', { level: 1, name: 'Galimberti, Emilio Andrés' }),
   ).toBeVisible()
   await expect(page.getByText('Estudiante de Ingeniería en Sistemas')).toBeVisible()
 })

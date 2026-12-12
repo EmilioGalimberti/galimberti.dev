@@ -1,0 +1,70 @@
+/*
+ * Tratamiento del hero (F007).
+ *
+ * D002 deja acá lo que Tailwind no expresa bien: el grado de la foto y el
+ * degradado que la pisa para que la tinta se lea. Los colores salen de los
+ * mismos tokens de `tokens.css`; no hay valores literales.
+ *
+ * Las condiciones `@media` y los anclajes tienen que coincidir con `heroBuckets`,
+ * `heroScrimMedia` y `heroObjectPosition` (`src/lib/hero.ts`).
+ * `tests/unit/hero.test.ts` compara las dos listas y `tests/e2e/hero.spec.ts`
+ * verifica que el navegador calcule el `object-position` declarado: si se edita
+ * uno sin el otro, la proyección de la caja del rostro miente.
+ */
+@layer components {
+  /*
+   * Grado: el cielo es lo más claro del encuadre y su azul compite con el tema
+   * carbón. Se modera apenas lo necesario para que la foto pertenezca al sitio;
+   * la legibilidad del texto la resuelve el scrim, no un velo sobre la cara.
+   */
+  .hero-media {
+    object-position: center;
+    filter: brightness(0.9) saturate(0.88) contrast(1.03);
+  }
+
+  /*
+   * Piso oscuro abajo, donde vive el bloque de texto en todos los buckets. Llega
+   * hasta ~42% del alto: en el teléfono el rostro termina por encima de esa línea
+   * porque la foto se ancla abajo (menos cielo, más persona).
+   */
+  .hero-scrim {
+    background: linear-gradient(
+      to top,
+      color-mix(in oklab, var(--color-canvas) 97%, transparent) 0%,
+      color-mix(in oklab, var(--color-canvas) 90%, transparent) 20%,
+      color-mix(in oklab, var(--color-canvas) 52%, transparent) 36%,
+      transparent 46%
+    );
+  }
+
+  @media (max-width: 39.999rem) {
+    /* Anclar abajo sacrifica el tercio superior (cielo y marco) y deja rostro,
+       notebook y persona completos, con la franja del nombre despejada. */
+    .hero-media {
+      object-position: center bottom;
+    }
+  }
+
+  @media (min-width: 40rem) and (orientation: landscape) {
+    /*
+     * En el bucket ancho el sujeto ocupa x 50–87% y el rostro x 63–74%: se suma la
+     * columna izquierda pisada (cielo + ciudad, lo más brillante) y el degradado
+     * horizontal se apaga en 56% de ancho, antes de la cara.
+     */
+    .hero-scrim {
+      background:
+        linear-gradient(
+          to right,
+          color-mix(in oklab, var(--color-canvas) 94%, transparent) 0%,
+          color-mix(in oklab, var(--color-canvas) 78%, transparent) 30%,
+          transparent 56%
+        ),
+        linear-gradient(
+          to top,
+          color-mix(in oklab, var(--color-canvas) 95%, transparent) 0%,
+          color-mix(in oklab, var(--color-canvas) 70%, transparent) 16%,
+          transparent 38%
+        );
+    }
+  }
+}

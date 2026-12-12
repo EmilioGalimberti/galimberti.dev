@@ -1,9 +1,10 @@
 /*
  * Entrada de estilos de la aplicación.
- * Orden: framework → fuentes → tokens → valores base.
+ * Orden: framework → fuentes → tokens → valores base → tratamiento del hero.
  */
 @import 'tailwindcss';
 @import '@fontsource-variable/geist/wght.css';
 @import '@fontsource-variable/jetbrains-mono/wght.css';
 @import './tokens.css';
 @import './base.css';
+@import './hero.css';

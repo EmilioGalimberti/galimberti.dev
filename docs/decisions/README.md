@@ -23,6 +23,7 @@ Decisiones vigentes para agentes. Cada nota explica contexto, decisión, motivo 
 | [D017](./D017-quality-tooling.md) | ESLint + Prettier + Vitest + Playwright; TypeScript 6 fijado | Vigente |
 | [D018](./D018-router-data-mode.md) | React Router v8 en data mode y shell de páginas | Vigente |
 | [D019](./D019-hero-image-pipeline.md) | sharp en build-time con variantes commiteadas | Vigente |
+| [D020](./D020-hero-composition.md) | Hero: texto en la zona libre, alineado hacia el sujeto | Vigente; resuelve «hacia la derecha» de HERO.md |
 
 ## Cambiar una decisión
 
