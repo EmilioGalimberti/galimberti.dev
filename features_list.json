@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "galimberti.dev",
   "updatedAt": "2026-12-11",
-  "currentFeatureId": "F005",
+  "currentFeatureId": "F006",
   "policy": {
     "userSelectsFeature": true,
     "oneFeatureAtATime": true,
@@ -123,7 +123,7 @@
       "title": "Pipeline del asset del hero",
       "phase": "experience",
       "mvp": true,
-      "status": "review",
+      "status": "done",
       "dependsOn": ["F001"],
       "description": "Preservar la fotografía original y generar variantes optimizadas y responsive para desktop y mobile.",
       "acceptanceCriteria": [
@@ -137,7 +137,11 @@
         "Se revisan pesos, dimensiones y requests de imágenes."
       ],
       "docs": ["docs/HERO.md", "docs/PERFORMANCE_SEO.md", "docs/decisions/D014-hero-asset.md"],
-      "approval": null
+      "approval": {
+        "by": "user",
+        "date": "2026-12-10",
+        "confirmation": "F005, done"
+      }
     },
     {
       "id": "F006",
