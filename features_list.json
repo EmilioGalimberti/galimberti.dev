@@ -148,7 +148,7 @@
       "title": "Footer y configuración de contacto",
       "phase": "experience",
       "mvp": true,
-      "status": "review",
+      "status": "done",
       "dependsOn": ["F004"],
       "description": "Construir footer data-driven con copyright y soporte para email, GitHub, LinkedIn y CV reales, omitiendo datos desconocidos.",
       "acceptanceCriteria": [
@@ -162,7 +162,11 @@
         "Se inspeccionan foco, contraste y responsive."
       ],
       "docs": ["docs/VISUAL_DESIGN.md", "docs/CONTENT.md"],
-      "approval": null
+      "approval": {
+        "by": "user",
+        "date": "2026-12-12",
+        "confirmation": "F006, done"
+      }
     },
     {
       "id": "F007",
