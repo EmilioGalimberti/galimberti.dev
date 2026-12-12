@@ -136,8 +136,9 @@ Concentra contacto, no duplica navegación:
   retrasaba la confirmación de foco 120 ms; se retiró del enlace de la marca en el mismo cambio.
 - Fila con `flex-wrap` y `justify-between`: en 320 px el copyright y los enlaces quiebran en dos
   líneas sin desbordar.
-- Con la configuración actual el pie muestra solo GitHub. No se agregan links a secciones: esa
-  navegación es del header (F022).
+- Con la configuración actual el pie muestra GitHub, LinkedIn y CV (email pendiente de F034). Un campo
+  mal escrito no desaparece en silencio: `describeContactIssues` lo reporta y `npm run check` falla.
+  No se agregan links a secciones: esa navegación es del header (F022).
 
 ## Interacción
 
