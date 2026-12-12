@@ -4,6 +4,8 @@ import type { DataRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { paths } from '../../src/app/paths'
 import { routes } from '../../src/app/routes'
+import { contactSource } from '../../src/data/contact'
+import { resolveContact } from '../../src/lib/contact'
 import { siteTitle } from '../../src/lib/use-document-title'
 
 /**
@@ -58,12 +60,18 @@ describe('shell compartido (F004)', () => {
 
       const anchors = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[href]'))
       expect(anchors.length).toBeGreaterThan(0)
+      // Enlaces externos válidos conocidos: los que produce la config de contacto.
+      const allowedExternal = new Set(resolveContact(contactSource).map((entry) => entry.href))
 
       for (const anchor of anchors) {
         const href = anchor.getAttribute('href') ?? ''
         if (href.startsWith('#')) {
           const target = document.getElementById(href.slice(1))
           expect(target, `anchor #${href.slice(1)} sin destino`).not.toBeNull()
+        } else if (/^https?:/.test(href)) {
+          // Un enlace fuera del sitio solo existe si la config lo declaró y pasó la
+          // validación: nada de perfiles inventados en el shell.
+          expect(allowedExternal.has(href), `anchor externo no autorizado: ${href}`).toBe(true)
         } else {
           expect(matchRoutes(routes, href), `anchor sin ruta declarada: ${href}`).toBeTruthy()
         }

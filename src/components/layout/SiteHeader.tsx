@@ -14,7 +14,7 @@ export function SiteHeader() {
     <header className="mx-auto flex w-full max-w-(--page-max) items-center px-(--page-gutter) pt-8">
       <Link
         to={paths.home}
-        className="font-mono text-xs tracking-label text-ink-faint no-underline transition-colors duration-(--duration-fast) ease-out hover:text-brand"
+        className="font-mono text-xs tracking-label text-ink-faint no-underline hover:text-brand"
       >
         galimberti.dev
       </Link>

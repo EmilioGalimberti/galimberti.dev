@@ -63,6 +63,33 @@ Centralizar GitHub, LinkedIn, email y CV en configuración. Los valores desconoc
 
 GitHub puede confirmarse desde el remote del repositorio, pero otros datos requieren material del usuario.
 
+### Implementado en F006
+
+Fuente única: `src/data/contact.ts`. El pie (`components/layout/SiteFooter.tsx`) no lee strings
+crudos: pasa por `resolveContact()` en `src/lib/contact.ts`, que devuelve solo entradas válidas con
+`label`, `href` y `kind`.
+
+| Campo | Valor hoy | Criterio de validez | Origen |
+|---|---|---|---|
+| `github` | `https://github.com/EmilioGalimberti` | https, host `github.com`, un solo segmento de path (perfil, no repo), sin query ni hash | confirmado: remote de `origin` + cuenta `User` verificada en la API de GitHub (2026-12-12) |
+| `linkedin` | `https://www.linkedin.com/in/emiliogalimberti` | https, host `linkedin.com`/`www.linkedin.com`, path `/in/…` | aportado por Emilio. LinkedIn responde **999** a clientes anónimos, así que no es verificable desde un script |
+| `cv` | `https://drive.google.com/file/d/1OTw8sWwfBJdGj1EnLqBwLSIAKwwvqLJ6/view` | `.pdf` del sitio (`/cv/….pdf`), `.pdf` remoto, o archivo de Google Drive (`/file/d/<id>/view`) | aportado por Emilio y **verificado público** el 2026-12-12 (HTTP 200, título `CVEmilioGalimbertiEspañol.pdf`) |
+| `email` | vacío | dirección sin dominio de plantilla; se normaliza un `mailto:` ya escrito | pendiente: F034 define la casilla del dominio |
+
+Se acepta el modo humano de escribir los datos y se normaliza: un host sin protocolo pasa a https, la
+barra final de un perfil se quita y el `?usp=sharing` de Drive se descarta dejando el enlace canónico.
+Lo que no tiene host válido (`../cv.pdf`, `localhost`, un nombre suelto) se rechaza, porque `URL`
+normaliza esas formas a destinos engañosos.
+
+**Nada se descarta en silencio.** `describeContactIssues()` devuelve, para cada campo escrito pero
+inutilizable, la razón en texto claro (`se espera https://www.linkedin.com/in/<usuario>`, `parece una
+plantilla`, …), y `tests/unit/contact.test.ts` afirma que la config real no tiene ningún problema: un
+dato mal formado rompe `npm run check` en vez de dejar el footer mudo. Eso fue exactamente lo que
+pasó la primera vez que se cargaron LinkedIn y el CV.
+
+Un campo **vacío** no es un problema: significa "todavía no lo tenemos" y omite el enlace a propósito
+(regla 6 de `AGENTS.md`).
+
 ## Contenido inicial para prototipo
 
 - Raíces: valores, escuela y primeros intereses ficticios marcados como demo.

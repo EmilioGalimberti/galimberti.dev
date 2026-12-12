@@ -163,9 +163,10 @@ test('después de navegar el foco queda en el contenido y los enlaces conservan 
   expect(ring.focusVisible).toBe(true)
   expect(ring.outline).toBe('2px solid')
   expect(ring.offset).toBe('3px')
-  // El enlace de la marca trae `transition-colors`, que en Tailwind v4 también
-  // anima `outline-color`: se espera a que el anillo termine de llegar al azul.
-  await expect.poll(() => focusRing(page)).toBe('2px solid rgb(62, 155, 255)')
+  // El anillo llega inmediato: los enlaces del shell no usan `transition-colors`
+  // (en Tailwind v4 esa utilidad también anima outline-color, y la confirmación de
+  // foco no puede tardar 120 ms). Ajustado en F006.
+  expect(await focusRing(page)).toBe('2px solid rgb(62, 155, 255)')
 })
 
 test('no hay desborde horizontal en las tres vistas', async ({ page }) => {
