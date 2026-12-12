@@ -173,7 +173,7 @@
       "title": "Hero estático responsive",
       "phase": "experience",
       "mvp": true,
-      "status": "review",
+      "status": "done",
       "dependsOn": ["F003", "F004", "F005"],
       "description": "Construir el primer viewport con la fotografía, tratamiento visual y nombre/rol hacia la derecha, sin efecto de cursor todavía.",
       "acceptanceCriteria": [
@@ -187,7 +187,11 @@
         "Se revisan LCP inicial, consola y scroll inmediato."
       ],
       "docs": ["docs/HERO.md", "docs/VISUAL_DESIGN.md"],
-      "approval": null
+      "approval": {
+        "by": "user",
+        "date": "2026-12-12",
+        "confirmation": "F007, aprobada pero para el futuro tendremos que reveer la calidad de imagen y ver como queda al final de terminar el hero con los otros features. Por ahora, la imagen es la original y no hay halftone ni efecto de cursor."
+      }
     },
     {
       "id": "F008",
