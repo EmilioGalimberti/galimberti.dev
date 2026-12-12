@@ -4,6 +4,38 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--
+      El hero es el LCP probable y la app es CSR: sin preload, la foto recién se
+      pide cuando el JS monta React. Se adelanta solo el formato que <picture>
+      elegiría (AVIF) y con las mismas condiciones de `media` que `heroBuckets`,
+      para que el navegador aproveche la entrada y no descargue dos imágenes.
+      src/lib/hero.ts genera esos valores y tests/unit/hero.test.ts compara este
+      bloque contra el manifiesto; si uno cambia sin el otro, el test falla.
+    -->
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      media="(max-width: 39.999rem)"
+      imagesrcset="/images/hero/hero-mobile-470.avif 470w, /images/hero/hero-mobile-630.avif 630w"
+      imagesizes="100vw"
+    />
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      media="(min-width: 40rem) and (orientation: portrait)"
+      imagesrcset="/images/hero/hero-portrait-900.avif 900w"
+      imagesizes="100vw"
+    />
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      media="(min-width: 40rem) and (orientation: landscape)"
+      imagesrcset="/images/hero/hero-desktop-960.avif 960w, /images/hero/hero-desktop-1280.avif 1280w, /images/hero/hero-desktop-1600.avif 1600w"
+      imagesizes="100vw"
+    />
     <title>Emilio Andrés Galimberti · galimberti.dev</title>
   </head>
   <body>

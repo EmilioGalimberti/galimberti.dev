@@ -38,7 +38,7 @@ describe('shell compartido (F004)', () => {
       paths.home,
     )
     expect(screen.getAllByRole('main')).toHaveLength(1)
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Emilio Andrés Galimberti')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Galimberti, Emilio Andrés')
   })
 
   it('el shell no fija el header ni se pone encima del contenido', () => {
@@ -81,7 +81,7 @@ describe('shell compartido (F004)', () => {
 
   it('las tres rutas base responden', async () => {
     const router = renderShell(paths.home)
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Emilio Andrés Galimberti')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Galimberti, Emilio Andrés')
 
     await goTo(router, '/articulos/una-prueba')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('una-prueba')
@@ -105,7 +105,7 @@ describe('shell compartido (F004)', () => {
     fireEvent.click(screen.getByRole('link', { name: 'Volver a la home' }))
     await waitFor(() => expect(document.activeElement).toBe(main))
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Emilio Andrés Galimberti')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Galimberti, Emilio Andrés')
   })
 
   it('el título del documento sigue a la ruta activa', async () => {

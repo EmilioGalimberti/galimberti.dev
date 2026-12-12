@@ -38,7 +38,7 @@ async function expectNoOverflow(page: Page) {
 
 test('la home, un artículo y el 404 existen y refrescan directo', async ({ page }) => {
   for (const [path, heading] of [
-    ['/', 'Emilio Andrés Galimberti'],
+    ['/', 'Galimberti, Emilio Andrés'],
     [articlePath, 'una-prueba'],
     ['/ruta-que-no-existe', 'Página no encontrada'],
   ] as const) {
@@ -57,7 +57,7 @@ test('navegar por un enlace no recarga el documento', async ({ page }) => {
   await page.goto(articlePath)
   await page.getByRole('link', { name: 'Volver a la home' }).click()
 
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Emilio Andrés Galimberti')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Galimberti, Emilio Andrés')
   await expect(page).toHaveURL(/\/$/)
   expect(documents).toHaveLength(1)
 })
@@ -67,7 +67,7 @@ test('el historial del navegador entra y sale del artículo', async ({ page }) =
   await page.goto(articlePath)
 
   await page.goBack()
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Emilio Andrés Galimberti')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Galimberti, Emilio Andrés')
 
   await page.goForward()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('una-prueba')
@@ -111,7 +111,7 @@ test('la navegación resetea el scroll y volver lo restaura', async ({ page }) =
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
 
   await page.getByRole('link', { name: 'Volver a la home' }).click()
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Emilio Andrés Galimberti')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Galimberti, Emilio Andrés')
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
 
   await page.goBack()
@@ -125,7 +125,7 @@ test('después de navegar el foco queda en el contenido y los enlaces conservan 
   const back = page.getByRole('link', { name: 'Volver a la home' })
 
   await back.press('Enter')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Emilio Andrés Galimberti')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Galimberti, Emilio Andrés')
 
   const focused = await page.evaluate(() => {
     const element = document.activeElement

@@ -71,6 +71,11 @@
   --section-gap: clamp(4rem, 2rem + 8vw, 8rem);
   --block-gap: 1.5rem;
 
+  /* Banda del header (F007). Es la altura real del bloque, no un número suelto:
+     SiteHeader la usa como `h-` y el hero la descuenta de `100dvh` para que la
+     fotografía cubra el resto del primer viewport sin magia duplicada. */
+  --shell-header: 4.5rem;
+
   /* Movimiento sobrio, sin rebotes. */
   --duration-fast: 120ms;
   --duration-base: 200ms;
