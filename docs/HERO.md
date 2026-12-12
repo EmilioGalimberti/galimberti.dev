@@ -4,7 +4,7 @@
 
 - Ocupa el primer viewport.
 - Imagen original: `assets/hero/hero-original.jpg`.
-- Texto hacia la derecha:
+- Texto en la zona libre del encuadre, **alineado hacia el sujeto** (D020):
 
 ```text
 Galimberti, Emilio Andrés
@@ -23,9 +23,9 @@ La fotografía muestra a Emilio sentado con la notebook en el sector derecho. Al
 
 ## Orden de implementación
 
-1. Preservar original y generar variantes optimizadas.
-2. Hero estático responsive.
-3. Tratamiento visual y contraste.
+1. Preservar original y generar variantes optimizadas. → **hecho (F005)**
+2. Hero estático responsive. → **hecho (F007)**
+3. Tratamiento visual y contraste. → **hecho (F007)**
 4. Overlay halftone estático.
 5. Máscara reactiva al cursor solo para pointers apropiados.
 
@@ -68,6 +68,51 @@ dimensiones y pesos reales: F007 declara `width`/`height` en el `<img>` desde ah
 
 Límites: el techo es el original (en 2560 px de ancho el CSS escala ~1.6×), y la variante que descarga
 una visita es una sola; los ~957 kB son el peso del repo, no de la página.
+
+### Implementado en F007
+
+`src/components/Hero.tsx` + `src/lib/hero.ts` + `src/styles/hero.css`. El primer viewport
+es la fotografía; el nombre y el rol van abajo, en la columna libre, alineados hacia el
+sujeto (D020).
+
+**Selección de variante.** `heroBuckets` son tres condiciones `media` mutuamente excluyentes
+y exhaustivas, ordenadas teléfono → vertical → ancho. Se decide por la forma del viewport,
+no por su ancho: un 16:9 recortado en una caja 3:4 pierde al sujeto. Descargado y medido en
+Chromium sobre `dist/`:
+
+| Vista | Bucket | Archivo | Caja del `<img>` | Rostro (medido) |
+|---|---|---|---|---|
+| 1440×900 | wide | `hero-desktop-1600.avif` | 1440×828 | x 913–1069 · y 270–523 |
+| 1024×768 | wide | `hero-desktop-1280.avif` | 1024×696 | x 557–717 · y 206–424 |
+| 768×1024 | tall | `hero-portrait-900.avif` | 768×952 | x 306–446 · y 410–604 |
+| 390×844 | phone | `hero-mobile-470.avif` | 390×772 | x 137–246 · y 365–542 |
+| 320×568 | phone | `hero-mobile-470.avif` | 320×496 | x 114–201 · y 190–329 |
+
+**Tratamiento.** Grado global `brightness(0.9) saturate(0.88) contrast(1.03)` y scrim de dos
+capas: banda inferior (97% → transparente al 46% del alto) en todas las vistas, más columna
+izquierda (94% → transparente al 56% del ancho) solo en la vista ancha. La legibilidad la
+resuelve el scrim sobre la zona de texto, no un velo sobre la cara: el diff de píxeles en la
+caja del rostro es 0/255 con el scrim oculto.
+
+**Verificado en el navegador**, no a ojo: intersección de 0 px² entre la caja del rostro y el
+bloque de texto (proyectada desde las cajas de F005), contraste AA de los caracteres contra
+los píxeles fotografiados con el texto invisible, una sola variante descargada por visita,
+esa variante como entrada de LCP, CLS < 0.001, cero requests de librerías de animación, cero
+desbordes y `prefers-reduced-motion` sin cambio de composición. Ver `tests/e2e/hero.spec.ts`.
+
+**Límites y notas.**
+
+- El `<img>` cubre `100dvh - --shell-header`: la banda de arriba es canvas con la marca, no
+  foto. Es D012 sin `z-index` ni header superpuesto.
+- En teléfonos el ancla es `center bottom`: se sacrifica cielo para que el rostro quede por
+  encima de la franja del nombre. Centrado, a 320 px el texto invadía 11.8% de la cara.
+- A 320 px el rol quiebra en dos líneas balanceadas; una sola línea obliga a bajarlo de tamaño
+  y ahí el contraste con el nombre se aplana.
+- El indicador de scroll es decorativo (`aria-hidden`, sin `href`): todavía no existe la
+  sección a la que apuntar (F021/F022).
+- El techo sigue siendo el original de 1600 px de ancho: en 2560 el CSS escala ~1.6×.
+- F008/F009 suman halftone y máscara de cursor sobre esta base; F012 (prerender) hereda el
+  `preload` y mejora el LCP, porque hoy la app es CSR y la foto se pide al montar React.
 
 ## Halftone
 
