@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "project": "galimberti.dev",
-  "updatedAt": "2026-12-11",
+  "updatedAt": "2026-12-12",
   "currentFeatureId": "F006",
   "policy": {
     "userSelectsFeature": true,
@@ -148,7 +148,7 @@
       "title": "Footer y configuración de contacto",
       "phase": "experience",
       "mvp": true,
-      "status": "pending",
+      "status": "in_progress",
       "dependsOn": ["F004"],
       "description": "Construir footer data-driven con copyright y soporte para email, GitHub, LinkedIn y CV reales, omitiendo datos desconocidos.",
       "acceptanceCriteria": [
