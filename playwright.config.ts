@@ -34,6 +34,12 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 390, height: 844 },
+        // `screen` se declara explícito: los proyectos que hacen spread de un device
+        // heredan su screen (1280×720) y Chromium evalúa el `media` de los
+        // <link rel="preload"> contra el screen, no contra el viewport. Con screen
+        // de desktop la emulación móvil prevalida el hero equivocado y el recorrido
+        // mide dos descargas donde un teléfono real mide una.
+        screen: { width: 390, height: 844 },
         isMobile: true,
         hasTouch: true,
       },
@@ -43,6 +49,7 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 320, height: 568 },
+        screen: { width: 320, height: 568 },
         isMobile: true,
         hasTouch: true,
       },
