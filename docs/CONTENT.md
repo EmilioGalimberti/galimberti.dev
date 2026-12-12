@@ -63,6 +63,27 @@ Centralizar GitHub, LinkedIn, email y CV en configuración. Los valores desconoc
 
 GitHub puede confirmarse desde el remote del repositorio, pero otros datos requieren material del usuario.
 
+### Implementado en F006
+
+Fuente única: `src/data/contact.ts`. El pie (`components/layout/SiteFooter.tsx`) no lee strings
+crudos: pasa por `resolveContact()` en `src/lib/contact.ts`, que devuelve solo entradas válidas con
+`label`, `href` y `kind`.
+
+| Campo | Valor hoy | Criterio de validez | Quién lo completa |
+|---|---|---|---|
+| `github` | `https://github.com/EmilioGalimberti` | https, host `github.com`, un solo segmento de path (perfil, no repo), sin query ni hash | confirmado: remote de `origin` + cuenta `User` verificada en la API de GitHub (2026-12-12) |
+| `email` | vacío | dirección sin dominio de plantilla; se normaliza un `mailto:` ya escrito | F034 (casilla del dominio) |
+| `linkedin` | vacío | https, host `linkedin.com`/`www.linkedin.com`, path `/in/…` | F035 |
+| `cv` | vacío | `.pdf` del sitio (`/cv/….pdf`) o https remoto | F035 decide si se publica |
+
+Se descarta sin error visible: campo ausente o en blanco, marcadores de plantilla (`example.`,
+`dominio.`, `tu-`, `TODO`, `pendiente`), `http://`, URLs con query o hash, y cualquier forma que no
+calce el patrón. Un dato inválido **omite el enlace**; nunca produce `href=""`, `href="#"` ni un
+perfil verosímil pero falso.
+
+El footer muestra copyright + lo que la config aprueba. Con los datos de hoy eso es una línea de
+copyright y un enlace a GitHub: es el estado correcto, no un footer incompleto.
+
 ## Contenido inicial para prototipo
 
 - Raíces: valores, escuela y primeros intereses ficticios marcados como demo.

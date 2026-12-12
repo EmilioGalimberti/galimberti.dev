@@ -122,6 +122,23 @@ Concentra contacto, no duplica navegación:
 - Copyright.
 - Omitir campos desconocidos; no usar URLs ficticias como si fueran reales.
 
+### Implementado en F006
+
+`components/layout/SiteFooter.tsx`, montado en `RootLayout` **después** de `<main>` (landmark
+`contentinfo`, no una barra anclada: `position: static`, sube con el scroll como el header de D012).
+
+- Separador: `border-t border-line` (línea decorativa de 1.5:1, no funcional).
+- Copyright `© <año> Emilio Andrés Galimberti` y los enlaces, en `font-mono text-xs tracking-label
+  text-ink-faint`: etiqueta técnica, 6.36:1 contra el carbón (verificado recalculando desde
+  `tokens.css`, no copiado).
+- Cada enlace mide 44×44 px (`min-h-11`) para touch, con `hover:text-brand` y anillo de foco de 2 px
+  del azul de acento **sin animar**: `transition-colors` de Tailwind v4 incluye `outline-color` y
+  retrasaba la confirmación de foco 120 ms; se retiró del enlace de la marca en el mismo cambio.
+- Fila con `flex-wrap` y `justify-between`: en 320 px el copyright y los enlaces quiebran en dos
+  líneas sin desbordar.
+- Con la configuración actual el pie muestra solo GitHub. No se agregan links a secciones: esa
+  navegación es del header (F022).
+
 ## Interacción
 
 - Hover y focus equivalentes.
