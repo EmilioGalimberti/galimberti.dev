@@ -198,7 +198,7 @@
       "title": "Halftone estático del hero",
       "phase": "experience",
       "mvp": true,
-      "status": "in_progress",
+      "status": "review",
       "dependsOn": ["F007"],
       "description": "Agregar textura de puntos blancos o negros con CSS/SVG, preservando lectura y sujeto de la fotografía.",
       "acceptanceCriteria": [
