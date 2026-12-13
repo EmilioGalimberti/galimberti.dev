@@ -1,4 +1,11 @@
+import {
+  heroHalftone,
+  heroHalftoneAnchor,
+  heroHalftoneBuckets,
+  heroHalftoneMask,
+} from '../lib/halftone'
 import { heroBuckets, heroImgAttrs, heroSrcset } from '../lib/hero'
+import type { CSSProperties } from 'react'
 
 /**
  * Hero estático del primer viewport (F007).
@@ -25,7 +32,7 @@ export function Hero() {
   return (
     <section
       data-hero
-      className="relative flex min-h-[calc(100dvh_-_var(--shell-header))] flex-col justify-end overflow-hidden"
+      className="relative isolate flex min-h-[calc(100dvh_-_var(--shell-header))] flex-col justify-end overflow-hidden"
     >
       <picture>
         {/* AVIF primero en todos los buckets, después WebP: el navegador toma el
@@ -55,6 +62,35 @@ export function Hero() {
       {/* Pisa la foto para que la tinta llegue a AA. Decorativo y fuera del
           árbol de accesibilidad; su geometría está acotada por el rostro. */}
       <div aria-hidden="true" className="hero-scrim pointer-events-none absolute inset-0" />
+
+      {/* Semitono estático (F008). Una capa por bucket, declarada con la misma
+          condición `media` que los `<source>`: solo la que calza pinta, así el
+          hueco del rostro se expresa en coordenadas del recorte correcto sin
+          medir el layout ni depender de JavaScript. Geometría desde la librería,
+          apariencia desde hero.css. */}
+      {heroHalftoneBuckets.map((bucket) => {
+        const geometry = heroHalftone[bucket.id]
+
+        return (
+          <div
+            key={bucket.id}
+            data-hero-halftone=""
+            data-hero-bucket={bucket.id}
+            aria-hidden="true"
+            className="hero-halftone pointer-events-none absolute inset-0"
+            style={
+              {
+                '--hero-dot-pitch': `${geometry.pitch}px`,
+                '--hero-dot-radius': `${geometry.radius}px`,
+                '--hero-halftone-opacity': String(geometry.opacity),
+                '--hero-halftone-opacity-coarse': String(geometry.opacityCoarse),
+                '--hero-halftone-mask': heroHalftoneMask(bucket),
+                '--hero-halftone-mask-position': heroHalftoneAnchor(bucket),
+              } as CSSProperties
+            }
+          />
+        )
+      })}
 
       <div className="relative mx-auto w-full max-w-(--page-max) px-(--page-gutter)">
         <div className="grid grid-cols-12 items-end pb-[clamp(3rem,9vh,5.5rem)]">
