@@ -118,13 +118,49 @@ desbordes y `prefers-reduced-motion` sin cambio de composición. Ver `tests/e2e/
 
 Primera versión con CSS/SVG:
 
-1. Patrón de puntos blancos o negros.
-2. Overlay compatible con el tema oscuro.
-3. Máscara radial que sigue al cursor.
-4. La máscara cambia densidad o revela parte de la imagen tratada/original.
-5. Movimiento fuera del ciclo de render de React; evitar setState por cada `pointermove`.
+1. Patrón de puntos blancos o negros. → **hecho (F008)**
+2. Overlay compatible con el tema oscuro. → **hecho (F008)**
+3. Máscara radial que sigue al cursor. → F009
+4. La máscara cambia densidad o revela parte de la imagen tratada/original. → F009
+5. Movimiento fuera del ciclo de render de React; evitar setState por cada `pointermove`. → F009
 
 Canvas solo podrá evaluarse en una feature posterior explícita si el resultado CSS/SVG no alcanza.
+
+### Implementado en F008
+
+`src/lib/halftone.ts` (geometría) + la capa `.hero-halftone` en `Hero.tsx` y `hero.css`. Una capa
+por bucket, activada con la misma condición `media` que los `<source>` del `<picture>`: pinta solo
+la que calza, sin JavaScript y sin medir layout.
+
+- **Tinta oscura sobre `multiply`.** El punto es `--color-canvas`: oscurece donde la foto es clara
+  (cielo y ciudad) y se apaga en la sombra. Con tema carbón los puntos blancos habrían caído sobre
+  el sillón y la falda, justo donde vive el nombre.
+- **Lattice diamante, no cuadrícula.** Dos subretículas de `radial-gradient` desplazadas media
+  celda dan el ángulo de pantalla de imprenta sin `transform`: rotar el elemento desalinearía la
+  máscara del rostro, que comparte geometría con la foto.
+- **Máscara SVG generada** (`heroHalftoneMask`) en coordenadas del recorte: banda tonal vertical
+  (densidad 0.44 arriba → 0 desde 0.84, donde está el texto) más hueco elíptico sobre la caja medida
+  del rostro, con plumas. Se pinta con `mask-size: cover` y el ancla del bucket, así que el hueco
+  sigue a la cara exactamente como la foto: a 320 px, con la foto anclada abajo, el hueco se corre
+  solo.
+- Pitch por pantalla: 7.5 px teléfono, 9 px vertical, 10 px ancho. El radio queda siempre por
+  debajo de la mitad de la diagonal de celda, para que los puntos no se toquen.
+
+**Verificado midiendo** (`tests/e2e/halftone.spec.ts`): la retícula se comprueba sobre el espectro
+de la **diferencia** entre la foto con y sin capa —restar cancela el contenido de la fotografía,
+que tiene estructura propia a ~8 px y arruina cualquier lectura absoluta— y el pico cae en
+`pitch/2` o `pitch` según cómo aterrizan los centros en la retícula de píxeles (medido: 5.0 con
+pitch 10 en desktop, 17:1 sobre la mediana del espectro; apagando la capa el pico baja a 0.16). El
+moiré se descarta comparando la energía de período largo (2 a 8 celdas) contra la misma banda sin
+capa: no puede crecer más de 25%. La cara se verifica con diff de píxeles dentro de la caja del
+rostro (< 4/255) y control positivo en la franja aclarada (> 4/255). AA del nombre y del rol
+recalculado con el semitono puesto, sin caída. Cero `<canvas>`, cero WebGL en el bundle, cero
+requests nuevos (la máscara es un `data:` URI) y CLS < 0.001. Capturas en 1440/1024/768/390/320 con
+DPR 1, 2 y 3.
+
+La opacidad baja de 0.6 a 0.46 con `(hover: none)`: en pantallas chicas y DPR 1 la trama de 7.5 px
+aliasea con el detalle. Nada se anima —el seguimiento es F009— y con `prefers-reduced-motion` la
+composición es idéntica (aserción explícita).
 
 ## Touch y reduced motion
 

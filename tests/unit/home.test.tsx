@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { heroBuckets, heroSrcset } from '../../src/lib/hero'
+import { heroHalftone } from '../../src/lib/halftone'
+import { heroBuckets, heroSrcset, type HeroBucket } from '../../src/lib/hero'
 import { Home } from '../../src/pages/Home'
 
 /**
@@ -73,5 +74,29 @@ describe('Home con hero (F007)', () => {
     expect(main?.querySelectorAll('a, button')).toHaveLength(0)
     // El indicador de scroll es decorativo: no puede anunciar un destino que no existe.
     expect(main?.querySelector('[aria-hidden="true"]')).not.toBeNull()
+  })
+
+  it('declara tres capas de semitono, una por bucket, con su geometría', () => {
+    const { container } = render(<Home />)
+    const layers = Array.from(container.querySelectorAll('[data-hero-halftone]'))
+
+    expect(layers.map((layer) => layer.getAttribute('data-hero-bucket'))).toEqual([
+      'phone',
+      'tall',
+      'wide',
+    ])
+    for (const layer of layers) {
+      const id = (layer.getAttribute('data-hero-bucket') ?? 'wide') as HeroBucket['id']
+      const geometry = heroHalftone[id]
+      const style = layer.getAttribute('style') ?? ''
+      expect(style).toContain(`--hero-dot-pitch: ${geometry.pitch}px`)
+      expect(style).toContain(`--hero-dot-radius: ${geometry.radius}px`)
+      expect(style).toContain(`--hero-halftone-opacity: ${geometry.opacity}`)
+      expect(style).toContain('--hero-halftone-mask: url("data:image/svg+xml,')
+      expect(style).toContain('--hero-halftone-mask-position')
+      expect(layer.getAttribute('aria-hidden')).toBe('true')
+    }
+    // La sección aísla la mezcla: `multiply` no debe escapar del hero.
+    expect(container.querySelector('[data-hero]')?.className).toContain('isolate')
   })
 })

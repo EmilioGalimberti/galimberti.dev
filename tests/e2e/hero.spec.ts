@@ -1,16 +1,16 @@
 import { expect, test } from '@playwright/test'
-import type { Page } from '@playwright/test'
-import sharp from 'sharp'
 import {
-  heroBuckets,
-  heroBucketForViewport,
-  heroCoveredFraction,
-  heroObjectPosition,
-  heroSrcset,
-  heroSubjectBox,
-  heroVariantBySrc,
-  type HeroBucket,
-} from '../../src/lib/hero'
+  bucketFor,
+  clampToViewport,
+  faceOnPage,
+  meanDifference,
+  stablePixels,
+  settled,
+  type HeroMetrics,
+  type LcpEntry,
+  type Rect,
+} from './hero-pixels'
+import { heroCoveredFraction, heroSrcset } from '../../src/lib/hero'
 import { contrastRatio } from '../../src/lib/contrast'
 
 /**
@@ -22,115 +22,6 @@ import { contrastRatio } from '../../src/lib/contrast'
  * ojo: se calcula desde las cajas medidas del original (F005) aplicando la
  * geometría real de `object-fit: cover` sobre el tamaño que dibujó el navegador.
  */
-
-type Rect = { x: number; y: number; width: number; height: number }
-
-/**
- * Espera a que la fotografía esté decodificada. Sin esto, la primera captura puede
- * tomar el `canvas` vacío y el diff mide la carga de la imagen, no el tratamiento:
- * así aparecieron 72/255 que no existían.
- */
-async function settled(page: Page): Promise<void> {
-  await page.waitForFunction(() => {
-    const image = document.querySelector<HTMLImageElement>('.hero-media')
-    return Boolean(image?.complete && image.naturalWidth > 0)
-  })
-  await page.evaluate(() => document.fonts.ready)
-}
-
-/** píxeles RGBA de una región del viewport, sin el elemento que se ocultó antes. */
-async function pixels(page: Page, clip: Rect): Promise<Uint8Array> {
-  const shot = await page.screenshot({ clip })
-  const { data } = await sharp(shot).removeAlpha().raw().toBuffer({ resolveWithObject: true })
-  return data
-}
-
-/**
- * Captura repetida hasta que dos fotogramas seguidos son idénticos.
- *
- * `img.complete` dice que la imagen está decodificada, no que el navegador la pintó:
- * comparando una captura a medio pintar contra otra posterior, el diff medía la
- * presentación de la foto (~72/255) en lugar del tratamiento. Con suite completa y
- * varios workers eso aparecía; aislado, no. Se stabiliza midiendo, no durmiendo.
- */
-async function stablePixels(page: Page, clip: Rect): Promise<Uint8Array> {
-  let previous = await pixels(page, clip)
-  for (let attempt = 0; attempt < 10; attempt += 1) {
-    const current = await pixels(page, clip)
-    if (meanDifference(previous, current) === 0) return current
-    previous = current
-  }
-  throw new Error(`La región ${clip.x},${clip.y} no se estabiliza entre capturas`)
-}
-
-/** Media del valor absoluto de la diferencia por canal entre dos capturas. */
-function meanDifference(a: Uint8Array, b: Uint8Array): number {
-  if (a.length !== b.length) throw new Error('Regiones distintas: no comparable')
-  let total = 0
-  for (let i = 0; i < a.length; i += 1) total += Math.abs((a[i] ?? 0) - (b[i] ?? 0))
-  return total / a.length
-}
-
-/**
- * `object-position` calculado → la forma que modela la librería. Chromium
- * serializa `center bottom` como `50% 100%`, así que se interpreta el token
- * vertical en vez de buscar la palabra.
- */
-function verticalAnchor(computed: string): 'center' | 'bottom' {
-  const parts = computed.trim().split(/\s+/)
-  const vertical = parts[parts.length - 1] ?? '50%'
-  return vertical === '100%' || vertical === 'bottom' ? 'bottom' : 'center'
-}
-
-/** Rect de la caja del rostro en coordenadas de página. */
-async function faceOnPage(page: Page): Promise<{ face: Rect; variant: string }> {
-  const image = page.locator('.hero-media')
-  const box = await image.boundingBox()
-  if (!box) throw new Error('No está el <img> del hero')
-  const measured = await image.evaluate((element: HTMLImageElement) => ({
-    src: element.currentSrc,
-    position: getComputedStyle(element).objectPosition,
-  }))
-  const variant = heroVariantBySrc(measured.src)
-  if (!variant) throw new Error(`La variante servida no está en el manifiesto: ${measured.src}`)
-
-  const owner = heroBuckets.find((bucket) => bucket.variants.includes(variant.variant))
-  if (!owner) throw new Error(`${variant.variant} no pertenece a ningún bucket`)
-
-  // El ancla que usa el navegador tiene que ser la declarada en la librería: la
-  // proyección de la caja cambia entre `center` y `bottom`.
-  const declared = verticalAnchor(measured.position)
-  expect(declared, `object-position calculado: ${measured.position}`).toBe(
-    heroObjectPosition[owner.id],
-  )
-
-  const local = heroSubjectBox(
-    variant,
-    'rostro',
-    { width: box.width, height: box.height },
-    declared,
-  )
-  return {
-    face: { ...local, x: local.x + box.x, y: local.y + box.y },
-    variant: `${variant.variant}.${variant.format}`,
-  }
-}
-
-/** Intersección con el viewport: capturar fuera de pantalla no tiene sentido. */
-function clampToViewport(rect: Rect, width: number, height: number): Rect {
-  const x = Math.max(0, rect.x)
-  const y = Math.max(0, rect.y)
-  const right = Math.min(width, rect.x + rect.width)
-  const bottom = Math.min(height, rect.y + rect.height)
-  return { x, y, width: right - x, height: bottom - y }
-}
-
-type LcpEntry = { url?: string; size?: number; startTime?: number }
-type HeroMetrics = { lcp: LcpEntry[]; cls: number }
-
-function bucketFor(width: number, height: number): HeroBucket {
-  return heroBucketForViewport(width, height)
-}
 
 test('la fotografía cubre el primer viewport completo', async ({ page }) => {
   const viewport = page.viewportSize()
