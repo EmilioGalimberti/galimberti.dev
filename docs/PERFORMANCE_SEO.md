@@ -55,6 +55,14 @@ hacer lo mismo o mide red falsa.
 Pendiente: número objetivo de LCP bajo throttling (F030) y la ganancia extra de prerenderizar el
 `<img>` en el HTML (F012), que además elimina la dependencia del arranque de React.
 
+### Semitono (F008)
+
+La capa de halftone no cuesta red ni layout: la máscara es un SVG generado inline (`data:` URI,
+~1.5 kB en el HTML) y el patrón son dos `radial-gradient`. `tests/e2e/halftone.spec.ts` afirma que
+la visita sigue pidiendo **una sola** imagen del hero, que ningún request resuelve a `data:`, y que
+CLS sigue < 0.001 con el semitono puesto. El costo es pintura compuesta (`mix-blend-mode: multiply`
+sobre una capa absoluta), sin animación ni trabajo por frame.
+
 ## SVG y animación
 
 - Limpiar paths exportados.
