@@ -14,13 +14,14 @@
  */
 @layer components {
   /*
-   * Grado: el cielo es lo más claro del encuadre y su azul compite con el tema
-   * carbón. Se modera apenas lo necesario para que la foto pertenezca al sitio;
-   * la legibilidad del texto la resuelve el scrim, no un velo sobre la cara.
+   * Grado monocromático: la fotografía va en blanco y negro para integrarse al
+   * carbón y dejar el azul tecnológico del semitono interactivo como único
+   * acento cromático. Se mantiene luminosidad clara en el rostro; la legibilidad
+   * del texto la resuelve el scrim, no un velo oscuro sobre la cara.
    */
   .hero-media {
     object-position: center;
-    filter: brightness(0.9) saturate(0.88) contrast(1.03);
+    filter: grayscale(1) brightness(0.92) contrast(1.06);
   }
 
   /*
