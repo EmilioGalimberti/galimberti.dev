@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "galimberti.dev",
   "updatedAt": "2026-12-18",
-  "currentFeatureId": "F010",
+  "currentFeatureId": "F011",
   "policy": {
     "userSelectsFeature": true,
     "oneFeatureAtATime": true,
@@ -273,7 +273,7 @@
       "title": "Loader MDX y esquema de contenido",
       "phase": "content",
       "mvp": true,
-      "status": "pending",
+      "status": "review",
       "dependsOn": ["F001"],
       "description": "Configurar MDX, frontmatter tipado y validación con errores comprensibles para artículos y visuales.",
       "acceptanceCriteria": [
