@@ -88,11 +88,12 @@ Chromium sobre `dist/`:
 | 390×844 | phone | `hero-mobile-470.avif` | 390×772 | x 137–246 · y 365–542 |
 | 320×568 | phone | `hero-mobile-470.avif` | 320×496 | x 114–201 · y 190–329 |
 
-**Tratamiento.** Grado global `brightness(0.9) saturate(0.88) contrast(1.03)` y scrim de dos
-capas: banda inferior (97% → transparente al 46% del alto) en todas las vistas, más columna
-izquierda (94% → transparente al 56% del ancho) solo en la vista ancha. La legibilidad la
-resuelve el scrim sobre la zona de texto, no un velo sobre la cara: el diff de píxeles en la
-caja del rostro es 0/255 con el scrim oculto.
+**Tratamiento.** Grado monocromático `grayscale(1) brightness(0.92) contrast(1.06)` (blanco y negro
+para integrarse al carbón y dejar el azul del semitono interactivo como único acento cromático) y
+scrim de dos capas: banda inferior (97% → transparente al 46% del alto) en todas las vistas, más
+columna izquierda (94% → transparente al 56% del ancho) solo en la vista ancha. La legibilidad la
+resuelve el scrim sobre la zona de texto, no un velo sobre la cara: el diff de píxeles en la caja
+del rostro es 0/255 con el scrim oculto.
 
 **Verificado en el navegador**, no a ojo: intersección de 0 px² entre la caja del rostro y el
 bloque de texto (proyectada desde las cajas de F005), contraste AA de los caracteres contra
