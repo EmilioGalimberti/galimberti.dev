@@ -237,7 +237,11 @@
         "Se inspeccionan fluidez, consola y comportamiento touch/reduced motion."
       ],
       "docs": ["docs/HERO.md", "docs/ACCESSIBILITY.md", "docs/PERFORMANCE_SEO.md"],
-      "approval": null
+      "approval": {
+        "by": "user",
+        "date": "2026-12-18",
+        "confirmation": "F009 aprobada, pero se decidio cambiar el estilo de la mascara reactiva al cursor es de la misma forma pero azul, y se paso la foto del hero a blanco y negro por la mala calidad de la imagen"
+      }
     },
     {
       "id": "F010",
