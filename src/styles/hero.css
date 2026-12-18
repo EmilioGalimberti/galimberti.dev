@@ -1,16 +1,16 @@
 /*
- * Tratamiento del hero (F007) y semitono estático (F008).
+ * Tratamiento del hero (F007), semitono estático (F008) y máscara radial
+ * reactiva al cursor (F009).
  *
  * D002 deja acá lo que Tailwind no expresa bien: el grado de la foto, el degradado
- * que la pisa y la retícula de puntos. Los colores salen de los mismos tokens de
- * `tokens.css`; no hay valores literales de pintura.
+ * que la pisa, la retícula de puntos y la composición de la máscara del cursor.
+ * Los colores salen de los mismos tokens de `tokens.css`; no hay valores literales
+ * de pintura.
  *
  * Las condiciones `@media` y los anclajes tienen que coincidir con `heroBuckets`,
- * `heroScrimMedia` y `heroObjectPosition` (`src/lib/hero.ts`), y la geometría del
- * semitono con `heroHalftone`/`heroHalftoneMask` (`src/lib/halftone.ts`).
- * `tests/unit/hero.test.ts` compara esas listas con lo que está escrito acá y
- * `tests/e2e/hero.spec.ts` verifica que el navegador calcule lo mismo: si se edita
- * una mitad sin la otra, la proyección del rostro y del hueco miente.
+ * `heroScrimMedia` y `heroObjectPosition` (`src/lib/hero.ts`), la geometría del
+ * semitono con `heroHalftone`/`heroHalftoneMask` (`src/lib/halftone.ts`), y el
+ * medio del cursor con `HERO_CURSOR_MEDIA` (`src/lib/halftone-cursor.ts`).
  */
 @layer components {
   /*
@@ -75,6 +75,51 @@
     mask-position: var(--hero-halftone-mask-position);
   }
 
+  /*
+   * Aro de densidad del cursor (F009). Comparte el mismo lattice diamante para
+   * alinear punto sobre punto sin introducir moiré, con radio ligeramente mayor
+   * que solo se pinta en el borde de la apertura radial e intersectado con la
+   * misma máscara de rostro y texto. En reposo, touch o reduced motion queda
+   * `display: none`.
+   */
+  .hero-halftone-ring {
+    --hero-ring-dot: radial-gradient(
+      circle,
+      var(--color-canvas) 0,
+      var(--color-canvas) var(--hero-ring-dot-radius),
+      transparent calc(var(--hero-ring-dot-radius) + 0.75px)
+    );
+
+    display: none;
+    background-image: var(--hero-ring-dot), var(--hero-ring-dot);
+    background-size:
+      var(--hero-dot-pitch) var(--hero-dot-pitch),
+      var(--hero-dot-pitch) var(--hero-dot-pitch);
+    background-position:
+      0 0,
+      calc(var(--hero-dot-pitch) / 2) calc(var(--hero-dot-pitch) / 2);
+    mix-blend-mode: multiply;
+    opacity: calc(var(--hero-halftone-opacity) * var(--hero-cursor-strength, 0) * 0.55);
+    mask-image:
+      var(--hero-halftone-mask),
+      radial-gradient(
+        circle calc(var(--hero-cursor-radius) * 1.35) at var(--hero-cursor-x, -999px)
+          var(--hero-cursor-y, -999px),
+        transparent 0%,
+        transparent 44%,
+        rgb(0 0 0 / 0.85) 68%,
+        transparent 100%
+      );
+    mask-size:
+      cover,
+      100% 100%;
+    mask-repeat: no-repeat, no-repeat;
+    mask-position:
+      var(--hero-halftone-mask-position),
+      0 0;
+    mask-composite: intersect;
+  }
+
   @media (max-width: 39.999rem) {
     /* Anclar abajo sacrifica el tercio superior (cielo y marco) y deja rostro,
        notebook y persona completos, con la franja del nombre despejada. */
@@ -121,11 +166,60 @@
   }
 
   /*
-   * Variantes estáticas (criterio 4 de F008). El semitono no tiene movimiento ni
-   * depende del puntero, así que en `prefers-reduced-motion` queda igual: no hay
-   * nada que apagar acá, y `tests/e2e/hero.spec.ts` lo afirma comparando la misma
-   * captura con y sin la preferencia. Con puntero grueso se baja la densidad: en
-   * pantallas pequeñas y DPR 1 la trama de 7 px aliasea con el detalle de la foto.
+   * Máscara radial reactiva al cursor (F009). Solo existe con puntero fino y sin
+   * `prefers-reduced-motion: reduce`, y solo se compone mientras el puntero está
+   * activo (`data-hero-cursor="active"`): en reposo la capa queda con la máscara
+   * única de F008 sin trabajo extra de composición.
+   *
+   * `mask-composite: intersect` multiplica el alpha del SVG (banda tonal + hueco
+   * del rostro) por la apertura radial del cursor, así el rostro y la franja del
+   * texto nunca pierden protección aunque el cursor pase sobre ellos.
+   */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .hero-halftone[data-hero-cursor='active'] {
+      --hero-cursor-aperture: radial-gradient(
+        circle var(--hero-cursor-radius) at var(--hero-cursor-x, -999px)
+          var(--hero-cursor-y, -999px),
+        rgb(0 0 0 / calc(1 - var(--hero-cursor-strength, 0))) 0%,
+        rgb(0 0 0 / calc(1 - var(--hero-cursor-strength, 0) * 0.88)) 34%,
+        rgb(0 0 0 / calc(1 - var(--hero-cursor-strength, 0) * 0.42)) 68%,
+        rgb(0 0 0 / 1) 100%
+      );
+
+      mask-image: var(--hero-halftone-mask), var(--hero-cursor-aperture);
+      mask-size:
+        cover,
+        100% 100%;
+      mask-repeat: no-repeat, no-repeat;
+      mask-position:
+        var(--hero-halftone-mask-position),
+        0 0;
+      mask-composite: intersect;
+    }
+
+    @media (max-width: 39.999rem) {
+      .hero-halftone-ring[data-hero-cursor='active'][data-hero-bucket='phone'] {
+        display: block;
+      }
+    }
+
+    @media (min-width: 40rem) and (orientation: portrait) {
+      .hero-halftone-ring[data-hero-cursor='active'][data-hero-bucket='tall'] {
+        display: block;
+      }
+    }
+
+    @media (min-width: 40rem) and (orientation: landscape) {
+      .hero-halftone-ring[data-hero-cursor='active'][data-hero-bucket='wide'] {
+        display: block;
+      }
+    }
+  }
+
+  /*
+   * Variantes estáticas (criterio 4 de F008 / F009). Con puntero grueso se baja
+   * la densidad porque en pantallas chicas y DPR 1 la trama aliasea con el detalle
+   * de la foto, y la máscara reactiva al cursor no se activa.
    */
   @media (hover: none) {
     .hero-halftone {

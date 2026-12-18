@@ -26,6 +26,10 @@ export type HeroHalftoneGeometry = {
   pitch: number
   /** Radio del punto, en px CSS. */
   radius: number
+  /** Radio del punto en el aro de transición del cursor (F009), sin cerrar el lattice. */
+  ringRadius: number
+  /** Radio de la apertura radial que sigue al puntero fino (F009), en px CSS. */
+  cursorRadius: number
   /** Cuánto se expande el hueco sobre la caja medida del rostro. */
   faceGuard: number
   /** Opacidad de la capa con puntero fino. */
@@ -40,9 +44,33 @@ export type HeroHalftoneGeometry = {
  * patrón se perciba como semitono y no como textura de fondo.
  */
 export const heroHalftone: Record<HeroBucket['id'], HeroHalftoneGeometry> = {
-  phone: { pitch: 7.5, radius: 1.55, faceGuard: 1.6, opacity: 0.6, opacityCoarse: 0.46 },
-  tall: { pitch: 9, radius: 1.8, faceGuard: 1.5, opacity: 0.6, opacityCoarse: 0.46 },
-  wide: { pitch: 10, radius: 1.95, faceGuard: 1.45, opacity: 0.6, opacityCoarse: 0.46 },
+  phone: {
+    pitch: 7.5,
+    radius: 1.55,
+    ringRadius: 1.95,
+    cursorRadius: 140,
+    faceGuard: 1.6,
+    opacity: 0.6,
+    opacityCoarse: 0.46,
+  },
+  tall: {
+    pitch: 9,
+    radius: 1.8,
+    ringRadius: 2.25,
+    cursorRadius: 190,
+    faceGuard: 1.5,
+    opacity: 0.6,
+    opacityCoarse: 0.46,
+  },
+  wide: {
+    pitch: 10,
+    radius: 1.95,
+    ringRadius: 2.45,
+    cursorRadius: 230,
+    faceGuard: 1.45,
+    opacity: 0.6,
+    opacityCoarse: 0.46,
+  },
 }
 
 /**
