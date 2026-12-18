@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "project": "galimberti.dev",
-  "updatedAt": "2026-12-12",
-  "currentFeatureId": "F008",
+  "updatedAt": "2026-12-18",
+  "currentFeatureId": "F009",
   "policy": {
     "userSelectsFeature": true,
     "oneFeatureAtATime": true,
@@ -223,7 +223,7 @@
       "title": "Máscara halftone reactiva al cursor",
       "phase": "experience",
       "mvp": true,
-      "status": "pending",
+      "status": "review",
       "dependsOn": ["F008"],
       "description": "Implementar una máscara radial eficiente que siga el cursor y modifique el patrón o revele parte de la imagen.",
       "acceptanceCriteria": [
@@ -237,7 +237,11 @@
         "Se inspeccionan fluidez, consola y comportamiento touch/reduced motion."
       ],
       "docs": ["docs/HERO.md", "docs/ACCESSIBILITY.md", "docs/PERFORMANCE_SEO.md"],
-      "approval": null
+      "approval": {
+        "by": "user",
+        "date": "2026-12-18",
+        "confirmation": "F009 aprobada, pero se decidio cambiar el estilo de la mascara reactiva al cursor es de la misma forma pero azul, y se paso la foto del hero a blanco y negro por la mala calidad de la imagen"
+      }
     },
     {
       "id": "F010",

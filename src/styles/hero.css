@@ -1,26 +1,27 @@
 /*
- * Tratamiento del hero (F007) y semitono estático (F008).
+ * Tratamiento del hero (F007), semitono estático (F008) y máscara radial
+ * reactiva al cursor (F009).
  *
  * D002 deja acá lo que Tailwind no expresa bien: el grado de la foto, el degradado
- * que la pisa y la retícula de puntos. Los colores salen de los mismos tokens de
- * `tokens.css`; no hay valores literales de pintura.
+ * que la pisa, la retícula de puntos y la composición de la máscara del cursor.
+ * Los colores salen de los mismos tokens de `tokens.css`; no hay valores literales
+ * de pintura.
  *
  * Las condiciones `@media` y los anclajes tienen que coincidir con `heroBuckets`,
- * `heroScrimMedia` y `heroObjectPosition` (`src/lib/hero.ts`), y la geometría del
- * semitono con `heroHalftone`/`heroHalftoneMask` (`src/lib/halftone.ts`).
- * `tests/unit/hero.test.ts` compara esas listas con lo que está escrito acá y
- * `tests/e2e/hero.spec.ts` verifica que el navegador calcule lo mismo: si se edita
- * una mitad sin la otra, la proyección del rostro y del hueco miente.
+ * `heroScrimMedia` y `heroObjectPosition` (`src/lib/hero.ts`), la geometría del
+ * semitono con `heroHalftone`/`heroHalftoneMask` (`src/lib/halftone.ts`), y el
+ * medio del cursor con `HERO_CURSOR_MEDIA` (`src/lib/halftone-cursor.ts`).
  */
 @layer components {
   /*
-   * Grado: el cielo es lo más claro del encuadre y su azul compite con el tema
-   * carbón. Se modera apenas lo necesario para que la foto pertenezca al sitio;
-   * la legibilidad del texto la resuelve el scrim, no un velo sobre la cara.
+   * Grado monocromático: la fotografía va en blanco y negro para integrarse al
+   * carbón y dejar el azul tecnológico del semitono interactivo como único
+   * acento cromático. Se mantiene luminosidad clara en el rostro; la legibilidad
+   * del texto la resuelve el scrim, no un velo oscuro sobre la cara.
    */
   .hero-media {
     object-position: center;
-    filter: brightness(0.9) saturate(0.88) contrast(1.03);
+    filter: grayscale(1) brightness(0.92) contrast(1.06);
   }
 
   /*
@@ -75,6 +76,90 @@
     mask-position: var(--hero-halftone-mask-position);
   }
 
+  /*
+   * Campo halftone dinámico del cursor (F009). Usa la técnica de umbralizado
+   * CSS (`filter: contrast(22)`) sobre conos radiales multiplicados por el mapa
+   * de luz del cursor, su estela de velocidad y la onda expansiva al click:
+   * cada punto crece y se encoge físicamente entre 0 px y ~2.6 px de radio sin
+   * Canvas ni WebGL. El tinte usa exclusivamente tokens (`--color-brand` y
+   * `--color-brand-hover`) sobre `mix-blend-mode: screen` para funcionar en toda
+   * la escena (paredes oscuras, ventana, sillón y cielo) mientras la máscara
+   * SVG protege el rostro y `.hero-scrim` protege el contraste del texto.
+   */
+  .hero-cursor-field {
+    display: none;
+    overflow: hidden;
+    mix-blend-mode: screen;
+    opacity: 0.72;
+    mask-image: var(--hero-cursor-face-mask);
+    mask-size: cover;
+    mask-repeat: no-repeat;
+    mask-position: var(--hero-halftone-mask-position);
+  }
+
+  .hero-cursor-threshold {
+    position: absolute;
+    inset: 0;
+    background-color: rgb(0 0 0);
+    filter: contrast(20);
+    isolation: isolate;
+  }
+
+  .hero-cursor-light {
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(
+        circle var(--hero-cursor-radius) at var(--hero-cursor-x, -999px)
+          var(--hero-cursor-y, -999px),
+        rgb(255 255 255 / calc(var(--hero-cursor-strength, 0) * 0.96)) 0%,
+        rgb(255 255 255 / calc(var(--hero-cursor-strength, 0) * 0.78)) 36%,
+        rgb(255 255 255 / calc(var(--hero-cursor-strength, 0) * 0.56)) 68%,
+        transparent 100%
+      ),
+      radial-gradient(
+        circle calc(var(--hero-cursor-radius) * 0.78) at var(--hero-trail-x, -999px)
+          var(--hero-trail-y, -999px),
+        rgb(255 255 255 / calc(var(--hero-trail-strength, 0) * 0.84)) 0%,
+        rgb(255 255 255 / calc(var(--hero-trail-strength, 0) * 0.54)) 55%,
+        transparent 100%
+      ),
+      radial-gradient(
+        circle at var(--hero-ripple-x, -999px) var(--hero-ripple-y, -999px),
+        transparent var(--hero-ripple-inner, 0px),
+        rgb(255 255 255 / calc(var(--hero-ripple-strength, 0) * 0.96)) var(--hero-ripple-peak, 0px),
+        transparent var(--hero-ripple-outer, 0px)
+      );
+  }
+
+  .hero-cursor-dots {
+    --hero-cone: radial-gradient(circle closest-side, rgb(255 255 255) 0%, transparent 70%);
+
+    position: absolute;
+    inset: 0;
+    background-color: rgb(0 0 0);
+    background-image: var(--hero-cone), var(--hero-cone);
+    background-size:
+      var(--hero-field-pitch) var(--hero-field-pitch),
+      var(--hero-field-pitch) var(--hero-field-pitch);
+    background-position:
+      0 0,
+      calc(var(--hero-field-pitch) / 2) calc(var(--hero-field-pitch) / 2);
+    mix-blend-mode: multiply;
+  }
+
+  .hero-cursor-tint {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      circle calc(var(--hero-cursor-radius) * 0.85) at var(--hero-cursor-x, -999px)
+        var(--hero-cursor-y, -999px),
+      var(--color-brand-hover) 0%,
+      var(--color-brand) 65%
+    );
+    mix-blend-mode: multiply;
+  }
+
   @media (max-width: 39.999rem) {
     /* Anclar abajo sacrifica el tercio superior (cielo y marco) y deja rostro,
        notebook y persona completos, con la franja del nombre despejada. */
@@ -121,11 +206,60 @@
   }
 
   /*
-   * Variantes estáticas (criterio 4 de F008). El semitono no tiene movimiento ni
-   * depende del puntero, así que en `prefers-reduced-motion` queda igual: no hay
-   * nada que apagar acá, y `tests/e2e/hero.spec.ts` lo afirma comparando la misma
-   * captura con y sin la preferencia. Con puntero grueso se baja la densidad: en
-   * pantallas pequeñas y DPR 1 la trama de 7 px aliasea con el detalle de la foto.
+   * Máscara radial reactiva al cursor (F009). Solo existe con puntero fino y sin
+   * `prefers-reduced-motion: reduce`, y solo se compone mientras el puntero está
+   * activo (`data-hero-cursor="active"`): en reposo la capa queda con la máscara
+   * única de F008 sin trabajo extra de composición.
+   *
+   * `mask-composite: intersect` multiplica el alpha del SVG (banda tonal + hueco
+   * del rostro) por la apertura radial del cursor, así el rostro y la franja del
+   * texto nunca pierden protección aunque el cursor pase sobre ellos.
+   */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .hero-halftone[data-hero-cursor='active'] {
+      --hero-cursor-aperture: radial-gradient(
+        circle var(--hero-cursor-radius) at var(--hero-cursor-x, -999px)
+          var(--hero-cursor-y, -999px),
+        rgb(0 0 0 / calc(1 - var(--hero-cursor-strength, 0))) 0%,
+        rgb(0 0 0 / calc(1 - var(--hero-cursor-strength, 0) * 0.88)) 34%,
+        rgb(0 0 0 / calc(1 - var(--hero-cursor-strength, 0) * 0.42)) 68%,
+        rgb(0 0 0 / 1) 100%
+      );
+
+      mask-image: var(--hero-halftone-mask), var(--hero-cursor-aperture);
+      mask-size:
+        cover,
+        100% 100%;
+      mask-repeat: no-repeat, no-repeat;
+      mask-position:
+        var(--hero-halftone-mask-position),
+        0 0;
+      mask-composite: intersect;
+    }
+
+    @media (max-width: 39.999rem) {
+      .hero-cursor-field[data-hero-cursor='active'][data-hero-bucket='phone'] {
+        display: block;
+      }
+    }
+
+    @media (min-width: 40rem) and (orientation: portrait) {
+      .hero-cursor-field[data-hero-cursor='active'][data-hero-bucket='tall'] {
+        display: block;
+      }
+    }
+
+    @media (min-width: 40rem) and (orientation: landscape) {
+      .hero-cursor-field[data-hero-cursor='active'][data-hero-bucket='wide'] {
+        display: block;
+      }
+    }
+  }
+
+  /*
+   * Variantes estáticas (criterio 4 de F008 / F009). Con puntero grueso se baja
+   * la densidad porque en pantallas chicas y DPR 1 la trama aliasea con el detalle
+   * de la foto, y la máscara reactiva al cursor no se activa.
    */
   @media (hover: none) {
     .hero-halftone {

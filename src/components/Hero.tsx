@@ -1,25 +1,25 @@
+import { useEffect, useRef, type CSSProperties } from 'react'
 import {
+  heroCursorFaceMask,
   heroHalftone,
   heroHalftoneAnchor,
   heroHalftoneBuckets,
   heroHalftoneMask,
 } from '../lib/halftone'
+import { attachHeroCursor } from '../lib/halftone-cursor'
 import { heroBuckets, heroImgAttrs, heroSrcset } from '../lib/hero'
-import type { CSSProperties } from 'react'
 
 /**
- * Hero estático del primer viewport (F007).
+ * Hero del primer viewport (F007 + F008 + F009).
  *
- * Composición: fotografía de borde a borde, tratamiento y nombre/rol anclados
- * abajo a la izquierda del encuadre pero **alineados a la derecha**, terminando
- * antes de que empiece el sujeto. Es la resolución del choque entre «Texto hacia
- * la derecha» y «No tapar el rostro» de `docs/HERO.md`: en esta foto el rostro
- * vive en x 63–74%, así que ningún recorte lo mueve a la izquierda sin cortar al
- * personaje; el texto se alinea hacia él (D020). Sin efecto de cursor: eso es
- * F008/F009.
+ * Composición: fotografía de borde a borde, tratamiento, semitono estático con
+ * hueco sobre el rostro y nombre/rol anclados abajo a la izquierda del encuadre
+ * pero **alineados a la derecha**, terminando antes de que empiece el sujeto
+ * (D020). En F009 se suma un campo halftone dinámico de puntos variables con
+ * estela de velocidad y onda al click, fuera del ciclo de render de React
+ * (`attachHeroCursor`), desactivado en touch y con `prefers-reduced-motion`.
  *
- * Todo llega por HTML y CSS — no hay JavaScript ni GSAP acá: el criterio «el
- * contenido aparece sin esperar GSAP» se cumple por construcción.
+ * El contenido inicial llega por HTML y CSS — sin depender de JS ni GSAP.
  */
 
 const formats = ['avif', 'webp'] as const
@@ -29,8 +29,20 @@ const alt =
   'Emilio, con lentes y buzo azul oscuro, sentado en un sillón gris frente a una ventana alta con la ciudad al fondo, mirando la notebook que tiene sobre las piernas'
 
 export function Hero() {
+  const heroRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const hero = heroRef.current
+    if (!hero) return
+    const layers = Array.from(
+      hero.querySelectorAll<HTMLElement>('[data-hero-halftone], [data-hero-cursor-field]'),
+    )
+    return attachHeroCursor(hero, layers)
+  }, [])
+
   return (
     <section
+      ref={heroRef}
       data-hero
       className="relative isolate flex min-h-[calc(100dvh_-_var(--shell-header))] flex-col justify-end overflow-hidden"
     >
@@ -63,13 +75,13 @@ export function Hero() {
           árbol de accesibilidad; su geometría está acotada por el rostro. */}
       <div aria-hidden="true" className="hero-scrim pointer-events-none absolute inset-0" />
 
-      {/* Semitono estático (F008). Una capa por bucket, declarada con la misma
-          condición `media` que los `<source>`: solo la que calza pinta, así el
-          hueco del rostro se expresa en coordenadas del recorte correcto sin
-          medir el layout ni depender de JavaScript. Geometría desde la librería,
-          apariencia desde hero.css. */}
+      {/* Semitono estático (F008). Una capa por bucket declarada con la misma
+          condición `media` que los `<source>`: solo la que calza pinta, y con
+          puntero fino activo abre una ventana radial sobre el cielo. */}
       {heroHalftoneBuckets.map((bucket) => {
         const geometry = heroHalftone[bucket.id]
+        const mask = heroHalftoneMask(bucket)
+        const anchor = heroHalftoneAnchor(bucket)
 
         return (
           <div
@@ -82,13 +94,48 @@ export function Hero() {
               {
                 '--hero-dot-pitch': `${geometry.pitch}px`,
                 '--hero-dot-radius': `${geometry.radius}px`,
+                '--hero-cursor-radius': `${geometry.cursorRadius}px`,
                 '--hero-halftone-opacity': String(geometry.opacity),
                 '--hero-halftone-opacity-coarse': String(geometry.opacityCoarse),
-                '--hero-halftone-mask': heroHalftoneMask(bucket),
-                '--hero-halftone-mask-position': heroHalftoneAnchor(bucket),
+                '--hero-halftone-mask': mask,
+                '--hero-halftone-mask-position': anchor,
               } as CSSProperties
             }
           />
+        )
+      })}
+
+      {/* Campo halftone reactivo al puntero fino (F009): puntos circulares de
+          tamaño variable generados por contraste CSS + retícula cónica, tintados
+          con `--color-brand` y mezclados con `screen` sobre toda la escena. La
+          máscara SVG protege el rostro y desvanece el borde inferior detrás de
+          la tipografía. En reposo, touch o reduced motion queda `display: none`. */}
+      {heroHalftoneBuckets.map((bucket) => {
+        const geometry = heroHalftone[bucket.id]
+        const anchor = heroHalftoneAnchor(bucket)
+
+        return (
+          <div
+            key={`cursor-${bucket.id}`}
+            data-hero-cursor-field=""
+            data-hero-bucket={bucket.id}
+            aria-hidden="true"
+            className="hero-cursor-field pointer-events-none absolute inset-0"
+            style={
+              {
+                '--hero-field-pitch': `${geometry.fieldPitch}px`,
+                '--hero-cursor-radius': `${geometry.cursorRadius}px`,
+                '--hero-cursor-face-mask': heroCursorFaceMask(bucket),
+                '--hero-halftone-mask-position': anchor,
+              } as CSSProperties
+            }
+          >
+            <div className="hero-cursor-threshold">
+              <div className="hero-cursor-light" />
+              <div className="hero-cursor-dots" />
+            </div>
+            <div className="hero-cursor-tint" />
+          </div>
         )
       })}
 

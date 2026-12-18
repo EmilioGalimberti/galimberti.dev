@@ -26,8 +26,8 @@ La fotografía muestra a Emilio sentado con la notebook en el sector derecho. Al
 1. Preservar original y generar variantes optimizadas. → **hecho (F005)**
 2. Hero estático responsive. → **hecho (F007)**
 3. Tratamiento visual y contraste. → **hecho (F007)**
-4. Overlay halftone estático.
-5. Máscara reactiva al cursor solo para pointers apropiados.
+4. Overlay halftone estático. → **hecho (F008)**
+5. Máscara reactiva al cursor solo para pointers apropiados. → **hecho (F009)**
 
 No empezar por la animación.
 
@@ -88,11 +88,12 @@ Chromium sobre `dist/`:
 | 390×844 | phone | `hero-mobile-470.avif` | 390×772 | x 137–246 · y 365–542 |
 | 320×568 | phone | `hero-mobile-470.avif` | 320×496 | x 114–201 · y 190–329 |
 
-**Tratamiento.** Grado global `brightness(0.9) saturate(0.88) contrast(1.03)` y scrim de dos
-capas: banda inferior (97% → transparente al 46% del alto) en todas las vistas, más columna
-izquierda (94% → transparente al 56% del ancho) solo en la vista ancha. La legibilidad la
-resuelve el scrim sobre la zona de texto, no un velo sobre la cara: el diff de píxeles en la
-caja del rostro es 0/255 con el scrim oculto.
+**Tratamiento.** Grado monocromático `grayscale(1) brightness(0.92) contrast(1.06)` (blanco y negro
+para integrarse al carbón y dejar el azul del semitono interactivo como único acento cromático) y
+scrim de dos capas: banda inferior (97% → transparente al 46% del alto) en todas las vistas, más
+columna izquierda (94% → transparente al 56% del ancho) solo en la vista ancha. La legibilidad la
+resuelve el scrim sobre la zona de texto, no un velo sobre la cara: el diff de píxeles en la caja
+del rostro es 0/255 con el scrim oculto.
 
 **Verificado en el navegador**, no a ojo: intersección de 0 px² entre la caja del rostro y el
 bloque de texto (proyectada desde las cajas de F005), contraste AA de los caracteres contra
@@ -120,9 +121,9 @@ Primera versión con CSS/SVG:
 
 1. Patrón de puntos blancos o negros. → **hecho (F008)**
 2. Overlay compatible con el tema oscuro. → **hecho (F008)**
-3. Máscara radial que sigue al cursor. → F009
-4. La máscara cambia densidad o revela parte de la imagen tratada/original. → F009
-5. Movimiento fuera del ciclo de render de React; evitar setState por cada `pointermove`. → F009
+3. Máscara radial que sigue al cursor. → **hecho (F009)**
+4. La máscara cambia densidad o revela parte de la imagen tratada/original. → **hecho (F009)**
+5. Movimiento fuera del ciclo de render de React; evitar setState por cada `pointermove`. → **hecho (F009)**
 
 Canvas solo podrá evaluarse en una feature posterior explícita si el resultado CSS/SVG no alcanza.
 
@@ -161,6 +162,37 @@ DPR 1, 2 y 3.
 La opacidad baja de 0.6 a 0.46 con `(hover: none)`: en pantallas chicas y DPR 1 la trama de 7.5 px
 aliasea con el detalle. Nada se anima —el seguimiento es F009— y con `prefers-reduced-motion` la
 composición es idéntica (aserción explícita).
+
+### Implementado en F009
+
+`src/lib/halftone-cursor.ts` + capa interactiva `.hero-cursor-field` en `Hero.tsx` y
+`src/styles/hero.css`. El efecto corre completamente fuera del ciclo de render de React (cero
+`useState`, solo `useRef` + `useEffect` escribiendo variables CSS inline sobre las capas del
+semitono).
+
+- **Activación dual (JS + CSS):** restringida a `(hover: hover) and (pointer: fine) and
+  (prefers-reduced-motion: no-preference)`. En pantallas táctiles y en `prefers-reduced-motion` no
+  se registran listeners de puntero ni se aplican reglas del cursor; incluso en equipos híbridos,
+  cualquier `PointerEvent` con `pointerType === 'touch'` se descarta y desactiva el campo.
+- **Semitono dinámico de tamaño variable en toda la escena:** combina una apertura radial sobre el
+  semitono estático del cielo (`mask-composite: intersect` en `.hero-halftone`) con un campo de
+  puntos circulares de radio variable (técnica de umbralizado `filter: contrast(20)` sobre conos
+  radiales en lattice diamante, tintado con `--color-brand` y `--color-brand-hover` sobre
+  `mix-blend-mode: screen`), sin Canvas ni WebGL. Funciona tanto en las zonas oscuras (paredes,
+  ventana, sillón) como sobre el cielo, mientras `heroCursorFaceMask` protege el rostro y desvanece
+  la franja inferior detrás del título/rol.
+- **Física táctil sin consumo ocioso:** suavizado exponencial independiente del refresh rate (`damp`
+  / `stepHeroCursor`) en un único `requestAnimationFrame` con tres señales: foco principal ágil,
+  estela rezagada sensible a la velocidad del movimiento y onda expansiva de semitono al hacer
+  click sobre la escena. El `rAF` se detiene solo al converger (`0` frames ociosos), y al salir,
+  perder foco o desmontar se limpian todos los listeners, `rAF`, `data-hero-cursor` y variables
+  inline volviendo exactamente a F008.
+- **Verificado** (`tests/unit/halftone-cursor.test.tsx` y `tests/e2e/halftone-cursor.spec.ts` +
+  capturas en 1440/768/390/320): 1 solo render de React tras 40 `pointermove` + click, respuesta
+  medida tanto en zona oscura como en cielo (diff > 3/255), onda expansiva al click, diff < 4/255
+  sobre el rostro, contraste AA ≥ 4.5:1 con el cursor sobre nombre y rol, retorno a diff < 1/255 al
+  salir, cero simulación en touch, apagado en caliente ante `prefers-reduced-motion`, cero errores
+  de consola al navegar y CLS < 0.001.
 
 ## Touch y reduced motion
 

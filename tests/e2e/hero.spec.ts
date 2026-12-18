@@ -129,14 +129,35 @@ test('el degradado no oscurece el rostro', async ({ page }) => {
     `el scrim cambia el rostro ${diff.toFixed(2)}/255 (${variant}, región ${clip.x},${clip.y} ${clip.width}x${clip.height})`,
   ).toBeLessThan(6)
 
-  // Y el grado global es una moderación, no un velo: acotado en su propio umbral.
+  // Y el grado monocromático (blanco y negro) conserva la luminosidad del rostro
+  // sin actuar como velo oscuro, mientras elimina la saturación cromática.
   await page.addStyleTag({ content: '.hero-media { filter: none !important }' })
   const untreated = await stablePixels(page, clip)
-  const grade = meanDifference(withoutScrim, untreated)
+  let luminanceDiff = 0
+  let chroma = 0
+  const pixelCount = Math.max(1, withoutScrim.length / 3)
+  for (let i = 0; i < withoutScrim.length; i += 3) {
+    const rA = withoutScrim[i] ?? 0
+    const gA = withoutScrim[i + 1] ?? 0
+    const bA = withoutScrim[i + 2] ?? 0
+    const rB = untreated[i] ?? 0
+    const gB = untreated[i + 1] ?? 0
+    const bB = untreated[i + 2] ?? 0
+    const lumA = 0.2126 * rA + 0.7152 * gA + 0.0722 * bA
+    const lumB = 0.2126 * rB + 0.7152 * gB + 0.0722 * bB
+    luminanceDiff += Math.abs(lumA - lumB)
+    chroma += Math.max(rA, gA, bA) - Math.min(rA, gA, bA)
+  }
+  const meanLumDiff = luminanceDiff / pixelCount
+  const meanChroma = chroma / pixelCount
   expect(
-    grade,
-    `el grado modifica el rostro ${grade.toFixed(2)}/255 (${variant}, región ${clip.x},${clip.y} ${clip.width}x${clip.height})`,
+    meanLumDiff,
+    `el grado B&N oscurece/altera la luminosidad del rostro ${meanLumDiff.toFixed(2)}/255 (${variant})`,
   ).toBeLessThan(14)
+  expect(
+    meanChroma,
+    `la fotografía no está en blanco y negro (croma ${meanChroma.toFixed(2)}/255)`,
+  ).toBeLessThan(3)
 })
 
 test('el texto cumple AA contra los píxeles reales que tiene detrás', async ({ page }) => {
