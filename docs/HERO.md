@@ -164,30 +164,34 @@ composición es idéntica (aserción explícita).
 
 ### Implementado en F009
 
-`src/lib/halftone-cursor.ts` + capa complementaria `.hero-halftone-ring` en `Hero.tsx` y
+`src/lib/halftone-cursor.ts` + capa interactiva `.hero-cursor-field` en `Hero.tsx` y
 `src/styles/hero.css`. El efecto corre completamente fuera del ciclo de render de React (cero
-`useState`, solo `useRef` + `useEffect` escribiendo variables CSS sobre las capas hoja del
+`useState`, solo `useRef` + `useEffect` escribiendo variables CSS inline sobre las capas del
 semitono).
 
 - **Activación dual (JS + CSS):** restringida a `(hover: hover) and (pointer: fine) and
   (prefers-reduced-motion: no-preference)`. En pantallas táctiles y en `prefers-reduced-motion` no
-  se registran listeners de puntero ni se aplican reglas de máscara del cursor; incluso en equipos
-  híbridos, cualquier `PointerEvent` con `pointerType === 'touch'` se descarta y desactiva el halo.
-- **Revelado limpio + aro óptico sin moiré:** cuando el puntero entra al hero, `.hero-halftone`
-  compone `var(--hero-halftone-mask)` con una apertura radial (`mask-composite: intersect`),
-  retirando puntos bajo el cursor para revelar la fotografía nítida; un aro `.hero-halftone-ring`
-  comparte el mismo lattice diamante (radio 1.25×, aún debajo del límite de contacto) e intersecta
-  la misma máscara SVG para que el rostro y la franja del nombre queden siempre protegidos.
-- **Fluidez sin consumo ocioso:** suavizado exponencial independiente del refresh rate (`damp` /
-  `stepHeroCursor`) en `requestAnimationFrame`, con salida más ágil que entrada (`exitLambda >
-  enterLambda`), anclaje instantáneo en el punto de entrada y detención automática del `rAF` al
-  estabilizarse. Al salir del hero, perder foco o desmontar, se limpian listeners, `rAF`,
-  `data-hero-cursor` y variables inline, volviendo a la composición estática F008.
+  se registran listeners de puntero ni se aplican reglas del cursor; incluso en equipos híbridos,
+  cualquier `PointerEvent` con `pointerType === 'touch'` se descarta y desactiva el campo.
+- **Semitono dinámico de tamaño variable en toda la escena:** combina una apertura radial sobre el
+  semitono estático del cielo (`mask-composite: intersect` en `.hero-halftone`) con un campo de
+  puntos circulares de radio variable (técnica de umbralizado `filter: contrast(20)` sobre conos
+  radiales en lattice diamante, tintado con `--color-brand` y `--color-brand-hover` sobre
+  `mix-blend-mode: screen`), sin Canvas ni WebGL. Funciona tanto en las zonas oscuras (paredes,
+  ventana, sillón) como sobre el cielo, mientras `heroCursorFaceMask` protege el rostro y desvanece
+  la franja inferior detrás del título/rol.
+- **Física táctil sin consumo ocioso:** suavizado exponencial independiente del refresh rate (`damp`
+  / `stepHeroCursor`) en un único `requestAnimationFrame` con tres señales: foco principal ágil,
+  estela rezagada sensible a la velocidad del movimiento y onda expansiva de semitono al hacer
+  click sobre la escena. El `rAF` se detiene solo al converger (`0` frames ociosos), y al salir,
+  perder foco o desmontar se limpian todos los listeners, `rAF`, `data-hero-cursor` y variables
+  inline volviendo exactamente a F008.
 - **Verificado** (`tests/unit/halftone-cursor.test.tsx` y `tests/e2e/halftone-cursor.spec.ts` +
-  capturas en 1440/768/390/320): 1 solo render de React tras 40 `pointermove`, diff > 3/255 al
-  revelar cielo, diff < 3/255 sobre el rostro, contraste AA ≥ 4.5:1 con cursor sobre el título,
-  retorno a diff < 1/255 al salir, cero simulación en touch, apagado en caliente ante
-  `prefers-reduced-motion`, cero errores de consola al navegar y CLS < 0.001.
+  capturas en 1440/768/390/320): 1 solo render de React tras 40 `pointermove` + click, respuesta
+  medida tanto en zona oscura como en cielo (diff > 3/255), onda expansiva al click, diff < 4/255
+  sobre el rostro, contraste AA ≥ 4.5:1 con el cursor sobre nombre y rol, retorno a diff < 1/255 al
+  salir, cero simulación en touch, apagado en caliente ante `prefers-reduced-motion`, cero errores
+  de consola al navegar y CLS < 0.001.
 
 ## Touch y reduced motion
 
