@@ -26,8 +26,8 @@ La fotografía muestra a Emilio sentado con la notebook en el sector derecho. Al
 1. Preservar original y generar variantes optimizadas. → **hecho (F005)**
 2. Hero estático responsive. → **hecho (F007)**
 3. Tratamiento visual y contraste. → **hecho (F007)**
-4. Overlay halftone estático.
-5. Máscara reactiva al cursor solo para pointers apropiados.
+4. Overlay halftone estático. → **hecho (F008)**
+5. Máscara reactiva al cursor solo para pointers apropiados. → **hecho (F009)**
 
 No empezar por la animación.
 
@@ -120,9 +120,9 @@ Primera versión con CSS/SVG:
 
 1. Patrón de puntos blancos o negros. → **hecho (F008)**
 2. Overlay compatible con el tema oscuro. → **hecho (F008)**
-3. Máscara radial que sigue al cursor. → F009
-4. La máscara cambia densidad o revela parte de la imagen tratada/original. → F009
-5. Movimiento fuera del ciclo de render de React; evitar setState por cada `pointermove`. → F009
+3. Máscara radial que sigue al cursor. → **hecho (F009)**
+4. La máscara cambia densidad o revela parte de la imagen tratada/original. → **hecho (F009)**
+5. Movimiento fuera del ciclo de render de React; evitar setState por cada `pointermove`. → **hecho (F009)**
 
 Canvas solo podrá evaluarse en una feature posterior explícita si el resultado CSS/SVG no alcanza.
 
@@ -161,6 +161,33 @@ DPR 1, 2 y 3.
 La opacidad baja de 0.6 a 0.46 con `(hover: none)`: en pantallas chicas y DPR 1 la trama de 7.5 px
 aliasea con el detalle. Nada se anima —el seguimiento es F009— y con `prefers-reduced-motion` la
 composición es idéntica (aserción explícita).
+
+### Implementado en F009
+
+`src/lib/halftone-cursor.ts` + capa complementaria `.hero-halftone-ring` en `Hero.tsx` y
+`src/styles/hero.css`. El efecto corre completamente fuera del ciclo de render de React (cero
+`useState`, solo `useRef` + `useEffect` escribiendo variables CSS sobre las capas hoja del
+semitono).
+
+- **Activación dual (JS + CSS):** restringida a `(hover: hover) and (pointer: fine) and
+  (prefers-reduced-motion: no-preference)`. En pantallas táctiles y en `prefers-reduced-motion` no
+  se registran listeners de puntero ni se aplican reglas de máscara del cursor; incluso en equipos
+  híbridos, cualquier `PointerEvent` con `pointerType === 'touch'` se descarta y desactiva el halo.
+- **Revelado limpio + aro óptico sin moiré:** cuando el puntero entra al hero, `.hero-halftone`
+  compone `var(--hero-halftone-mask)` con una apertura radial (`mask-composite: intersect`),
+  retirando puntos bajo el cursor para revelar la fotografía nítida; un aro `.hero-halftone-ring`
+  comparte el mismo lattice diamante (radio 1.25×, aún debajo del límite de contacto) e intersecta
+  la misma máscara SVG para que el rostro y la franja del nombre queden siempre protegidos.
+- **Fluidez sin consumo ocioso:** suavizado exponencial independiente del refresh rate (`damp` /
+  `stepHeroCursor`) en `requestAnimationFrame`, con salida más ágil que entrada (`exitLambda >
+  enterLambda`), anclaje instantáneo en el punto de entrada y detención automática del `rAF` al
+  estabilizarse. Al salir del hero, perder foco o desmontar, se limpian listeners, `rAF`,
+  `data-hero-cursor` y variables inline, volviendo a la composición estática F008.
+- **Verificado** (`tests/unit/halftone-cursor.test.tsx` y `tests/e2e/halftone-cursor.spec.ts` +
+  capturas en 1440/768/390/320): 1 solo render de React tras 40 `pointermove`, diff > 3/255 al
+  revelar cielo, diff < 3/255 sobre el rostro, contraste AA ≥ 4.5:1 con cursor sobre el título,
+  retorno a diff < 1/255 al salir, cero simulación en touch, apagado en caliente ante
+  `prefers-reduced-motion`, cero errores de consola al navegar y CLS < 0.001.
 
 ## Touch y reduced motion
 

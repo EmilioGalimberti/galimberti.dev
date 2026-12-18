@@ -63,6 +63,15 @@ la visita sigue pidiendo **una sola** imagen del hero, que ningún request resue
 CLS sigue < 0.001 con el semitono puesto. El costo es pintura compuesta (`mix-blend-mode: multiply`
 sobre una capa absoluta), sin animación ni trabajo por frame.
 
+### Máscara de cursor (F009)
+
+El seguimiento en `src/lib/halftone-cursor.ts` no agrega dependencias, no genera requests nuevos ni
+provoca renders de React (verificado con `Profiler`: 1 solo render tras 40 `pointermove`). Las
+variables `--hero-cursor-*` se escriben únicamente sobre las capas hoja del semitono (sin hijos, sin
+cascada de recálculo de estilos). El `requestAnimationFrame` se detiene solo al converger o al salir
+del hero (`0` frames ociosos), y en reposo, touch o `prefers-reduced-motion` la capa queda en su
+máscara única de F008 sin composición extra. CLS medido < 0.001.
+
 ## SVG y animación
 
 - Limpiar paths exportados.

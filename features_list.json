@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "project": "galimberti.dev",
-  "updatedAt": "2026-12-12",
-  "currentFeatureId": "F008",
+  "updatedAt": "2026-12-18",
+  "currentFeatureId": "F009",
   "policy": {
     "userSelectsFeature": true,
     "oneFeatureAtATime": true,
@@ -223,7 +223,7 @@
       "title": "Máscara halftone reactiva al cursor",
       "phase": "experience",
       "mvp": true,
-      "status": "pending",
+      "status": "review",
       "dependsOn": ["F008"],
       "description": "Implementar una máscara radial eficiente que siga el cursor y modifique el patrón o revele parte de la imagen.",
       "acceptanceCriteria": [
