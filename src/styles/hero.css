@@ -76,48 +76,87 @@
   }
 
   /*
-   * Aro de densidad del cursor (F009). Comparte el mismo lattice diamante para
-   * alinear punto sobre punto sin introducir moiré, con radio ligeramente mayor
-   * que solo se pinta en el borde de la apertura radial e intersectado con la
-   * misma máscara de rostro y texto. En reposo, touch o reduced motion queda
-   * `display: none`.
+   * Campo halftone dinámico del cursor (F009). Usa la técnica de umbralizado
+   * CSS (`filter: contrast(22)`) sobre conos radiales multiplicados por el mapa
+   * de luz del cursor, su estela de velocidad y la onda expansiva al click:
+   * cada punto crece y se encoge físicamente entre 0 px y ~2.6 px de radio sin
+   * Canvas ni WebGL. El tinte usa exclusivamente tokens (`--color-brand` y
+   * `--color-brand-hover`) sobre `mix-blend-mode: screen` para funcionar en toda
+   * la escena (paredes oscuras, ventana, sillón y cielo) mientras la máscara
+   * SVG protege el rostro y `.hero-scrim` protege el contraste del texto.
    */
-  .hero-halftone-ring {
-    --hero-ring-dot: radial-gradient(
-      circle,
-      var(--color-canvas) 0,
-      var(--color-canvas) var(--hero-ring-dot-radius),
-      transparent calc(var(--hero-ring-dot-radius) + 0.75px)
-    );
-
+  .hero-cursor-field {
     display: none;
-    background-image: var(--hero-ring-dot), var(--hero-ring-dot);
+    overflow: hidden;
+    mix-blend-mode: screen;
+    opacity: 0.72;
+    mask-image: var(--hero-cursor-face-mask);
+    mask-size: cover;
+    mask-repeat: no-repeat;
+    mask-position: var(--hero-halftone-mask-position);
+  }
+
+  .hero-cursor-threshold {
+    position: absolute;
+    inset: 0;
+    background-color: rgb(0 0 0);
+    filter: contrast(20);
+    isolation: isolate;
+  }
+
+  .hero-cursor-light {
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(
+        circle var(--hero-cursor-radius) at var(--hero-cursor-x, -999px)
+          var(--hero-cursor-y, -999px),
+        rgb(255 255 255 / calc(var(--hero-cursor-strength, 0) * 0.96)) 0%,
+        rgb(255 255 255 / calc(var(--hero-cursor-strength, 0) * 0.78)) 36%,
+        rgb(255 255 255 / calc(var(--hero-cursor-strength, 0) * 0.56)) 68%,
+        transparent 100%
+      ),
+      radial-gradient(
+        circle calc(var(--hero-cursor-radius) * 0.78) at var(--hero-trail-x, -999px)
+          var(--hero-trail-y, -999px),
+        rgb(255 255 255 / calc(var(--hero-trail-strength, 0) * 0.84)) 0%,
+        rgb(255 255 255 / calc(var(--hero-trail-strength, 0) * 0.54)) 55%,
+        transparent 100%
+      ),
+      radial-gradient(
+        circle at var(--hero-ripple-x, -999px) var(--hero-ripple-y, -999px),
+        transparent var(--hero-ripple-inner, 0px),
+        rgb(255 255 255 / calc(var(--hero-ripple-strength, 0) * 0.96)) var(--hero-ripple-peak, 0px),
+        transparent var(--hero-ripple-outer, 0px)
+      );
+  }
+
+  .hero-cursor-dots {
+    --hero-cone: radial-gradient(circle closest-side, rgb(255 255 255) 0%, transparent 70%);
+
+    position: absolute;
+    inset: 0;
+    background-color: rgb(0 0 0);
+    background-image: var(--hero-cone), var(--hero-cone);
     background-size:
-      var(--hero-dot-pitch) var(--hero-dot-pitch),
-      var(--hero-dot-pitch) var(--hero-dot-pitch);
+      var(--hero-field-pitch) var(--hero-field-pitch),
+      var(--hero-field-pitch) var(--hero-field-pitch);
     background-position:
       0 0,
-      calc(var(--hero-dot-pitch) / 2) calc(var(--hero-dot-pitch) / 2);
+      calc(var(--hero-field-pitch) / 2) calc(var(--hero-field-pitch) / 2);
     mix-blend-mode: multiply;
-    opacity: calc(var(--hero-halftone-opacity) * var(--hero-cursor-strength, 0) * 0.55);
-    mask-image:
-      var(--hero-halftone-mask),
-      radial-gradient(
-        circle calc(var(--hero-cursor-radius) * 1.35) at var(--hero-cursor-x, -999px)
-          var(--hero-cursor-y, -999px),
-        transparent 0%,
-        transparent 44%,
-        rgb(0 0 0 / 0.85) 68%,
-        transparent 100%
-      );
-    mask-size:
-      cover,
-      100% 100%;
-    mask-repeat: no-repeat, no-repeat;
-    mask-position:
-      var(--hero-halftone-mask-position),
-      0 0;
-    mask-composite: intersect;
+  }
+
+  .hero-cursor-tint {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      circle calc(var(--hero-cursor-radius) * 0.85) at var(--hero-cursor-x, -999px)
+        var(--hero-cursor-y, -999px),
+      var(--color-brand-hover) 0%,
+      var(--color-brand) 65%
+    );
+    mix-blend-mode: multiply;
   }
 
   @media (max-width: 39.999rem) {
@@ -198,19 +237,19 @@
     }
 
     @media (max-width: 39.999rem) {
-      .hero-halftone-ring[data-hero-cursor='active'][data-hero-bucket='phone'] {
+      .hero-cursor-field[data-hero-cursor='active'][data-hero-bucket='phone'] {
         display: block;
       }
     }
 
     @media (min-width: 40rem) and (orientation: portrait) {
-      .hero-halftone-ring[data-hero-cursor='active'][data-hero-bucket='tall'] {
+      .hero-cursor-field[data-hero-cursor='active'][data-hero-bucket='tall'] {
         display: block;
       }
     }
 
     @media (min-width: 40rem) and (orientation: landscape) {
-      .hero-halftone-ring[data-hero-cursor='active'][data-hero-bucket='wide'] {
+      .hero-cursor-field[data-hero-cursor='active'][data-hero-bucket='wide'] {
         display: block;
       }
     }

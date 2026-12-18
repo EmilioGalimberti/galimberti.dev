@@ -22,13 +22,13 @@ import { heroBuckets, heroObjectPosition, heroVariant, type HeroBucket } from '.
 
 /** Geometría del lattice por bucket. */
 export type HeroHalftoneGeometry = {
-  /** Lado de la celda del lattice, en px CSS. */
+  /** Lado de la celda del lattice estático (F008), en px CSS. */
   pitch: number
-  /** Radio del punto, en px CSS. */
+  /** Radio del punto estático (F008), en px CSS. */
   radius: number
-  /** Radio del punto en el aro de transición del cursor (F009), sin cerrar el lattice. */
-  ringRadius: number
-  /** Radio de la apertura radial que sigue al puntero fino (F009), en px CSS. */
+  /** Lado de la celda del campo interactivo de puntos variables (F009), en px CSS. */
+  fieldPitch: number
+  /** Radio de influencia del cursor sobre el campo de semitono (F009), en px CSS. */
   cursorRadius: number
   /** Cuánto se expande el hueco sobre la caja medida del rostro. */
   faceGuard: number
@@ -47,8 +47,8 @@ export const heroHalftone: Record<HeroBucket['id'], HeroHalftoneGeometry> = {
   phone: {
     pitch: 7.5,
     radius: 1.55,
-    ringRadius: 1.95,
-    cursorRadius: 140,
+    fieldPitch: 13,
+    cursorRadius: 170,
     faceGuard: 1.6,
     opacity: 0.6,
     opacityCoarse: 0.46,
@@ -56,8 +56,8 @@ export const heroHalftone: Record<HeroBucket['id'], HeroHalftoneGeometry> = {
   tall: {
     pitch: 9,
     radius: 1.8,
-    ringRadius: 2.25,
-    cursorRadius: 190,
+    fieldPitch: 15,
+    cursorRadius: 220,
     faceGuard: 1.5,
     opacity: 0.6,
     opacityCoarse: 0.46,
@@ -65,8 +65,8 @@ export const heroHalftone: Record<HeroBucket['id'], HeroHalftoneGeometry> = {
   wide: {
     pitch: 10,
     radius: 1.95,
-    ringRadius: 2.45,
-    cursorRadius: 230,
+    fieldPitch: 18,
+    cursorRadius: 260,
     faceGuard: 1.45,
     opacity: 0.6,
     opacityCoarse: 0.46,
@@ -151,6 +151,42 @@ export function heroHalftoneMask(bucket: HeroBucket): string {
     `</mask>` +
     `</defs>` +
     `<rect width="${width}" height="${height}" fill="url(#band)" mask="url(#face)"/>` +
+    `</svg>`
+
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
+}
+
+/**
+ * Máscara de protección de rostro y franja tipográfica para el campo
+ * interactivo del cursor (F009). Permite que los puntos variables reaccionen
+ * con igual intensidad en toda la escena (pared izquierda, ventana, cielo,
+ * pared derecha y sillón), manteniendo el hueco emplumado sobre el rostro y
+ * atenuando suavemente el borde inferior donde vive el título/rol para
+ * garantizar contraste AA incluso con el cursor encima del texto.
+ */
+export function heroCursorFaceMask(bucket: HeroBucket): string {
+  const reference = heroVariant(bucket.variants.at(-1)!, 'avif')
+  const { width, height } = { width: reference.crop.width, height: reference.crop.height }
+  const hole = heroHalftoneHole(bucket)
+
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
+    `<defs>` +
+    `<linearGradient id="copyGuard" x1="0" y1="0" x2="0" y2="1">` +
+    `<stop offset="0" stop-color="#fff" stop-opacity="1"/>` +
+    `<stop offset="0.62" stop-color="#fff" stop-opacity="1"/>` +
+    `<stop offset="0.78" stop-color="#fff" stop-opacity="0.18"/>` +
+    `<stop offset="0.88" stop-color="#fff" stop-opacity="0"/>` +
+    `<stop offset="1" stop-color="#fff" stop-opacity="0"/>` +
+    `</linearGradient>` +
+    `<filter id="feather" x="-40%" y="-40%" width="180%" height="180%">` +
+    `<feGaussianBlur stdDeviation="${hole.feather}"/></filter>` +
+    `<mask id="face" maskUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="${height}">` +
+    `<rect width="${width}" height="${height}" fill="url(#copyGuard)"/>` +
+    `<ellipse cx="${hole.cx}" cy="${hole.cy}" rx="${hole.rx}" ry="${hole.ry}" fill="#000" filter="url(#feather)"/>` +
+    `</mask>` +
+    `</defs>` +
+    `<rect width="${width}" height="${height}" fill="#fff" mask="url(#face)"/>` +
     `</svg>`
 
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
