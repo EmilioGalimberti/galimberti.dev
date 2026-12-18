@@ -248,7 +248,7 @@
       "title": "Fixtures de contenido para prototipo",
       "phase": "content",
       "mvp": true,
-      "status": "review",
+      "status": "done",
       "dependsOn": ["F001"],
       "description": "Crear contenido ficticio claramente marcado para raíces, tronco y frutos, sin presentarlo como biografía real.",
       "acceptanceCriteria": [
@@ -262,7 +262,11 @@
         "Se revisan manualmente textos y ausencia de afirmaciones engañosas."
       ],
       "docs": ["docs/CONTENT.md", "docs/decisions/D013-demo-content.md"],
-      "approval": null
+      "approval": {
+        "by": "user",
+        "date": "2026-12-18",
+        "confirmation": "F010 aprobada"
+      }
     },
     {
       "id": "F011",
