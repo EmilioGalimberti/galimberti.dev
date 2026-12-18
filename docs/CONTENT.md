@@ -35,6 +35,16 @@ El usuario autorizó texto inventado para mostrar la experiencia. Todo fixture:
 - No se presenta como historia real en producción.
 - Se detecta en la validación previa al release.
 
+### Implementado en F010
+
+Fuentes editables separadas de los componentes visuales:
+
+- **Artículos MDX de prototipo (`src/content/articles/*.mdx`):** 10 fixtures publicados con `isPlaceholder: true`, `placeholderNote` y aviso explícito en el cuerpo — 3 de `raiz`, 4 de `tronco` y 3 de `fruto` (alineados a la densidad inicial de `docs/TREE.md`). Cada `visuals[].sectionId` coincide con un encabezado `##` del artículo y omite `cover`/`image` hasta contar con assets verificados (evitando 404).
+- **Textos de home y bandas del árbol (`src/data/prototype-home.ts`):** `prototypeHomeContent` centraliza el aviso de prototipo, las 3 descripciones de banda (`raiz`, `tronco`, `fruto`) y las 4 secciones de home (`trayectoria`, `proyectos`, `sobre-mi`, `contacto`), todas con `isPlaceholder: true` y `placeholderNote`.
+- **Validación e inventario (`src/lib/prototype-content.ts` + `tests/unit/content-fixtures.test.ts`):** `parseArticleFixtureMdx()`, `validateArticleFixtures()`, `validatePrototypeHomeContent()` y `collectPlaceholders()` verifican el marcado `isPlaceholder: true`, slugs únicos y alineados al nombre de archivo, `summary` distinto del título, correspondencia entre `visuals[].sectionId` y encabezados, ausencia de patrones de relleno/métricas/clientes ficticios y desacoplamiento respecto de `src/components/` y `src/pages/`.
+
+El loader MDX en Vite, el esquema Zod y `npm run validate:content` llegan en F011 reutilizando estos mismos archivos.
+
 ## Nodos del árbol
 
 ```ts

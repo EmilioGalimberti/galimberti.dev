@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "galimberti.dev",
   "updatedAt": "2026-12-18",
-  "currentFeatureId": "F009",
+  "currentFeatureId": "F010",
   "policy": {
     "userSelectsFeature": true,
     "oneFeatureAtATime": true,
@@ -223,7 +223,7 @@
       "title": "Máscara halftone reactiva al cursor",
       "phase": "experience",
       "mvp": true,
-      "status": "review",
+      "status": "done",
       "dependsOn": ["F008"],
       "description": "Implementar una máscara radial eficiente que siga el cursor y modifique el patrón o revele parte de la imagen.",
       "acceptanceCriteria": [
@@ -248,7 +248,7 @@
       "title": "Fixtures de contenido para prototipo",
       "phase": "content",
       "mvp": true,
-      "status": "pending",
+      "status": "done",
       "dependsOn": ["F001"],
       "description": "Crear contenido ficticio claramente marcado para raíces, tronco y frutos, sin presentarlo como biografía real.",
       "acceptanceCriteria": [
@@ -262,7 +262,11 @@
         "Se revisan manualmente textos y ausencia de afirmaciones engañosas."
       ],
       "docs": ["docs/CONTENT.md", "docs/decisions/D013-demo-content.md"],
-      "approval": null
+      "approval": {
+        "by": "user",
+        "date": "2026-12-18",
+        "confirmation": "F010 aprobada"
+      }
     },
     {
       "id": "F011",
