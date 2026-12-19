@@ -1,3 +1,4 @@
+import { defaultValueVisual, type ValueVisualAsset } from '../data/value-visuals.ts'
 import type { ArticleSection, ArticleVisual } from './content-schema.ts'
 import type { ArticleHeading } from './rehype-heading-ids.ts'
 
@@ -5,8 +6,8 @@ import type { ArticleHeading } from './rehype-heading-ids.ts'
  * Helpers editoriales puros para el layout responsive de artículos (F013).
  *
  * Mantienen formato determinista entre SSR/prerender y navegador (UTC explícito
- * en `Intl.DateTimeFormat`), correspondencia sección ↔ visual y etiquetas
- * legibles separadas de los componentes de presentación.
+ * en `Intl.DateTimeFormat`), correspondencia sección ↔ visual y resolución del
+ * asset visual de valores separada de los componentes de presentación.
  */
 
 export const ARTICLE_SECTION_LABELS: Record<ArticleSection, string> = {
@@ -35,6 +36,49 @@ export function buildArticleVisualMap(
   visuals: readonly ArticleVisual[],
 ): ReadonlyMap<string, ArticleVisual> {
   return new Map(visuals.map((visual) => [visual.sectionId, visual]))
+}
+
+/**
+ * Resuelve el asset de imagen de un visual de artículo.
+ *
+ * Si el frontmatter declara `visual.image`, respeta esa ruta verificada y su
+ * `alt`; si todavía no declara una imagen propia, usa la pieza de valores por
+ * defecto (`defaultValueVisual`) con dimensiones declaradas para evitar CLS.
+ */
+export function resolveArticleVisualAsset(visual: ArticleVisual): ValueVisualAsset {
+  if (visual.image) {
+    return {
+      src: visual.image,
+      width: defaultValueVisual.width,
+      height: defaultValueVisual.height,
+      alt: visual.alt ?? '',
+    }
+  }
+
+  return defaultValueVisual
+}
+
+/**
+ * Selecciona los visuales inline a renderizar en mobile/tablet (`< lg`).
+ *
+ * Evita repetir la misma imagen varias veces a lo largo de un artículo cuando
+ * distintas secciones comparten todavía el visual por defecto; cuando cada
+ * sección aporta una imagen distinta, cada una se integra junto a su heading.
+ */
+export function selectInlineMobileVisuals(
+  visuals: readonly ArticleVisual[],
+): ReadonlyMap<string, ArticleVisual> {
+  const selected = new Map<string, ArticleVisual>()
+  const seenSources = new Set<string>()
+
+  for (const visual of visuals) {
+    const asset = resolveArticleVisualAsset(visual)
+    if (seenSources.has(asset.src)) continue
+    seenSources.add(asset.src)
+    selected.set(visual.sectionId, visual)
+  }
+
+  return selected
 }
 
 /**

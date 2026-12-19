@@ -1,38 +1,33 @@
 import type { ComponentPropsWithoutRef } from 'react'
 import type { MDXComponents, MDXContent } from 'mdx/types'
-import { buildArticleVisualMap, resolveVisualSectionTitle } from '../../lib/article-layout'
+import { selectInlineMobileVisuals } from '../../lib/article-layout'
 import type { ArticleVisual } from '../../lib/content-schema'
-import type { ArticleHeading } from '../../lib/rehype-heading-ids'
 import { ArticleVisualCard } from './ArticleVisualCard'
 
 /**
- * Renderizador tipográfico del cuerpo MDX (F013).
+ * Renderizador tipográfico minimalista del cuerpo MDX (F013).
  *
- * Aplica la jerarquía editorial sobre tokens (`tokens.css`) y, en mobile/tablet
- * (`< lg`), integra cada visual de `frontmatter.visuals` inmediatamente junto a
- * su encabezado `##`/`###` sin JavaScript ni manipulación del DOM.
+ * Prioriza lectura serena en Geist Variable (~65–75 caracteres por línea) sin
+ * bloques ni ornamentación innecesaria. En mobile/tablet (`< lg`), integra el
+ * visual de valores junto a su encabezado correspondiente sin JavaScript ni
+ * sticky lateral.
  */
 export type ArticleMdxContentProps = {
   Content: MDXContent
   visuals: readonly ArticleVisual[]
-  headings: readonly ArticleHeading[]
 }
 
-export function ArticleMdxContent({ Content, visuals, headings }: ArticleMdxContentProps) {
-  const visualBySectionId = buildArticleVisualMap(visuals)
+export function ArticleMdxContent({ Content, visuals }: ArticleMdxContentProps) {
+  const inlineVisualBySectionId = selectInlineMobileVisuals(visuals)
 
   const renderInlineVisual = (sectionId: string | undefined) => {
     if (!sectionId) return null
-    const visual = visualBySectionId.get(sectionId)
+    const visual = inlineVisualBySectionId.get(sectionId)
     if (!visual) return null
 
     return (
-      <div className="my-5 lg:hidden">
-        <ArticleVisualCard
-          visual={visual}
-          sectionTitle={resolveVisualSectionTitle(visual, headings)}
-          variant="inline"
-        />
+      <div className="my-8 lg:hidden">
+        <ArticleVisualCard visual={visual} variant="inline" />
       </div>
     )
   }
@@ -44,7 +39,7 @@ export function ArticleMdxContent({ Content, visuals, headings }: ArticleMdxCont
           id={id}
           {...props}
           className={[
-            'mt-11 mb-0 scroll-mt-8 text-2xl font-semibold tracking-[-0.02em] text-balance text-ink first:mt-0',
+            'mt-12 mb-0 scroll-mt-8 text-xl font-medium tracking-[-0.02em] text-balance text-ink first:mt-0',
             className,
           ]
             .filter(Boolean)
@@ -61,7 +56,7 @@ export function ArticleMdxContent({ Content, visuals, headings }: ArticleMdxCont
           id={id}
           {...props}
           className={[
-            'mt-8 mb-0 scroll-mt-8 text-lg font-semibold tracking-[-0.01em] text-balance text-ink',
+            'mt-8 mb-0 scroll-mt-8 text-base font-medium tracking-[-0.01em] text-balance text-ink',
             className,
           ]
             .filter(Boolean)
@@ -76,7 +71,7 @@ export function ArticleMdxContent({ Content, visuals, headings }: ArticleMdxCont
       <p
         {...props}
         className={[
-          'mt-5 mb-0 text-base leading-[1.72] break-words text-ink-muted first:mt-0',
+          'mt-5 mb-0 text-base leading-[1.75] break-words text-ink-muted first:mt-0',
           className,
         ]
           .filter(Boolean)
@@ -87,7 +82,7 @@ export function ArticleMdxContent({ Content, visuals, headings }: ArticleMdxCont
       <blockquote
         {...props}
         className={[
-          'my-6 rounded-r-md border-l-2 border-brand/70 bg-surface px-5 py-4 text-sm leading-[1.65] text-ink-muted first:mt-0 [&>p]:mt-3 [&>p]:text-sm [&>p]:leading-[1.65] [&>p:first-child]:mt-0',
+          'my-8 border-l border-line-strong/80 pl-5 text-sm leading-[1.7] text-ink-faint first:mt-0 [&>p]:mt-3 [&>p]:text-sm [&>p]:leading-[1.7] [&>p:first-child]:mt-0',
           className,
         ]
           .filter(Boolean)
@@ -98,7 +93,7 @@ export function ArticleMdxContent({ Content, visuals, headings }: ArticleMdxCont
       <ul
         {...props}
         className={[
-          'mt-5 mb-0 list-disc space-y-2.5 pl-6 text-base leading-[1.7] text-ink-muted marker:text-ink-faint',
+          'mt-5 mb-0 list-disc space-y-2.5 pl-5 text-base leading-[1.75] text-ink-muted marker:text-ink-faint',
           className,
         ]
           .filter(Boolean)
@@ -109,7 +104,7 @@ export function ArticleMdxContent({ Content, visuals, headings }: ArticleMdxCont
       <ol
         {...props}
         className={[
-          'mt-5 mb-0 list-decimal space-y-2.5 pl-6 text-base leading-[1.7] text-ink-muted marker:text-ink-faint',
+          'mt-5 mb-0 list-decimal space-y-2.5 pl-5 text-base leading-[1.75] text-ink-muted marker:text-ink-faint',
           className,
         ]
           .filter(Boolean)
@@ -122,7 +117,7 @@ export function ArticleMdxContent({ Content, visuals, headings }: ArticleMdxCont
     strong: ({ className, ...props }: ComponentPropsWithoutRef<'strong'>) => (
       <strong
         {...props}
-        className={['font-semibold text-ink', className].filter(Boolean).join(' ')}
+        className={['font-medium text-ink', className].filter(Boolean).join(' ')}
       />
     ),
     a: ({ className, ...props }: ComponentPropsWithoutRef<'a'>) => (
@@ -131,10 +126,7 @@ export function ArticleMdxContent({ Content, visuals, headings }: ArticleMdxCont
     code: ({ className, ...props }: ComponentPropsWithoutRef<'code'>) => (
       <code
         {...props}
-        className={[
-          'rounded-xs border border-line bg-surface px-1.5 py-0.5 font-mono text-[0.875em] text-ink',
-          className,
-        ]
+        className={['border-b border-line font-mono text-[0.875em] text-ink', className]
           .filter(Boolean)
           .join(' ')}
       />
@@ -143,7 +135,7 @@ export function ArticleMdxContent({ Content, visuals, headings }: ArticleMdxCont
       <pre
         {...props}
         className={[
-          'my-6 overflow-x-auto rounded-md border border-line bg-surface p-4 font-mono text-sm leading-[1.6] text-ink [&_code]:border-0 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-inherit',
+          'my-7 overflow-x-auto border-l border-line-strong/80 pl-5 font-mono text-sm leading-[1.65] text-ink [&_code]:border-0 [&_code]:p-0 [&_code]:text-inherit',
           className,
         ]
           .filter(Boolean)
@@ -153,7 +145,7 @@ export function ArticleMdxContent({ Content, visuals, headings }: ArticleMdxCont
     hr: ({ className, ...props }: ComponentPropsWithoutRef<'hr'>) => (
       <hr
         {...props}
-        className={['my-10 border-0 border-t border-line', className].filter(Boolean).join(' ')}
+        className={['my-12 border-0 border-t border-line/60', className].filter(Boolean).join(' ')}
       />
     ),
     img: ({ className, alt = '', ...props }: ComponentPropsWithoutRef<'img'>) => (
@@ -162,17 +154,15 @@ export function ArticleMdxContent({ Content, visuals, headings }: ArticleMdxCont
         loading="lazy"
         decoding="async"
         {...props}
-        className={['my-6 block h-auto max-w-full rounded-md border border-line', className]
-          .filter(Boolean)
-          .join(' ')}
+        className={['my-8 block h-auto max-w-full', className].filter(Boolean).join(' ')}
       />
     ),
     table: ({ className, ...props }: ComponentPropsWithoutRef<'table'>) => (
-      <div className="my-6 overflow-x-auto">
+      <div className="my-7 overflow-x-auto">
         <table
           {...props}
           className={[
-            'w-full border-collapse text-left text-sm text-ink-muted [&_td]:border-b [&_td]:border-line [&_td]:py-2.5 [&_td]:pr-4 [&_th]:border-b [&_th]:border-line-strong [&_th]:py-2.5 [&_th]:pr-4 [&_th]:font-semibold [&_th]:text-ink',
+            'w-full border-collapse text-left text-sm text-ink-muted [&_td]:border-b [&_td]:border-line/70 [&_td]:py-2.5 [&_td]:pr-4 [&_th]:border-b [&_th]:border-line-strong [&_th]:py-2.5 [&_th]:pr-4 [&_th]:font-medium [&_th]:text-ink',
             className,
           ]
             .filter(Boolean)
