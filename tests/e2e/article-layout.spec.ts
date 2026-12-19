@@ -81,23 +81,33 @@ test('el layout de artículo responde correctamente al viewport sin errores ni o
 
   if (isDesktop) {
     const viewport = page.viewportSize()!
+    const heroBox = await page.locator('[data-article-hero]').boundingBox()
     const h1Box = await page.getByRole('heading', { level: 1 }).boundingBox()
     const bodySection = page.locator('[data-article-body]')
     const bodyBox = await bodySection.boundingBox()
 
-    // Bloque 1: portada split (intro izquierda, visual vertical derecha)
+    // Bloque 1: sin badge "Frutos", portada split con visual a sangre de arriba a abajo hasta la línea del artículo
+    await expect(page.locator('[data-article-hero]').getByText('Frutos')).toHaveCount(0)
+    expect(heroBox).not.toBeNull()
     expect(h1Box).not.toBeNull()
+    expect(bodyBox).not.toBeNull()
     expect(heroVisualBox!.x).toBeGreaterThanOrEqual(h1Box!.x + h1Box!.width - 1)
+    expect(Math.abs(heroVisualBox!.y - heroBox!.y)).toBeLessThanOrEqual(2)
+    expect(Math.abs(heroVisualBox!.y + heroVisualBox!.height - bodyBox!.y)).toBeLessThanOrEqual(2)
+    expect(Math.abs(heroVisualBox!.x + heroVisualBox!.width - viewport.width)).toBeLessThanOrEqual(
+      2,
+    )
 
     // Anti falso final (false floor): el inicio del bloque de lectura asoma en el 1er viewport
-    expect(bodyBox).not.toBeNull()
     expect(bodyBox!.y).toBeGreaterThan(viewport.height * 0.55)
     expect(bodyBox!.y).toBeLessThan(viewport.height - 60)
 
-    // Bloque 2: tres columnas simétricas en desktop con lectura centrada
+    // Bloque 2: tres columnas a ancho completo con lectura centrada y carriles pegados a los bordes
     const desktopToc = page.locator('[data-article-toc="desktop"]')
+    const desktopTocContent = desktopToc.locator('> div')
     const prose = page.locator('[data-article-prose]')
     const desktopMeta = page.locator('[data-article-meta="desktop"]')
+    const desktopMetaContent = desktopMeta.locator('> div')
 
     await expect(desktopToc).toBeVisible()
     await expect(prose).toBeVisible()
@@ -105,13 +115,15 @@ test('el layout de artículo responde correctamente al viewport sin errores ni o
     await expect(page.locator('[data-article-toc="mobile"]')).toBeHidden()
     await expect(page.locator('[data-article-meta="mobile"]')).toBeHidden()
 
-    const tocBox = await desktopToc.boundingBox()
+    const tocBox = await desktopTocContent.boundingBox()
     const proseBox = await prose.boundingBox()
-    const metaBox = await desktopMeta.boundingBox()
+    const metaBox = await desktopMetaContent.boundingBox()
     expect(tocBox).not.toBeNull()
     expect(proseBox).not.toBeNull()
     expect(metaBox).not.toBeNull()
 
+    expect(tocBox!.x).toBeLessThanOrEqual(48)
+    expect(viewport.width - (metaBox!.x + metaBox!.width)).toBeLessThanOrEqual(48)
     expect(tocBox!.x + tocBox!.width).toBeLessThanOrEqual(proseBox!.x)
     expect(proseBox!.x + proseBox!.width).toBeLessThanOrEqual(metaBox!.x)
 
@@ -119,30 +131,25 @@ test('el layout de artículo responde correctamente al viewport sin errores ni o
     const proseCenter = proseBox!.x + proseBox!.width / 2
     expect(Math.abs(proseCenter - viewport.width / 2)).toBeLessThanOrEqual(2)
 
-    // Ambos carriles laterales son sticky y siguen visibles al scrollear mientras el header se va
-    const tocPosition = await desktopToc
-      .locator('> div')
-      .evaluate((el) => getComputedStyle(el).position)
-    const metaPosition = await desktopMeta
-      .locator('> div')
-      .evaluate((el) => getComputedStyle(el).position)
+    // Solo el índice izquierdo acompaña el scroll (sticky); la ficha derecha queda arriba (static)
+    const tocPosition = await desktopTocContent.evaluate((el) => getComputedStyle(el).position)
+    const metaPosition = await desktopMetaContent.evaluate((el) => getComputedStyle(el).position)
     expect(tocPosition).toBe('sticky')
-    expect(metaPosition).toBe('sticky')
+    expect(metaPosition).toBe('static')
 
     await page.evaluate(() => window.scrollTo(0, 1100))
     const scrollPositions = await page.evaluate(() => ({
       tocTop:
         document.querySelector('[data-article-toc="desktop"] > div')?.getBoundingClientRect().top ??
         -1,
-      metaTop:
+      metaBottom:
         document.querySelector('[data-article-meta="desktop"] > div')?.getBoundingClientRect()
-          .top ?? -1,
+          .bottom ?? 999,
       headerBottom: document.querySelector('header')?.getBoundingClientRect().bottom ?? 999,
     }))
     expect(scrollPositions.tocTop).toBeGreaterThanOrEqual(24)
     expect(scrollPositions.tocTop).toBeLessThanOrEqual(40)
-    expect(scrollPositions.metaTop).toBeGreaterThanOrEqual(24)
-    expect(scrollPositions.metaTop).toBeLessThanOrEqual(40)
+    expect(scrollPositions.metaBottom).toBeLessThan(0)
     expect(scrollPositions.headerBottom).toBeLessThan(0)
     await page.evaluate(() => window.scrollTo(0, 0))
 

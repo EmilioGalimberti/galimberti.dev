@@ -162,10 +162,10 @@ describe('ArticleLayout editorial en dos bloques (F013, D022)', () => {
     expect(article).toBeDefined()
     const { container } = renderArticleInRouter(article!, 'decisiones-y-criterios')
 
-    // Bloque 1: portada de apertura con categoría, h1 único, summary, invitación y visual vertical
+    // Bloque 1: portada de apertura sin badge de categoría, con h1 único, summary, invitación y visual vertical
     const hero = container.querySelector('[data-article-hero]')
     expect(hero).not.toBeNull()
-    expect(within(hero as HTMLElement).getByText('Frutos')).toBeInTheDocument()
+    expect(within(hero as HTMLElement).queryByText('Frutos')).not.toBeInTheDocument()
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     expect(within(hero as HTMLElement).getByRole('heading', { level: 1 })).toHaveTextContent(
       article!.frontmatter.title,
@@ -213,9 +213,10 @@ describe('ArticleLayout editorial en dos bloques (F013, D022)', () => {
     expect(mobileToc).not.toBeNull()
     expect(mobileToc?.tagName).toBe('DETAILS')
 
-    // Columna derecha desktop: ficha de metadatos y espacio contextual preparado para F014
+    // Columna derecha desktop: ficha de metadatos estática (sin sticky) con separadores finos
     const desktopMeta = container.querySelector('[data-article-meta="desktop"]')
     expect(desktopMeta).not.toBeNull()
+    expect(desktopMeta?.innerHTML).not.toContain('sticky')
     expect(within(desktopMeta as HTMLElement).getByText('Publicado')).toBeInTheDocument()
     expect(within(desktopMeta as HTMLElement).getByText(/18.+diciembre.+2026/i)).toBeInTheDocument()
     expect(within(desktopMeta as HTMLElement).getByText('Sección')).toBeInTheDocument()
@@ -224,12 +225,6 @@ describe('ArticleLayout editorial en dos bloques (F013, D022)', () => {
     for (const tag of article!.frontmatter.tags) {
       expect(within(desktopMeta as HTMLElement).getByText(tag)).toBeInTheDocument()
     }
-
-    const f014Slot = desktopMeta?.querySelector('[data-article-visual-slot="f014"]')
-    expect(f014Slot).not.toBeNull()
-    const contextVisual = f014Slot?.querySelector('[data-article-visual="context"]')
-    expect(contextVisual).toHaveAttribute('data-visual-section', 'decisiones-y-criterios')
-    expect(contextVisual).toHaveTextContent(article!.frontmatter.visuals[1]!.caption)
 
     // Un único enlace de retorno a la home
     expect(screen.getByRole('link', { name: 'Volver a la home' })).toHaveAttribute(

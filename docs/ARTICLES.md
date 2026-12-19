@@ -19,18 +19,19 @@ Dos bloques consecutivos en el flujo natural del documento (sin pinning ni scrol
 ```text
 ┌──────────────────────────────────────────────────────────┐
 │ Portada split de apertura (deja asomar el bloque 2)      │
-│ Categoría, título, summary,       │ Visual de valores    │
-│ invitación sutil a leer           │ (proporción vertical)│
+│ Título, summary, invitación       │ Visual de valores    │
+│ sutil a leer                      │ a sangre (arriba →   │
+│                                   │ línea del artículo)  │
 ├─────────────┬─────────────────────┴───────┬──────────────┤
 │ Índice      │ Artículo centrado           │ Ficha meta   │
 │ numerado    │ 65–75 caracteres aprox.     │ (fecha, sec, │
-│ (sticky)    │                             │ temas) +     │
-│             │                             │ nota F014    │
+│ (sticky,    │                             │ temas — solo │
+│ borde izq.) │                             │ arriba, der.)│
 └─────────────┴─────────────────────────────┴──────────────┘
 ```
 
-- **Portada split:** presenta categoría, título `<h1>`, resumen (`summary`) e invitación sutil (`#cuerpo-articulo`) a la izquierda, y la pieza de valores en gran formato respetando su orientación vertical a la derecha. Su altura deja visible el inicio del cuerpo inferior en el primer pantallazo para evitar un falso final (*false floor*).
-- **Cuerpo en tres columnas:** lectura centrada (`--measure-prose: 34rem`, ~68–72 caracteres por línea), índice numerado discreto y `sticky` a la izquierda, y ficha técnica de metadatos `sticky` con separadores finos a la derecha (más espacio contextual sobrio preparado para `F014`).
+- **Portada split:** presenta título `<h1>`, resumen (`summary`) e invitación sutil (`#cuerpo-articulo`) a la izquierda, y la pieza de valores a sangre ocupando todo el alto del bloque superior hasta encontrarse con la línea del artículo a la derecha. Su altura deja visible el inicio del cuerpo inferior en el primer pantallazo para evitar un falso final (*false floor*).
+- **Cuerpo en tres columnas a ancho completo:** lectura centrada (`--measure-prose: 34rem`, ~68–72 caracteres por línea), índice numerado discreto y `sticky` pegado al borde izquierdo, y ficha técnica de metadatos estática pegada al borde derecho (queda arriba, sin seguir el scroll).
 - No saltar scroll ni interrumpir lectura.
 - El artículo sigue siendo completamente comprensible y navegable si JavaScript falla.
 
@@ -43,11 +44,11 @@ Dos bloques consecutivos en el flujo natural del documento (sin pinning ni scrol
 
 ### Implementado en F013
 
-- **Metadatos de encabezados compilados (`src/lib/rehype-heading-ids.ts`, `src/lib/articles.ts`):** `rehypeAsciiHeadingIds` exporta `headings` (`{ id, text, depth }`) en build desde cada `.mdx` usando la misma función `slugifyHeading()` que asigna los `id` en el DOM, manteniendo sincronizados el índice numerado, las anclas `#id` y los visuales de `F014` sin cargar Markdown crudo en el cliente.
+- **Metadatos de encabezados compilados (`src/lib/rehype-heading-ids.ts`, `src/lib/articles.ts`):** `rehypeAsciiHeadingIds` exporta `headings` (`{ id, text, depth }`) en build desde cada `.mdx` usando la misma función `slugifyHeading()` que asigna los `id` en el DOM, manteniendo sincronizados el índice numerado, las anclas `#id` y los hooks de `F014` sin cargar Markdown crudo en el cliente.
 - **Asset de valores (`assets/values/be_kind.jpg`, `public/images/values/be-kind.*`, `src/data/value-visuals.ts`):** el original permanece intacto en `assets/values/` y sus variantes optimizadas (`avif`, `webp`, `jpg`) se sirven con dimensiones declaradas (`736×1308`) como visual de valores por defecto cuando un artículo aún no declara una imagen propia.
 - **Layout editorial en dos bloques (`src/components/article/ArticleLayout.tsx`, `ArticleHero.tsx`, `ArticleToc.tsx`, `ArticleMetaRail.tsx`, `ArticleMdxContent.tsx`, `ArticleVisualCard.tsx`):**
-  - **Bloque 1 (`ArticleHero`):** portada split alineada a `--page-max` (`72rem`) con categoría (`Raíces`/`Tronco`/`Frutos`), `<h1>`, `summary` y enlace `#cuerpo-articulo` a la izquierda; ilustración de valores vertical (`aspect-[7/10]`, alto `clamp(23rem, 62dvh, 38rem)`) a la derecha. Deja asomar el separador y el arranque del cuerpo editorial en el primer viewport desktop.
-  - **Bloque 2 (`#cuerpo-articulo`):** desde `lg` (`1024px`), grilla simétrica de tres columnas (`minmax(10.5rem, 1fr) minmax(0, var(--measure-prose)) minmax(10.5rem, 1fr)`) con índice numerado `sticky` a la izquierda (`ArticleToc`), lectura centrada de ~70 caracteres por línea en Geist Variable al centro (`ArticleMdxContent`) y ficha técnica `sticky` con separadores finos + nota contextual discreta preparada para `F014` a la derecha (`ArticleMetaRail`).
+  - **Bloque 1 (`ArticleHero`):** portada split a ancho completo (`lg:h-[clamp(26rem,68dvh,40rem)]`) con `<h1>`, `summary` y enlace `#cuerpo-articulo` a la izquierda; ilustración de valores a sangre de borde superior a inferior tocando la línea del artículo (`clamp(21rem, 36vw, 34rem)`) a la derecha. Deja asomar el separador y el arranque del cuerpo editorial en el primer viewport desktop.
+  - **Bloque 2 (`#cuerpo-articulo`):** desde `lg` (`1024px`), grilla simétrica a ancho completo (`minmax(11rem, 1fr) minmax(0, var(--measure-prose)) minmax(11rem, 1fr)`) con índice numerado `sticky` pegado al borde izquierdo (`ArticleToc`, con `activeSectionId` listo para `F014`), lectura centrada de ~70 caracteres por línea en Geist Variable al centro (`ArticleMdxContent`) y ficha técnica estática pegada al borde derecho (`ArticleMetaRail`, sin seguir el scroll).
   - Por debajo de `1024px` (tablet `768px`, zoom `200%`, mobile `390px` y `320px`): una sola columna sin sticky lateral, `<details>` nativo para el índice, cuerpo completo y ficha de metadatos sobria al final.
 
 ## Proyectos: caso de estudio
