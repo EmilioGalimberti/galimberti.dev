@@ -13,6 +13,15 @@
 
 Prerender es generación durante build, no SSR ni backend.
 
+### Estado del prerender (F012)
+
+Implementado en [D021](./decisions/D021-static-prerender.md): `npm run build` genera HTML estático real en `dist/index.html`, `dist/articulos/<slug>/index.html` (10 artículos publicados) y `dist/404.html`.
+
+- El hero (`<picture>` + `<img>` + `<h1>`) y los artículos MDX llegan renderizados en el HTML inicial sin esperar JavaScript (verificado en `tests/e2e/prerender.spec.ts` con `javaScriptEnabled: false`).
+- Los `<link rel="preload" as="image">` del hero se conservan únicamente en `dist/index.html` y se omiten en artículos y `404.html` para evitar descargas innecesarias y warnings de preload no usado.
+- Verificado contra `npx wrangler dev` sobre `dist/`: HTTP 200 en `/` y `/articulos/<slug>`, y HTTP 404 real con `dist/404.html` en slugs y rutas inexistentes.
+- Pendiente para F025: canonical, Open Graph, imagen social, `sitemap.xml` y `robots.txt`.
+
 ## Hero e imágenes
 
 - AVIF/WebP y variantes responsive.
@@ -52,8 +61,7 @@ contra el viewport. Los proyectos móviles de Playwright heredaban `screen` de `
 declarando `screen` explícito en `playwright.config.ts`; cualquier emulación móvil nueva tiene que
 hacer lo mismo o mide red falsa.
 
-Pendiente: número objetivo de LCP bajo throttling (F030) y la ganancia extra de prerenderizar el
-`<img>` en el HTML (F012), que además elimina la dependencia del arranque de React.
+Pendiente: número objetivo de LCP bajo throttling (F030). Desde F012 el `<img>` del hero ya llega prerenderizado en `dist/index.html`, eliminando la dependencia del arranque de React.
 
 ### Semitono (F008)
 

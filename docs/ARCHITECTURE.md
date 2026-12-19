@@ -24,7 +24,7 @@ Cloudflare Workers Static Assets
 | Routing | React Router v8 en data mode ([D018](./decisions/D018-router-data-mode.md)) |
 | Estilos | Tailwind + variables CSS + CSS para efectos |
 | Contenido | MDX + frontmatter + Zod |
-| Entrega HTML | Prerender en build; librería a evaluar en su feature |
+| Entrega HTML | Prerender en build con Vite SSR + React Router v8 ([D021](./decisions/D021-static-prerender.md)) |
 | Animación | GSAP para timelines, CSS para microinteracciones |
 | Activación | IntersectionObserver, una sola ejecución |
 | Árbol | SVG por capas + datos tipados |
@@ -48,10 +48,13 @@ aporta `banner` y el único `<main>`. Los destinos internos salen de `src/app/pa
 
 Home y cada artículo publicado deben generar HTML prerenderizado y metadatos. El fallback de hosting debe ser coherente con esa estrategia; una SPA con un `index.html` vacío no cumple el requisito.
 
-Medido al cerrar F004: el refresh directo de una ruta client-side responde en `npm run dev` y
-`npm run preview` (SPA fallback de Vite), pero en `wrangler dev` sobre `dist/` devuelve 404 vacío
-porque todavía no hay HTML por ruta ni `404.html`. Ese es exactamente el trabajo de F012 y F023; el
-`wrangler.jsonc` de F031 queda correcto para salida prerenderizada.
+Implementado en F012 ([D021](./decisions/D021-static-prerender.md)): `npm run build` ejecuta
+`tsc -b && vite build && node scripts/prerender.mjs` y genera `dist/index.html`,
+`dist/articulos/<slug>/index.html` por cada artículo publicado y `dist/404.html`. En `wrangler dev`
+sobre `dist/`, `/` y cada artículo publicado responden HTTP 200 con HTML prerenderizado (refresh
+directo funcional) y los slugs o rutas inexistentes responden HTTP 404 real con `dist/404.html`.
+La página 404 con diseño final pertenece a F023 y los metadatos SEO completos (canonical/OG/sitemap)
+a F025.
 
 ## Shell de páginas
 
@@ -105,16 +108,15 @@ Ajustar nombres solo por una razón concreta. No crear toda la estructura vacía
 
 ## Prerender
 
-La librería concreta está pendiente de evaluación en F012. Debe soportar:
+Resuelto en F012 mediante Vite SSR build (`src/app/entry-server.tsx`) + `react-dom/server`
+(`renderToString`) + React Router v8 (`createStaticHandler` / `StaticRouterProvider`) +
+`scripts/prerender.mjs`, sin agregar dependencias de terceros ([D021](./decisions/D021-static-prerender.md)):
 
-- Rutas estáticas descubiertas desde MDX.
-- Metadatos por ruta.
-- Home y 404.
-- Build reproducible en CI.
-- Salida compatible con Cloudflare estático.
-- React Router e integraciones elegidas sin duplicar framework.
-
-No elegir una dependencia abandonada solo por un tutorial. Verificar mantenimiento, compatibilidad con las versiones instaladas y salida real generada.
+- Rutas estáticas descubiertas automáticamente desde el loader MDX de F011 (`getPublishedArticleSlugs()`), excluyendo borradores (`published: false`).
+- `<title>` y `<meta name="description">` propios por ruta (base para F025).
+- Home (`dist/index.html`), artículos (`dist/articulos/<slug>/index.html`) y fallback (`dist/404.html`).
+- Hidratación condicional en `src/app/main.tsx` (`hydrateRoot` en coincidencia de ruta, `createRoot` en fallback 404) sin warnings en React 19.
+- Build reproducible en CI y salida estática 100% compatible con Cloudflare Workers Static Assets (`dist/`).
 
 ## Escalabilidad consciente
 
