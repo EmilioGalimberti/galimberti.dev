@@ -245,8 +245,17 @@ test('prefers-reduced-motion desactiva el seguimiento desde el inicio y en calie
 
   if (await isFinePointer(page)) {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
-    await page.mouse.move(targetX + 40, targetY + 10)
-    await expect.poll(async () => (await activeHalftoneState(page))?.cursor).toBe('active')
+    await expect
+      .poll(() =>
+        page.evaluate(() => window.matchMedia('(prefers-reduced-motion: no-preference)').matches),
+      )
+      .toBe(true)
+    await expect
+      .poll(async () => {
+        await page.mouse.move(targetX + 40, targetY + 10)
+        return (await activeHalftoneState(page))?.cursor
+      })
+      .toBe('active')
 
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await expect.poll(async () => (await activeHalftoneState(page))?.cursor).toBeNull()
@@ -288,7 +297,7 @@ test('navegar fuera de home y volver limpia recursos sin errores de consola ni C
     await expect.poll(async () => (await activeHalftoneState(page))?.cursor).toBe('active')
   }
 
-  await page.goto('/articulos/prueba')
+  await page.goto('/articulos/fruto-agenda-taller-demo')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 
   await page.getByRole('link', { name: 'galimberti.dev' }).click()

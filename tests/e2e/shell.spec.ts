@@ -9,7 +9,8 @@ import type { Page } from '@playwright/test'
  * foco después de navegar y ausencia de desborde en las tres vistas.
  */
 
-const articlePath = '/articulos/una-prueba'
+const articlePath = '/articulos/fruto-agenda-taller-demo'
+const articleTitle = 'Agenda simple de turnos para un taller (proyecto demo)'
 
 /** Anillo de foco del elemento activo, como `2px solid rgb(...)`. */
 function focusRing(page: Page): Promise<string> {
@@ -39,7 +40,8 @@ async function expectNoOverflow(page: Page) {
 test('la home, un artículo y el 404 existen y refrescan directo', async ({ page }) => {
   for (const [path, heading] of [
     ['/', 'Galimberti, Emilio Andrés'],
-    [articlePath, 'una-prueba'],
+    [articlePath, articleTitle],
+    ['/articulos/slug-inexistente', 'Página no encontrada'],
     ['/ruta-que-no-existe', 'Página no encontrada'],
   ] as const) {
     await page.goto(path)
@@ -70,7 +72,7 @@ test('el historial del navegador entra y sale del artículo', async ({ page }) =
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Galimberti, Emilio Andrés')
 
   await page.goForward()
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('una-prueba')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(articleTitle)
 })
 
 test('el título del documento sigue a la ruta', async ({ page }) => {
@@ -81,7 +83,9 @@ test('el título del documento sigue a la ruta', async ({ page }) => {
   await expect(page).toHaveTitle(/^Emilio Andrés Galimberti · galimberti\.dev$/)
 
   await page.goto(articlePath)
-  await expect(page).toHaveTitle(/^Artículo · galimberti\.dev$/)
+  await expect(page).toHaveTitle(
+    /^Agenda simple de turnos para un taller \(proyecto demo\) · galimberti\.dev$/,
+  )
 
   await page.goto('/sin-nada-aqui')
   await expect(page).toHaveTitle(/^Página no encontrada · galimberti\.dev$/)
@@ -182,7 +186,7 @@ test('una ruta con contenido largo sin espacios no rompe el shell', async ({ pag
   const monster = 'a'.repeat(90)
 
   await page.goto(`/articulos/${monster}`)
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(monster)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Página no encontrada')
   await expectNoOverflow(page)
 
   await page.goto(`/${monster}`)

@@ -5,8 +5,13 @@ import { describe, expect, it } from 'vitest'
 import { paths } from '../../src/app/paths'
 import { routes } from '../../src/app/routes'
 import { contactSource } from '../../src/data/contact'
+import { getArticleBySlug } from '../../src/lib/articles'
 import { resolveContact } from '../../src/lib/contact'
 import { siteTitle } from '../../src/lib/use-document-title'
+
+const sampleSlug = 'fruto-agenda-taller-demo'
+const sampleArticlePath = paths.article(sampleSlug)
+const sampleArticleTitle = getArticleBySlug(sampleSlug)?.frontmatter.title ?? ''
 
 /**
  * Shell y navegación (F004) sobre el mismo array de rutas de la aplicación.
@@ -53,10 +58,12 @@ describe('shell compartido (F004)', () => {
     expect(header.getAttribute('style')).toBeNull()
   })
 
-  it.each([paths.home, '/articulos/prueba', '/no-existe'])(
+  it.each([paths.home, sampleArticlePath, '/articulos/slug-inexistente', '/no-existe'])(
     'en %s no queda ningún anchor muerto',
-    (pathname) => {
+    async (pathname) => {
       renderShell(pathname)
+
+      await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toBeVisible())
 
       const anchors = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[href]'))
       expect(anchors.length).toBeGreaterThan(0)
@@ -79,16 +86,20 @@ describe('shell compartido (F004)', () => {
     },
   )
 
-  it('las tres rutas base responden', async () => {
+  it('las tres rutas base responden y un slug inexistente cae en 404', async () => {
     const router = renderShell(paths.home)
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Galimberti, Emilio Andrés')
 
-    await goTo(router, '/articulos/una-prueba')
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('una-prueba')
+    await goTo(router, sampleArticlePath)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(sampleArticleTitle)
     expect(screen.getByRole('link', { name: 'Volver a la home' })).toHaveAttribute(
       'href',
       paths.home,
     )
+
+    await goTo(router, '/articulos/slug-inexistente')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Página no encontrada')
+    expect(screen.getByText('/articulos/slug-inexistente')).toBeVisible()
 
     await goTo(router, '/ruta-que-no-es')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Página no encontrada')
@@ -96,9 +107,9 @@ describe('shell compartido (F004)', () => {
   })
 
   it('navegar con un enlace mueve el foco al contenido nuevo', async () => {
-    renderShell('/articulos/otra-prueba')
+    renderShell(sampleArticlePath)
 
-    const main = screen.getByRole('main')
+    const main = await screen.findByRole('main')
     expect(main.getAttribute('tabindex')).toBe('-1')
     expect(document.activeElement).not.toBe(main)
 
@@ -112,8 +123,8 @@ describe('shell compartido (F004)', () => {
     const router = renderShell(paths.home)
     expect(document.title).toBe(siteTitle())
 
-    await goTo(router, '/articulos/cualquiera')
-    expect(document.title).toBe(siteTitle('Artículo'))
+    await goTo(router, sampleArticlePath)
+    expect(document.title).toBe(siteTitle(sampleArticleTitle))
 
     await goTo(router, '/perdido')
     expect(document.title).toBe(siteTitle('Página no encontrada'))
@@ -122,9 +133,12 @@ describe('shell compartido (F004)', () => {
     expect(document.title).toBe(siteTitle())
   })
 
-  it('la carga inicial no roba el foco', () => {
-    renderShell('/articulos/primera')
+  it('la carga inicial no roba el foco', async () => {
+    renderShell(sampleArticlePath)
 
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(sampleArticleTitle),
+    )
     expect(document.activeElement).toBe(document.body)
   })
 })
