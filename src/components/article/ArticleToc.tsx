@@ -4,9 +4,10 @@ import type { ArticleHeading } from '../../lib/rehype-heading-ids'
 /**
  * Índice numerado de secciones del artículo (F013, D022).
  *
- * - Desktop (`variant="desktop"`): carril izquierdo discreto y `sticky` dentro
- *   del cuerpo de tres columnas, con bajo peso visual en reposo (`text-ink-faint`,
- *   contraste AA verificado) y `aria-current="location"` listo para F014.
+ * - Desktop (`variant="desktop"`): carril pegado al borde izquierdo de la
+ *   pantalla y fijo durante la lectura (`lg:sticky lg:top-8`), con contraste
+ *   sobrio en reposo (`text-ink-faint`, WCAG AA) y `aria-current="location"`
+ *   listo para F014.
  * - Mobile/tablet (`variant="mobile"`): `<details>` nativo colapsable y compacto
  *   arriba del cuerpo, 100% funcional sin JavaScript.
  */
@@ -72,7 +73,7 @@ export function ArticleToc({ headings, variant, activeSectionId }: ArticleTocPro
       data-article-toc="desktop"
       className="hidden min-w-0 lg:block"
     >
-      <div className="lg:sticky lg:top-8">
+      <div className="w-full max-w-[14rem] lg:sticky lg:top-8">
         <nav aria-labelledby="article-toc-heading" className="flex flex-col">
           <p
             id="article-toc-heading"

@@ -10,13 +10,15 @@ import { ArticleToc } from './ArticleToc'
 /**
  * Layout editorial de artículos en dos bloques naturales (F013, `docs/decisions/D022-article-editorial-layout.md`).
  *
- * - Bloque 1 (`ArticleHero`): portada split de apertura (categoría, `<h1>`,
- *   `summary` e invitación a leer a la izquierda; visual de valores vertical a
- *   la derecha), con altura calibrada para dejar asomar el inicio del bloque
- *   inferior en el primer viewport desktop y evitar un falso final (*false floor*).
- * - Bloque 2 (`#cuerpo-articulo`): cuerpo editorial de tres columnas en desktop
- *   (índice numerado sticky a la izquierda, lectura centrada de ~65–75 caracteres
- *   al centro y ficha de metadatos sticky + espacio contextual F014 a la derecha).
+ * - Bloque 1 (`ArticleHero`): portada split de apertura (título `<h1>`,
+ *   `summary` e invitación a leer a la izquierda; visual de valores a sangre
+ *   desde el borde superior hasta tocar la línea del artículo a la derecha),
+ *   calibrada para dejar asomar el inicio del bloque inferior en el primer
+ *   viewport desktop y evitar un falso final (*false floor*).
+ * - Bloque 2 (`#cuerpo-articulo`): cuerpo editorial a ancho completo en tres
+ *   columnas en desktop — índice numerado sticky pegado al borde izquierdo,
+ *   lectura centrada de ~65–75 caracteres al centro y ficha de metadatos
+ *   estática pegada al borde derecho (no acompaña el scroll).
  *   En tablet y mobile (`< lg`), fluye en una sola columna sin sticky lateral.
  */
 export type ArticleLayoutProps = {
@@ -37,12 +39,12 @@ export function ArticleLayout({ article, activeSectionId }: ArticleLayoutProps) 
         data-article-body
         className="w-full scroll-mt-6 border-t border-line/70"
       >
-        <div className="mx-auto w-full max-w-(--page-max) px-(--page-gutter) pt-10 pb-20 sm:pt-12 lg:pt-14 lg:pb-24">
+        <div className="w-full px-(--page-gutter) pt-10 pb-20 sm:pt-12 lg:px-8 lg:pt-14 lg:pb-24 xl:px-10">
           <ArticleToc headings={headings} variant="mobile" activeSectionId={activeSectionId} />
 
           <div
             data-article-body-grid
-            className="grid min-w-0 grid-cols-1 lg:grid-cols-[minmax(10.5rem,1fr)_minmax(0,var(--measure-prose))_minmax(10.5rem,1fr)] lg:gap-x-8 xl:gap-x-12"
+            className="grid min-w-0 grid-cols-1 lg:grid-cols-[minmax(11rem,1fr)_minmax(0,var(--measure-prose))_minmax(11rem,1fr)] lg:gap-x-8 xl:gap-x-12"
           >
             <ArticleToc headings={headings} variant="desktop" activeSectionId={activeSectionId} />
 
@@ -56,12 +58,7 @@ export function ArticleLayout({ article, activeSectionId }: ArticleLayoutProps) 
                 excludeVisualSource={heroAsset.src}
               />
 
-              <ArticleMetaRail
-                frontmatter={frontmatter}
-                headings={headings}
-                variant="mobile"
-                activeSectionId={activeSectionId}
-              />
+              <ArticleMetaRail frontmatter={frontmatter} variant="mobile" />
 
               <footer className="mt-4 pt-2 lg:mt-12 lg:border-t lg:border-line/70 lg:pt-6">
                 <Link
@@ -73,12 +70,7 @@ export function ArticleLayout({ article, activeSectionId }: ArticleLayoutProps) 
               </footer>
             </div>
 
-            <ArticleMetaRail
-              frontmatter={frontmatter}
-              headings={headings}
-              variant="desktop"
-              activeSectionId={activeSectionId}
-            />
+            <ArticleMetaRail frontmatter={frontmatter} variant="desktop" />
           </div>
         </div>
       </div>

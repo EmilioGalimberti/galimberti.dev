@@ -1,39 +1,22 @@
-import {
-  ARTICLE_SECTION_LABELS,
-  formatArticleDate,
-  getInitialArticleVisual,
-  resolveVisualSectionTitle,
-} from '../../lib/article-layout'
+import { ARTICLE_SECTION_LABELS, formatArticleDate } from '../../lib/article-layout'
 import type { ArticleFrontmatter } from '../../lib/content-schema'
-import type { ArticleHeading } from '../../lib/rehype-heading-ids'
-import { ArticleVisualCard } from './ArticleVisualCard'
 
 /**
- * Ficha técnica de metadatos del artículo y espacio contextual para F014 (F013, D022).
+ * Ficha técnica de metadatos del artículo (F013, D022).
  *
- * - Desktop (`variant="desktop"`): carril derecho discreto y `sticky` con
- *   separadores finos (`Publicado`, `Sección`, `Temas`) y debajo un espacio
- *   editorial sobrio (`data-article-visual-slot="f014"`) que muestra la
- *   reflexión textual asociada a la sección sin volver a introducir una imagen
- *   que compita con la lectura central.
+ * - Desktop (`variant="desktop"`): carril pegado al borde derecho al inicio del
+ *   cuerpo del artículo, **estático** (no acompaña el scroll) con separadores
+ *   finos (`Publicado`, `Sección`, `Temas`) para no competir con la lectura.
  * - Mobile/tablet (`variant="mobile"`): versión compacta al cierre del artículo.
  */
 export type ArticleMetaRailProps = {
   frontmatter: ArticleFrontmatter
-  headings: readonly ArticleHeading[]
   variant: 'desktop' | 'mobile'
-  activeSectionId?: string
 }
 
-export function ArticleMetaRail({
-  frontmatter,
-  headings,
-  variant,
-  activeSectionId,
-}: ArticleMetaRailProps) {
+export function ArticleMetaRail({ frontmatter, variant }: ArticleMetaRailProps) {
   const sectionLabel = ARTICLE_SECTION_LABELS[frontmatter.section]
   const formattedDate = formatArticleDate(frontmatter.date)
-  const activeVisual = getInitialArticleVisual(frontmatter.visuals, activeSectionId)
 
   const metadataList = (
     <dl className="m-0 flex flex-col divide-y divide-line/70 border-b border-line/70">
@@ -83,21 +66,9 @@ export function ArticleMetaRail({
     <aside
       aria-label="Ficha del artículo"
       data-article-meta="desktop"
-      className="hidden min-w-0 lg:block"
+      className="hidden min-w-0 lg:flex lg:justify-end"
     >
-      <div className="lg:sticky lg:top-8">
-        {metadataList}
-
-        {activeVisual ? (
-          <div data-article-visual-slot="f014" className="mt-5">
-            <ArticleVisualCard
-              visual={activeVisual}
-              sectionTitle={resolveVisualSectionTitle(activeVisual, headings)}
-              variant="context"
-            />
-          </div>
-        ) : null}
-      </div>
+      <div className="w-full max-w-[14rem] self-start">{metadataList}</div>
     </aside>
   )
 }
