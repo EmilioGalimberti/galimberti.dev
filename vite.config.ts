@@ -17,6 +17,7 @@ import { rehypeAsciiHeadingIds } from './src/lib/rehype-heading-ids.ts'
 
 const ARTICLES_DIR = path.resolve(import.meta.dirname, 'src/content/articles')
 const PUBLIC_DIR = path.resolve(import.meta.dirname, 'public')
+const DIST_DIR = path.resolve(import.meta.dirname, 'dist')
 
 function readAndValidateArticlesOnDisk(): void {
   if (!existsSync(ARTICLES_DIR)) return
@@ -85,6 +86,23 @@ function contentValidationPlugin(): Plugin {
       if (path.resolve(file).startsWith(ARTICLES_DIR) && file.endsWith('.mdx')) {
         readAndValidateArticlesOnDisk()
       }
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        if (!req.url || (req.method !== 'GET' && req.method !== 'HEAD')) {
+          next()
+          return
+        }
+        const parsed = new URL(req.url, 'http://localhost')
+        const pathname = decodeURIComponent(parsed.pathname)
+        if (pathname !== '/' && !pathname.endsWith('/') && !path.extname(pathname)) {
+          const nestedIndex = path.join(DIST_DIR, pathname.replace(/^\/+/, ''), 'index.html')
+          if (existsSync(nestedIndex)) {
+            req.url = `${parsed.pathname}/index.html${parsed.search}`
+          }
+        }
+        next()
+      })
     },
   }
 }
