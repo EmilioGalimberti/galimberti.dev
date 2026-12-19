@@ -1,0 +1,93 @@
+/*
+ * Integración atmosférica del visual de valores en la portada de artículos (F013, D022).
+ *
+ * D002 concentra acá las máscaras y degradados que Tailwind no expresa con claridad:
+ * - `mix-blend-mode: lighten` sobre `<picture>` y `<video>` dentro del `<figure>`
+ *   con `bg-canvas` (#080b10) absorbe el negro puro del espacio nocturno del video
+ *   y lo funde sin costura con el fondo del sitio, conservando intactos el texto
+ *   «BE KIND», las estrellas, la Tierra azul y el horizonte verde.
+ * - Las máscaras difuminadas suavizan el encuentro con el texto del artículo, el
+ *   header y la línea divisoria del cuerpo sin invadir la zona donde vive «BE KIND».
+ * - Con `prefers-reduced-motion: reduce`, el video queda oculto por CSS incluso
+ *   sin JS (`hidden motion-safe:block`) y permanece visible el poster estático.
+ */
+@layer components {
+  .article-hero-media-stage {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgb(0 0 0 / 0.78) 12%,
+      rgb(0 0 0 / 1) 22%,
+      rgb(0 0 0 / 1) 84%,
+      rgb(0 0 0 / 0.5) 94%,
+      transparent 100%
+    );
+    mask-repeat: no-repeat;
+    mask-size: 100% 100%;
+  }
+
+  .article-hero-scrim {
+    background: linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--color-canvas) 90%, transparent) 0%,
+      transparent 16%
+    );
+  }
+
+  @media (min-width: 64rem) {
+    /*
+     * Desktop (`>= 1024px`): el escenario del video se ancla a la derecha y se
+     * difumina en su borde izquierdo (0%..10% del escenario, justo antes de que
+     * empiece «BE KIND»), además de un fundido suave arriba y abajo para
+     * integrarse con el header y con el inicio del cuerpo del artículo.
+     */
+    .article-hero-media-stage {
+      mask-image:
+        linear-gradient(
+          to right,
+          transparent 0%,
+          rgb(0 0 0 / 0.28) 3.5%,
+          rgb(0 0 0 / 0.78) 7%,
+          rgb(0 0 0 / 1) 10%,
+          rgb(0 0 0 / 1) 100%
+        ),
+        linear-gradient(
+          to bottom,
+          transparent 0%,
+          rgb(0 0 0 / 0.72) 8%,
+          rgb(0 0 0 / 1) 16%,
+          rgb(0 0 0 / 1) 88%,
+          rgb(0 0 0 / 0.68) 100%
+        );
+      mask-composite: intersect;
+    }
+
+    /*
+     * Velo de protección detrás del título y la descripción a la izquierda +
+     * difuminado orgánico en el encuentro inferior izquierdo del pasto:
+     * garantiza contraste WCAG AA/AAA en todo el bloque editorial y se extingue
+     * antes de la zona de «BE KIND» y la silueta iluminada.
+     */
+    .article-hero-scrim {
+      background:
+        linear-gradient(
+          to right,
+          var(--color-canvas) 0%,
+          color-mix(in oklab, var(--color-canvas) 96%, transparent) 30%,
+          color-mix(in oklab, var(--color-canvas) 62%, transparent) 38%,
+          transparent 43%
+        ),
+        radial-gradient(
+          ellipse 34% 42% at 32% 100%,
+          var(--color-canvas) 0%,
+          color-mix(in oklab, var(--color-canvas) 80%, transparent) 46%,
+          transparent 100%
+        ),
+        linear-gradient(
+          to bottom,
+          color-mix(in oklab, var(--color-canvas) 72%, transparent) 0%,
+          transparent 12%
+        );
+    }
+  }
+}
