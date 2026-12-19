@@ -1,48 +1,40 @@
+import {
+  ARTICLE_SECTIONS,
+  extractHeadingIds,
+  fileSlugFromPath,
+  slugifyHeading,
+  validateArticleCollection,
+  type ArticleFrontmatter,
+  type ArticleSection,
+  type ArticleVisual,
+  type ContentValidationIssue,
+} from './content-schema.ts'
+
 /**
- * Modelo, parser y validación de los fixtures de prototipo (F010).
+ * Auditoría e inventario de los fixtures de prototipo (F010).
  *
- * Centraliza la estructura y auditoría del contenido ficticio permitido para el
- * prototipo (`docs/CONTENT.md` y `docs/decisions/D013-demo-content.md`):
+ * Delega la validación estructural de frontmatter, visuales y slugs únicos al
+ * esquema único de `src/lib/content-schema.ts` (F011) y agrega las reglas
+ * editoriales específicas de prototipo (`docs/decisions/D013-demo-content.md`):
  *
- * - Todo contenido ficticio queda marcado con `isPlaceholder: true` y una nota
- *   explícita (`placeholderNote`).
- * - `collectPlaceholders()` inventaría cada pieza marcada para que la auditoría
- *   previa al release detecte todo lo que debe reemplazarse por contenido real.
- * - `validateArticleFixtures()` y `validatePrototypeHomeContent()` detectan
- *   campos inválidos, slugs duplicados, referencias rotas entre `visuals` y
- *   encabezados del cuerpo, y afirmaciones engañosas (métricas, porcentajes o
- *   clientes ficticios verosímiles).
- *
- * Nota de alcance: el loader MDX en Vite, el esquema Zod y `npm run
- * validate:content` pertenecen a F011; acá solo se trabaja sin dependencias
- * nuevas para validar los archivos de prototipo de F010.
+ * - Todo contenido ficticio queda marcado con `isPlaceholder: true` y su
+ *   `placeholderNote`.
+ * - `collectPlaceholders()` inventaría cada pieza marcada para la auditoría
+ *   previa al release.
+ * - Detecta patrones prohibidos en prototipo (Lorem Ipsum, métricas, montos o
+ *   clientes ficticios presentados como reales).
  */
 
-export const ARTICLE_SECTIONS = ['raiz', 'tronco', 'fruto'] as const
-export type ArticleSection = (typeof ARTICLE_SECTIONS)[number]
+export { ARTICLE_SECTIONS, extractHeadingIds, slugifyHeading }
+export type { ArticleSection }
 
 export const HOME_SECTION_IDS = ['trayectoria', 'proyectos', 'sobre-mi', 'contacto'] as const
 export type HomeSectionId = (typeof HOME_SECTION_IDS)[number]
 
-export type ArticleVisualFixture = {
-  sectionId: string
-  caption: string
-  image?: string
-  alt?: string
-}
+export type ArticleVisualFixture = ArticleVisual
 
-export type ArticleFixtureFrontmatter = {
-  title: string
-  slug: string
-  summary: string
-  section: ArticleSection
-  date: string
-  tags: readonly string[]
-  published: boolean
-  isPlaceholder: boolean
+export type ArticleFixtureFrontmatter = ArticleFrontmatter & {
   placeholderNote: string
-  cover?: string
-  visuals: readonly ArticleVisualFixture[]
 }
 
 export type ArticleFixture = {
@@ -93,14 +85,8 @@ export type PlaceholderRecord = {
   placeholderNote: string
 }
 
-export type FixtureIssue = {
-  source: string
-  field: string
-  message: string
-}
+export type FixtureIssue = ContentValidationIssue
 
-const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
-const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 const SECTION_SET = new Set<string>(ARTICLE_SECTIONS)
 const HOME_SECTION_SET = new Set<string>(HOME_SECTION_IDS)
 
@@ -137,41 +123,6 @@ const FORBIDDEN_PATTERNS: readonly { regex: RegExp; reason: string }[] = [
     reason: 'presenta un fixture de prototipo como experiencia comercial o métrica real',
   },
 ]
-
-function normalizeComparisonText(value: string): string {
-  return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
-
-/** Convierte un título Markdown a un `sectionId` estable en kebab-case ASCII. */
-export function slugifyHeading(heading: string): string {
-  return heading
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, '')
-    .trim()
-    .replace(/[\s-]+/g, '-')
-}
-
-/** Extrae los IDs de todos los encabezados `##` y `###` del cuerpo MDX. */
-export function extractHeadingIds(body: string): string[] {
-  const ids: string[] = []
-  for (const line of body.split(/\r?\n/)) {
-    const match = /^#{2,3}\s+(.+?)\s*$/.exec(line)
-    if (!match) continue
-    const rawHeading = match[1]
-    if (!rawHeading) continue
-    const id = slugifyHeading(rawHeading)
-    if (id.length > 0) ids.push(id)
-  }
-  return ids
-}
 
 function unquoteYamlString(raw: string): string {
   const trimmed = raw.trim()
@@ -234,12 +185,6 @@ function parseInlineStringArray(raw: string): string[] | null {
   if (quote !== null) return null
   items.push(unquoteYamlString(current))
   return items.filter((item) => item.length > 0)
-}
-
-function fileSlugFromPath(sourcePath: string): string {
-  const normalized = sourcePath.replace(/\\/g, '/')
-  const base = normalized.slice(normalized.lastIndexOf('/') + 1)
-  return base.replace(/\.mdx?$/i, '')
 }
 
 /**
@@ -452,10 +397,6 @@ function findMisleadingClaimIssues(text: string, source: string, field: string):
   return issues
 }
 
-function isSafeLocalAssetPath(value: string): boolean {
-  return value.startsWith('/') && !value.startsWith('//') && !value.includes('..')
-}
-
 export type ValidateArticleFixturesOptions = {
   /** En F010 todo fixture de prototipo debe llevar `isPlaceholder: true`. */
   requirePlaceholder?: boolean
@@ -467,8 +408,6 @@ export function validateArticleFixtures(
 ): FixtureIssue[] {
   const { requirePlaceholder = true } = options
   const issues: FixtureIssue[] = []
-  const seenSlugs = new Set<string>()
-  const seenSections = new Set<ArticleSection>()
 
   if (articles.length === 0) {
     issues.push({
@@ -479,78 +418,22 @@ export function validateArticleFixtures(
     return issues
   }
 
+  // Esquema canónico único de F011: frontmatter, visuales, slug único y match con encabezados.
+  const collectionResult = validateArticleCollection(
+    articles.map((article) => ({
+      sourcePath: article.sourcePath,
+      frontmatter: article.frontmatter,
+      headingIds: article.headingIds,
+    })),
+  )
+  issues.push(...collectionResult.issues)
+
+  const seenSections = new Set<ArticleSection>()
+
   for (const article of articles) {
-    const { frontmatter, sourcePath, fileSlug, body, headingIds } = article
-
-    if (frontmatter.title.trim().length === 0) {
-      issues.push({ source: sourcePath, field: 'title', message: 'title no puede estar vacío.' })
-    }
-
-    if (!SLUG_RE.test(frontmatter.slug)) {
-      issues.push({
-        source: sourcePath,
-        field: 'slug',
-        message: `slug debe usar kebab-case ASCII; recibido "${frontmatter.slug}".`,
-      })
-    } else if (seenSlugs.has(frontmatter.slug)) {
-      issues.push({
-        source: sourcePath,
-        field: 'slug',
-        message: `slug duplicado: "${frontmatter.slug}".`,
-      })
-    } else {
-      seenSlugs.add(frontmatter.slug)
-    }
-
-    if (fileSlug !== frontmatter.slug) {
-      issues.push({
-        source: sourcePath,
-        field: 'slug',
-        message: `El nombre del archivo ("${fileSlug}") debe coincidir con el slug ("${frontmatter.slug}").`,
-      })
-    }
-
-    if (!SECTION_SET.has(frontmatter.section)) {
-      issues.push({
-        source: sourcePath,
-        field: 'section',
-        message: `section inválida: "${frontmatter.section}".`,
-      })
-    } else {
+    const { frontmatter, sourcePath, body, headingIds } = article
+    if (SECTION_SET.has(frontmatter.section)) {
       seenSections.add(frontmatter.section)
-    }
-
-    if (!ISO_DATE_RE.test(frontmatter.date)) {
-      issues.push({
-        source: sourcePath,
-        field: 'date',
-        message: `date debe tener formato YYYY-MM-DD; recibido "${frontmatter.date}".`,
-      })
-    }
-
-    const summaryTrimmed = frontmatter.summary.trim()
-    if (summaryTrimmed.length < 40 || summaryTrimmed.length > 220) {
-      issues.push({
-        source: sourcePath,
-        field: 'summary',
-        message: `summary debe tener entre 40 y 220 caracteres para previews legibles (actual: ${summaryTrimmed.length}).`,
-      })
-    } else if (
-      normalizeComparisonText(summaryTrimmed) === normalizeComparisonText(frontmatter.title)
-    ) {
-      issues.push({
-        source: sourcePath,
-        field: 'summary',
-        message: 'summary no puede repetir únicamente el título.',
-      })
-    }
-
-    if (frontmatter.tags.length === 0) {
-      issues.push({
-        source: sourcePath,
-        field: 'tags',
-        message: 'tags debe incluir al menos una etiqueta.',
-      })
     }
 
     if (requirePlaceholder && !frontmatter.isPlaceholder) {
@@ -559,89 +442,6 @@ export function validateArticleFixtures(
         field: 'isPlaceholder',
         message: 'Todo fixture de prototipo debe declarar isPlaceholder: true.',
       })
-    }
-
-    if (frontmatter.isPlaceholder && frontmatter.placeholderNote.trim().length < 20) {
-      issues.push({
-        source: sourcePath,
-        field: 'placeholderNote',
-        message: 'Los placeholders deben incluir una placeholderNote clara (mínimo 20 caracteres).',
-      })
-    }
-
-    if (frontmatter.cover !== undefined && !isSafeLocalAssetPath(frontmatter.cover)) {
-      issues.push({
-        source: sourcePath,
-        field: 'cover',
-        message: 'cover debe ser una ruta local absoluta que comience con "/".',
-      })
-    }
-
-    if (frontmatter.visuals.length === 0) {
-      issues.push({
-        source: sourcePath,
-        field: 'visuals',
-        message: 'Debe incluir al menos un visual o frase asociada a una sección del artículo.',
-      })
-    }
-
-    const headingSet = new Set(headingIds)
-    const seenVisualSections = new Set<string>()
-    for (let index = 0; index < frontmatter.visuals.length; index += 1) {
-      const visual = frontmatter.visuals[index]
-      if (!visual) continue
-      const fieldPrefix = `visuals[${index}]`
-
-      if (!SLUG_RE.test(visual.sectionId)) {
-        issues.push({
-          source: sourcePath,
-          field: `${fieldPrefix}.sectionId`,
-          message: `sectionId inválido: "${visual.sectionId}".`,
-        })
-      } else if (!headingSet.has(visual.sectionId)) {
-        issues.push({
-          source: sourcePath,
-          field: `${fieldPrefix}.sectionId`,
-          message: `sectionId "${visual.sectionId}" no coincide con ningún encabezado ## del artículo (${headingIds.join(', ') || 'ninguno'}).`,
-        })
-      } else if (seenVisualSections.has(visual.sectionId)) {
-        issues.push({
-          source: sourcePath,
-          field: `${fieldPrefix}.sectionId`,
-          message: `sectionId duplicado en visuals: "${visual.sectionId}".`,
-        })
-      } else {
-        seenVisualSections.add(visual.sectionId)
-      }
-
-      if (visual.caption.trim().length < 15) {
-        issues.push({
-          source: sourcePath,
-          field: `${fieldPrefix}.caption`,
-          message: 'Cada visual debe aportar una frase o reflexión clara (mínimo 15 caracteres).',
-        })
-      }
-
-      if (visual.image !== undefined) {
-        if (!isSafeLocalAssetPath(visual.image)) {
-          issues.push({
-            source: sourcePath,
-            field: `${fieldPrefix}.image`,
-            message: 'image debe ser una ruta local absoluta que comience con "/".',
-          })
-        }
-        if (!visual.alt || visual.alt.trim().length === 0) {
-          issues.push({
-            source: sourcePath,
-            field: `${fieldPrefix}.alt`,
-            message: 'Toda imagen declarada en visuals requiere texto alternativo (alt).',
-          })
-        }
-      }
-
-      issues.push(
-        ...findMisleadingClaimIssues(visual.caption, sourcePath, `${fieldPrefix}.caption`),
-      )
     }
 
     if (body.length < 250) {
@@ -660,6 +460,14 @@ export function validateArticleFixtures(
         message:
           'El artículo debe tener al menos 3 secciones con encabezados ## para pruebas de lectura.',
       })
+    }
+
+    for (let index = 0; index < frontmatter.visuals.length; index += 1) {
+      const visual = frontmatter.visuals[index]
+      if (!visual) continue
+      issues.push(
+        ...findMisleadingClaimIssues(visual.caption, sourcePath, `visuals[${index}].caption`),
+      )
     }
 
     issues.push(...findMisleadingClaimIssues(frontmatter.title, sourcePath, 'title'))

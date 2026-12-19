@@ -25,6 +25,13 @@ visuals:
 
 El esquema definitivo puede simplificarse, pero debe tener una única fuente y errores comprensibles.
 
+### Implementado en F011
+
+- **Esquema único (`src/lib/content-schema.ts`):** `articleFrontmatterSchema` y `articleVisualSchema` en Zod v4 (`zod`) validan `title`, `slug` (kebab-case ASCII), `summary` (40–220 caracteres, distinto del título), `section` (`raiz | tronco | fruto`), `date` (fecha calendario ISO válida), `tags` (sin duplicados), `published`, `isPlaceholder` (exige `placeholderNote` de al menos 20 caracteres cuando es `true`), `cover` opcional y `visuals` (al menos un ítem, `sectionId` único y `alt` obligatorio cuando hay `image`). `validateArticleCollection()` agrega unicidad global de `slug`, coincidencia archivo ↔ `slug`, correspondencia `visuals[].sectionId` ↔ encabezados `##`/`###` y verificación de assets locales en `public/`.
+- **Compilación MDX en Vite 8 + React 19 (`vite.config.ts`, `vitest.config.ts`, `src/lib/rehype-heading-ids.ts`, `src/types/mdx.d.ts`):** `@mdx-js/rollup` (`enforce: 'pre'`) con `remark-frontmatter`, `remark-mdx-frontmatter` (`export const frontmatter`) y el plugin `rehypeAsciiHeadingIds` (asigna `id` ASCII idéntico a `slugifyHeading()`, sincronizando encabezados con tildes como `## Reflexión` → `#reflexion`). El plugin `contentValidationPlugin()` frena `npm run build` y recargas de dev ante cualquier error de contenido o slug duplicado.
+- **Loader tipado (`src/lib/articles.ts`):** carga `src/content/articles/*.mdx` vía `import.meta.glob`, valida módulos con el mismo esquema único y expone `getAllArticles()`, `getPublishedArticles()`, `getPublishedArticleSlugs()`, `getArticleBySlug()` y `getArticlesBySection()`.
+- **Validador CLI (`scripts/validate-content.mjs`):** expuesto como `npm run validate:content` e integrado en `npm run check`. Usa `yaml` y el mismo `src/lib/content-schema.ts` directamente sobre Node 22.
+
 ## Fixtures de prototipo
 
 El usuario autorizó texto inventado para mostrar la experiencia. Todo fixture:
@@ -43,7 +50,7 @@ Fuentes editables separadas de los componentes visuales:
 - **Textos de home y bandas del árbol (`src/data/prototype-home.ts`):** `prototypeHomeContent` centraliza el aviso de prototipo, las 3 descripciones de banda (`raiz`, `tronco`, `fruto`) y las 4 secciones de home (`trayectoria`, `proyectos`, `sobre-mi`, `contacto`), todas con `isPlaceholder: true` y `placeholderNote`.
 - **Validación e inventario (`src/lib/prototype-content.ts` + `tests/unit/content-fixtures.test.ts`):** `parseArticleFixtureMdx()`, `validateArticleFixtures()`, `validatePrototypeHomeContent()` y `collectPlaceholders()` verifican el marcado `isPlaceholder: true`, slugs únicos y alineados al nombre de archivo, `summary` distinto del título, correspondencia entre `visuals[].sectionId` y encabezados, ausencia de patrones de relleno/métricas/clientes ficticios y desacoplamiento respecto de `src/components/` y `src/pages/`.
 
-El loader MDX en Vite, el esquema Zod y `npm run validate:content` llegan en F011 reutilizando estos mismos archivos.
+La validación estructural de frontmatter y visuales delega desde F011 en `src/lib/content-schema.ts`.
 
 ## Nodos del árbol
 
