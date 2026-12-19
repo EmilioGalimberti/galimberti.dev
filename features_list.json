@@ -323,7 +323,7 @@
       "title": "Layout responsive de artículos",
       "phase": "content",
       "mvp": true,
-      "status": "review",
+      "status": "done",
       "dependsOn": ["F003", "F012"],
       "description": "Crear encabezado, lectura a la izquierda y columna visual en desktop, con una sola columna en mobile.",
       "acceptanceCriteria": [
@@ -337,7 +337,11 @@
         "Se prueban zoom 200%, 320px y navegación por headings."
       ],
       "docs": ["docs/ARTICLES.md", "docs/decisions/D008-article-layout.md"],
-      "approval": null
+       "approval": {
+        "by": "user",
+        "date": "2026-12-19",
+        "confirmation": "F013 aprobada"
+      }
     },
     {
       "id": "F014",
