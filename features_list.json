@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "galimberti.dev",
   "updatedAt": "2026-12-18",
-  "currentFeatureId": "F011",
+  "currentFeatureId": "F012",
   "policy": {
     "userSelectsFeature": true,
     "oneFeatureAtATime": true,
@@ -298,7 +298,7 @@
       "title": "Prerender estático y rutas de artículos",
       "phase": "content",
       "mvp": true,
-      "status": "pending",
+      "status": "done",
       "dependsOn": ["F010", "F011"],
       "description": "Evaluar e integrar la solución de prerender para generar home y artículos MDX con React Router y salida estática.",
       "acceptanceCriteria": [
@@ -312,7 +312,11 @@
         "Se prueban home, un artículo y slug inexistente tras un build limpio."
       ],
       "docs": ["docs/ARCHITECTURE.md", "docs/PERFORMANCE_SEO.md", "docs/decisions/D006-mdx-prerender.md"],
-      "approval": null
+      "approval": {
+        "by": "user",
+        "date": "2026-12-18",
+        "confirmation": "F012 aprobada"
+      }
     },
     {
       "id": "F013",

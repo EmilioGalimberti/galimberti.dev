@@ -1,6 +1,7 @@
 # Artefactos y dependencias: nunca son fuente formateable
 node_modules/
 dist/
+.prerender-tmp/
 coverage/
 playwright-report/
 test-results/
