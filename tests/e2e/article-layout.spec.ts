@@ -1,15 +1,16 @@
 import { expect, test } from '@playwright/test'
 
 /**
- * Verificación visual y funcional del layout responsive minimalista de artículos (F013).
+ * Verificación visual y funcional del layout editorial de artículos en dos bloques (F013, D022).
  *
- * Cubre criterios de aceptación y decisiones de diseño vigentes:
- * - Desktop: pantalla dividida 50/50. Izquierda con solo título y texto
- *   (~65–75 caracteres por línea); derecha con imagen de valores sticky ocupando
- *   exactamente la mitad derecha del viewport sin tarjetas ni índices encima.
- * - Tablet (768px), mobile (390px) y angosto (320px): una sola columna con el
- *   visual integrado junto a su sección y sin sticky lateral.
- * - Zoom 200%, navegación por headings (`#id`) y comprensibilidad sin JavaScript.
+ * Cubre criterios de aceptación y decisión D022:
+ * - Bloque 1 (portada split): izquierda con categoría, título, summary e invitación;
+ *   derecha con visual de valores en proporción vertical; altura calibrada para dejar
+ *   asomar el inicio del bloque inferior en el primer viewport (sin falso final).
+ * - Bloque 2 (cuerpo en 3 columnas en desktop): índice numerado sticky a la izquierda,
+ *   lectura centrada de ~65–75 caracteres al centro y ficha de metadatos sticky + slot
+ *   contextual F014 a la derecha.
+ * - Tablet (768px), mobile (390px), angosto (320px), zoom 200%, reduced motion y sin JS.
  */
 
 const articleUrl = '/articulos/fruto-agenda-taller-demo'
@@ -38,11 +39,6 @@ test('el layout de artículo responde correctamente al viewport sin errores ni o
 
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 
-  // Ausencia del ruido de metadatos / TOC descartado por diseño
-  await expect(page.getByText('En este artículo')).toHaveCount(0)
-  await expect(page.getByText('01/03')).toHaveCount(0)
-  await expect(page.getByText('18 de diciembre de 2026')).toHaveCount(0)
-
   // Landmarks ARIA reales en Chromium: un único banner, main y contentinfo
   await expect(page.getByRole('banner')).toHaveCount(1)
   await expect(page.getByRole('main')).toHaveCount(1)
@@ -62,69 +58,93 @@ test('el layout de artículo responde correctamente al viewport sin errores ni o
     .evaluate((el) => getComputedStyle(el).position)
   expect(headerPosition).toBe('static')
 
+  // La imagen de valores de la portada carga y conserva orientación vertical
+  const heroFigure = page.locator('[data-article-visual="hero"]')
+  const heroImg = heroFigure.locator('img')
+  await expect(heroFigure).toBeVisible()
+  await expect(heroImg).toBeVisible()
+
+  const imgMetrics = await heroImg.evaluate((el: HTMLImageElement) => ({
+    complete: el.complete,
+    naturalWidth: el.naturalWidth,
+    naturalHeight: el.naturalHeight,
+  }))
+  expect(imgMetrics.complete).toBe(true)
+  expect(imgMetrics.naturalWidth).toBeGreaterThan(0)
+  expect(imgMetrics.naturalHeight).toBeGreaterThan(imgMetrics.naturalWidth)
+
+  const heroVisualBox = await heroFigure.boundingBox()
+  expect(heroVisualBox).not.toBeNull()
+  expect(heroVisualBox!.height).toBeGreaterThan(heroVisualBox!.width)
+
   const isDesktop = testInfo.project.name === 'desktop-1440'
 
   if (isDesktop) {
-    const prose = page.locator('[data-article-prose]')
-    const panel = page.locator('[data-article-visual-panel="desktop"]')
-    const sidebarFigure = panel.locator('[data-article-visual="sidebar"]')
-    const sidebarImg = sidebarFigure.locator('img')
-
-    await expect(prose).toBeVisible()
-    await expect(panel).toBeVisible()
-    await expect(sidebarFigure).toBeVisible()
-    await expect(sidebarImg).toBeVisible()
-
-    // La imagen de valores carga correctamente sin roturas
-    const imgMetrics = await sidebarImg.evaluate((el: HTMLImageElement) => ({
-      complete: el.complete,
-      naturalWidth: el.naturalWidth,
-      naturalHeight: el.naturalHeight,
-    }))
-    expect(imgMetrics.complete).toBe(true)
-    expect(imgMetrics.naturalWidth).toBeGreaterThan(0)
-    expect(imgMetrics.naturalHeight).toBeGreaterThan(0)
-
-    // El panel derecho ocupa exactamente la mitad derecha de la pantalla (50%)
     const viewport = page.viewportSize()!
-    const proseBox = await prose.boundingBox()
-    const panelBox = await panel.boundingBox()
-    expect(proseBox).not.toBeNull()
-    expect(panelBox).not.toBeNull()
-    expect(panelBox!.x).toBeGreaterThanOrEqual(proseBox!.x + proseBox!.width)
-    expect(Math.abs(panelBox!.x - viewport.width / 2)).toBeLessThanOrEqual(1)
-    expect(Math.abs(panelBox!.width - viewport.width / 2)).toBeLessThanOrEqual(1)
-    expect(Math.abs(panelBox!.x + panelBox!.width - viewport.width)).toBeLessThanOrEqual(1)
+    const h1Box = await page.getByRole('heading', { level: 1 }).boundingBox()
+    const bodySection = page.locator('[data-article-body]')
+    const bodyBox = await bodySection.boundingBox()
 
-    // El contenedor interno es sticky a altura completa (`h-dvh`) y permanece
-    // pegado a `top: 0` al scrollear mientras el header estático desaparece (D012)
-    const stickyPosition = await panel
+    // Bloque 1: portada split (intro izquierda, visual vertical derecha)
+    expect(h1Box).not.toBeNull()
+    expect(heroVisualBox!.x).toBeGreaterThanOrEqual(h1Box!.x + h1Box!.width - 1)
+
+    // Anti falso final (false floor): el inicio del bloque de lectura asoma en el 1er viewport
+    expect(bodyBox).not.toBeNull()
+    expect(bodyBox!.y).toBeGreaterThan(viewport.height * 0.55)
+    expect(bodyBox!.y).toBeLessThan(viewport.height - 60)
+
+    // Bloque 2: tres columnas simétricas en desktop con lectura centrada
+    const desktopToc = page.locator('[data-article-toc="desktop"]')
+    const prose = page.locator('[data-article-prose]')
+    const desktopMeta = page.locator('[data-article-meta="desktop"]')
+
+    await expect(desktopToc).toBeVisible()
+    await expect(prose).toBeVisible()
+    await expect(desktopMeta).toBeVisible()
+    await expect(page.locator('[data-article-toc="mobile"]')).toBeHidden()
+    await expect(page.locator('[data-article-meta="mobile"]')).toBeHidden()
+
+    const tocBox = await desktopToc.boundingBox()
+    const proseBox = await prose.boundingBox()
+    const metaBox = await desktopMeta.boundingBox()
+    expect(tocBox).not.toBeNull()
+    expect(proseBox).not.toBeNull()
+    expect(metaBox).not.toBeNull()
+
+    expect(tocBox!.x + tocBox!.width).toBeLessThanOrEqual(proseBox!.x)
+    expect(proseBox!.x + proseBox!.width).toBeLessThanOrEqual(metaBox!.x)
+
+    // Columna de lectura centrada horizontalmente en la pantalla
+    const proseCenter = proseBox!.x + proseBox!.width / 2
+    expect(Math.abs(proseCenter - viewport.width / 2)).toBeLessThanOrEqual(2)
+
+    // Ambos carriles laterales son sticky y siguen visibles al scrollear mientras el header se va
+    const tocPosition = await desktopToc
       .locator('> div')
       .evaluate((el) => getComputedStyle(el).position)
-    expect(stickyPosition).toBe('sticky')
+    const metaPosition = await desktopMeta
+      .locator('> div')
+      .evaluate((el) => getComputedStyle(el).position)
+    expect(tocPosition).toBe('sticky')
+    expect(metaPosition).toBe('sticky')
 
-    await page.evaluate(() => window.scrollTo(0, 620))
-    const scrollPositions = await page.evaluate(() => {
-      const stickyEl = document.querySelector('[data-article-visual-panel="desktop"] > div')
-      const rect = stickyEl?.getBoundingClientRect()
-      return {
-        stickyTop: rect?.top ?? -1,
-        stickyHeight: rect?.height ?? 0,
-        viewportHeight: window.innerHeight,
-        headerBottom: document.querySelector('header')?.getBoundingClientRect().bottom ?? 999,
-      }
-    })
-    expect(Math.abs(scrollPositions.stickyTop)).toBeLessThanOrEqual(1)
-    expect(
-      Math.abs(scrollPositions.stickyHeight - scrollPositions.viewportHeight),
-    ).toBeLessThanOrEqual(1)
+    await page.evaluate(() => window.scrollTo(0, 1100))
+    const scrollPositions = await page.evaluate(() => ({
+      tocTop:
+        document.querySelector('[data-article-toc="desktop"] > div')?.getBoundingClientRect().top ??
+        -1,
+      metaTop:
+        document.querySelector('[data-article-meta="desktop"] > div')?.getBoundingClientRect()
+          .top ?? -1,
+      headerBottom: document.querySelector('header')?.getBoundingClientRect().bottom ?? 999,
+    }))
+    expect(scrollPositions.tocTop).toBeGreaterThanOrEqual(24)
+    expect(scrollPositions.tocTop).toBeLessThanOrEqual(40)
+    expect(scrollPositions.metaTop).toBeGreaterThanOrEqual(24)
+    expect(scrollPositions.metaTop).toBeLessThanOrEqual(40)
     expect(scrollPositions.headerBottom).toBeLessThan(0)
     await page.evaluate(() => window.scrollTo(0, 0))
-
-    // El visual inline de mobile no se muestra en desktop
-    const inlineVisuals = page.locator('[data-article-visual="inline"]')
-    await expect(inlineVisuals).toHaveCount(1)
-    await expect(inlineVisuals.first()).toBeHidden()
 
     // Medida de lectura real: 65–75 caracteres promedio en líneas completas de párrafo
     const measureStats = await page.evaluate(() => {
@@ -177,35 +197,35 @@ test('el layout de artículo responde correctamente al viewport sin errores ni o
     expect(measureStats.avg).toBeGreaterThanOrEqual(63)
     expect(measureStats.avg).toBeLessThanOrEqual(77)
 
-    // Navegación directa por hash de heading `#resultado-de-muestra`
-    await page.goto(`${articleUrl}#resultado-de-muestra`)
+    // Navegación desde la portada hacia el cuerpo y desde el índice numerado hacia headings
+    await page.getByRole('link', { name: 'Leer el artículo' }).click()
+    await expect(page).toHaveURL(/#cuerpo-articulo$/)
+
+    await desktopToc.getByRole('link', { name: /Resultado de muestra/i }).click()
+    await expect(page).toHaveURL(/#resultado-de-muestra$/)
     const targetHeadingBox = await page.locator('#resultado-de-muestra').boundingBox()
     expect(targetHeadingBox).not.toBeNull()
     expect(targetHeadingBox!.y).toBeGreaterThanOrEqual(0)
   } else {
-    // Mobile (390px) y angosto (320px): una sola columna, sin sticky lateral, visual integrado
-    await expect(page.locator('[data-article-visual-panel="desktop"]')).toBeHidden()
+    // Mobile (390px) y angosto (320px): una sola columna, portada apilada, sin sticky lateral
+    await expect(page.locator('[data-article-toc="desktop"]')).toBeHidden()
+    await expect(page.locator('[data-article-meta="desktop"]')).toBeHidden()
+    await expect(page.locator('[data-article-meta="mobile"]')).toBeVisible()
 
-    const inlineVisuals = page.locator('[data-article-visual="inline"]')
-    await expect(inlineVisuals).toHaveCount(1)
+    const h1Box = await page.getByRole('heading', { level: 1 }).boundingBox()
+    expect(h1Box).not.toBeNull()
+    expect(heroVisualBox!.y).toBeGreaterThanOrEqual(h1Box!.y + h1Box!.height)
 
-    const heading = page.locator('#contexto-y-problema')
-    const visual = page.locator(
-      '[data-article-visual="inline"][data-visual-section="contexto-y-problema"]',
-    )
+    const heroPosition = await heroFigure.evaluate((el) => getComputedStyle(el).position)
+    expect(heroPosition).not.toBe('sticky')
+    expect(heroPosition).not.toBe('fixed')
 
-    await expect(heading).toBeVisible()
-    await expect(visual).toBeVisible()
-
-    const visualPosition = await visual.evaluate((el) => getComputedStyle(el).position)
-    expect(visualPosition).not.toBe('sticky')
-    expect(visualPosition).not.toBe('fixed')
-
-    const headingBox = await heading.boundingBox()
-    const visualBox = await visual.boundingBox()
-    expect(headingBox).not.toBeNull()
-    expect(visualBox).not.toBeNull()
-    expect(visualBox!.y).toBeGreaterThanOrEqual(headingBox!.y + headingBox!.height - 2)
+    // Índice colapsable compacto arriba del cuerpo navega por headings
+    const mobileToc = page.locator('[data-article-toc="mobile"]')
+    await expect(mobileToc).toBeVisible()
+    await mobileToc.locator('summary').click()
+    await mobileToc.getByRole('link', { name: /Decisiones y criterios/i }).click()
+    await expect(page).toHaveURL(/#decisiones-y-criterios$/)
   }
 
   expect(failedRequests).toEqual([])
@@ -213,18 +233,23 @@ test('el layout de artículo responde correctamente al viewport sin errores ni o
   expect(pageErrors).toEqual([])
 })
 
-test('tablet 768px y zoom 200% refluyen a una sola columna sin pérdida ni overflow', async ({
+test('tablet 768px, zoom 200% y reduced motion mantienen legibilidad sin overflow', async ({
   page,
 }, testInfo) => {
-  test.skip(testInfo.project.name !== 'desktop-1440', 'Verificación de tablet y zoom desde desktop')
+  test.skip(
+    testInfo.project.name !== 'desktop-1440',
+    'Verificación de tablet, zoom y reduced motion',
+  )
 
-  // Tablet 768×1024: una columna, visual inline visible, sin panel lateral sticky
+  // Tablet 768×1024: una columna, sin carriles sticky laterales
   await page.setViewportSize({ width: 768, height: 1024 })
   await page.goto(articleUrl)
   await page.evaluate(() => document.fonts.ready)
 
-  await expect(page.locator('[data-article-visual-panel="desktop"]')).toBeHidden()
-  await expect(page.locator('[data-article-visual="inline"]').first()).toBeVisible()
+  await expect(page.locator('[data-article-toc="desktop"]')).toBeHidden()
+  await expect(page.locator('[data-article-meta="desktop"]')).toBeHidden()
+  await expect(page.locator('[data-article-toc="mobile"]')).toBeVisible()
+  await expect(page.locator('[data-article-visual="hero"]')).toBeVisible()
   const tabletOverflow = await page.evaluate(
     () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
   )
@@ -232,8 +257,8 @@ test('tablet 768px y zoom 200% refluyen a una sola columna sin pérdida ni overf
 
   // Zoom 200% sobre 1440×900 (reflow WCAG 1.4.10: viewport CSS 720×450)
   await page.setViewportSize({ width: 720, height: 450 })
-  await expect(page.locator('[data-article-visual-panel="desktop"]')).toBeHidden()
-  await expect(page.locator('[data-article-visual="inline"]').first()).toBeVisible()
+  await expect(page.locator('[data-article-toc="desktop"]')).toBeHidden()
+  await expect(page.locator('[data-article-toc="mobile"]')).toBeVisible()
   const zoomReflowOk = await page.evaluate(
     () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
   )
@@ -241,6 +266,7 @@ test('tablet 768px y zoom 200% refluyen a una sola columna sin pérdida ni overf
 
   // Escalado de texto al 200% en 1440×900 (root font-size 32px)
   await page.setViewportSize({ width: 1440, height: 900 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.evaluate(() => {
     document.documentElement.style.fontSize = '200%'
   })
@@ -250,7 +276,7 @@ test('tablet 768px y zoom 200% refluyen a una sola columna sin pérdida ni overf
   expect(textScaleOk).toBe(true)
 })
 
-test('el artículo y sus visuales son comprensibles y navegables sin JavaScript', async ({
+test('el artículo, índice numerado y ficha son navegables y comprensibles sin JavaScript', async ({
   browser,
   baseURL,
 }, testInfo) => {
@@ -263,18 +289,21 @@ test('el artículo y sus visuales son comprensibles y navegables sin JavaScript'
   })
   try {
     const page = await desktopContext.newPage()
-    await page.goto(`${baseURL}${articleUrl}#decisiones-y-criterios`)
+    await page.goto(`${baseURL}${articleUrl}`)
 
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await expect(page.getByRole('banner')).toHaveCount(1)
     await expect(page.getByRole('main')).toHaveCount(1)
     await expect(page.getByRole('contentinfo')).toHaveCount(1)
-    await expect(page.locator('[data-article-visual="sidebar"]')).toBeVisible()
-    await expect(page.locator('[data-article-visual="inline"]').first()).toBeHidden()
+    await expect(page.locator('[data-article-visual="hero"]')).toBeVisible()
+    await expect(page.locator('[data-article-toc="desktop"]')).toBeVisible()
+    await expect(page.locator('[data-article-meta="desktop"]')).toBeVisible()
 
-    const headingBox = await page.locator('#decisiones-y-criterios').boundingBox()
-    expect(headingBox).not.toBeNull()
-    expect(headingBox!.y).toBeGreaterThanOrEqual(0)
+    await page
+      .locator('[data-article-toc="desktop"]')
+      .getByRole('link', { name: /Decisiones y criterios/i })
+      .click()
+    await expect(page).toHaveURL(/#decisiones-y-criterios$/)
   } finally {
     await desktopContext.close()
   }
@@ -292,9 +321,13 @@ test('el artículo y sus visuales son comprensibles y navegables sin JavaScript'
     await expect(page.getByRole('banner')).toHaveCount(1)
     await expect(page.getByRole('main')).toHaveCount(1)
     await expect(page.getByRole('contentinfo')).toHaveCount(1)
-    await expect(page.locator('[data-article-visual-panel="desktop"]')).toBeHidden()
-    await expect(page.locator('[data-article-visual="inline"]')).toHaveCount(1)
-    await expect(page.locator('[data-article-visual="inline"]').first()).toBeVisible()
+    await expect(page.locator('[data-article-visual="hero"]')).toBeVisible()
+    await expect(page.locator('[data-article-toc="desktop"]')).toBeHidden()
+
+    // <details> despliega de forma nativa sin JavaScript
+    const mobileToc = page.locator('[data-article-toc="mobile"]')
+    await mobileToc.locator('summary').click()
+    await expect(mobileToc.getByRole('link', { name: /Resultado de muestra/i })).toBeVisible()
   } finally {
     await mobileContext.close()
   }
