@@ -38,11 +38,11 @@
 
 ### Implementado en F013
 
-- **Metadatos de encabezados compilados (`src/lib/rehype-heading-ids.ts`, `src/lib/articles.ts`):** `rehypeAsciiHeadingIds` exporta `headings` (`{ id, text, depth }`) en build desde cada `.mdx` usando la misma función `slugifyHeading()` que asigna los `id` en el DOM, manteniendo sincronizados el índice de secciones y las etiquetas de visuales sin cargar Markdown crudo en el cliente.
-- **Layout responsive (`src/components/article/ArticleLayout.tsx`, `ArticleMdxContent.tsx`, `ArticleVisualPanel.tsx`, `ArticleVisualCard.tsx`):**
-  - Encabezado editorial con categoría del árbol (`Raíces` / `Tronco` / `Frutos`), fecha determinista en UTC (`Intl.DateTimeFormat`), título `<h1>`, resumen, etiquetas y aviso explícito de prototipo cuando `isPlaceholder: true`.
-  - Desde `lg` (`1024px`): grilla de dos columnas con columna de lectura a la izquierda (`--measure-prose: 34rem`, ~70 caracteres reales por línea en Geist Variable a 16px) y columna visual derecha con panel `sticky` (`top: 2rem`) que muestra el visual inicial y el índice navegable `#id`. Preparado para recibir `activeSectionId` reactivo en F014.
-  - Por debajo de `1024px` (tablet `768px`, zoom `200%`, mobile `390px` y `320px`): una sola columna sin sticky lateral, visuales integrados debajo de su encabezado `##`/`###` vía componentes MDX (100% estático en HTML prerenderizado sin JavaScript) e índice desplegable nativo `<details>`.
+- **Metadatos de encabezados compilados (`src/lib/rehype-heading-ids.ts`, `src/lib/articles.ts`):** `rehypeAsciiHeadingIds` exporta `headings` (`{ id, text, depth }`) en build desde cada `.mdx` usando la misma función `slugifyHeading()` que asigna los `id` en el DOM, manteniendo sincronizados los encabezados y la correspondencia de visuales para deep-linking y F014 sin cargar Markdown crudo en el cliente.
+- **Asset de valores (`assets/values/be_kind.jpg`, `public/images/values/be-kind.*`, `src/data/value-visuals.ts`):** el original permanece intacto en `assets/values/` y sus variantes optimizadas (`avif`, `webp`, `jpg`) se sirven con dimensiones declaradas (`736×1308`) como visual de valores por defecto cuando un artículo aún no declara una imagen propia por sección.
+- **Layout responsive minimalista 50 / 50 (`src/components/article/ArticleLayout.tsx`, `ArticleMdxContent.tsx`, `ArticleVisualPanel.tsx`, `ArticleVisualCard.tsx`):**
+  - Desde `lg` (`1024px`): grilla a pantalla completa dividida exactamente en dos mitades (`lg:grid-cols-2`). La mitad izquierda muestra únicamente el título `<h1>` y el cuerpo de lectura en Geist Variable (`--measure-prose: 34rem`, ~70 caracteres reales por línea a 16px), sin metadatos visibles (categoría, fecha, resumen, etiquetas, índice lateral ni avisos extra en el header). La mitad derecha muestra a sangre la imagen de valores en un contenedor `sticky` (`top: 0`, `h-dvh`) sin tarjetas, contadores ni etiquetas encima, preparado para recibir `activeSectionId` reactivo en F014.
+  - Por debajo de `1024px` (tablet `768px`, zoom `200%`, mobile `390px` y `320px`): una sola columna sin sticky lateral, con el visual integrado de forma limpia junto a su sección sin JavaScript ni duplicación de la misma imagen.
 
 ## Proyectos: caso de estudio
 
