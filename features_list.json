@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "galimberti.dev",
   "updatedAt": "2026-12-18",
-  "currentFeatureId": "F012",
+  "currentFeatureId": "F013",
   "policy": {
     "userSelectsFeature": true,
     "oneFeatureAtATime": true,
@@ -323,7 +323,7 @@
       "title": "Layout responsive de artículos",
       "phase": "content",
       "mvp": true,
-      "status": "pending",
+      "status": "review",
       "dependsOn": ["F003", "F012"],
       "description": "Crear encabezado, lectura a la izquierda y columna visual en desktop, con una sola columna en mobile.",
       "acceptanceCriteria": [

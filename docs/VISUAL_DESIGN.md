@@ -84,7 +84,8 @@ texto y 3 para elementos de interfaz):
 Escala tipográfica: `xs 12 · sm 14 · base 16 · lg 18 · xl 22 · 2xl 28 · 3xl 36 · display clamp(2.25rem → 3.5rem)` con
 line-heights 1.45→1.05 y tracking `-0.035em` en display. Retícula de 4px (`--spacing: 0.25rem`),
 radios `4/6/10/16`, medidas `--page-max: 72rem`, `--page-gutter: clamp(1.25rem → 3rem)`,
-`--measure-prose: 68ch`, `--section-gap: clamp(4rem → 8rem)`. Duraciones `120/200/320ms` con curvas
+`--measure-prose: 34rem` (calibrada en F013 para rendir ~70 caracteres reales por línea en Geist
+Variable a 16px y evitar saltos de ancho en `font-display: swap`), `--section-gap: clamp(4rem → 8rem)`. Duraciones `120/200/320ms` con curvas
 `ease-out` y `ease-in-out`, sin rebotes. `color-scheme: dark` y foco visible de 2px con offset 3px.
 
 ## Carga de fuentes

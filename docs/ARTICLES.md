@@ -36,6 +36,14 @@
 - Visuales integrados cerca de su sección.
 - Sin texto comprimido por una grilla de dos columnas.
 
+### Implementado en F013
+
+- **Metadatos de encabezados compilados (`src/lib/rehype-heading-ids.ts`, `src/lib/articles.ts`):** `rehypeAsciiHeadingIds` exporta `headings` (`{ id, text, depth }`) en build desde cada `.mdx` usando la misma función `slugifyHeading()` que asigna los `id` en el DOM, manteniendo sincronizados el índice de secciones y las etiquetas de visuales sin cargar Markdown crudo en el cliente.
+- **Layout responsive (`src/components/article/ArticleLayout.tsx`, `ArticleMdxContent.tsx`, `ArticleVisualPanel.tsx`, `ArticleVisualCard.tsx`):**
+  - Encabezado editorial con categoría del árbol (`Raíces` / `Tronco` / `Frutos`), fecha determinista en UTC (`Intl.DateTimeFormat`), título `<h1>`, resumen, etiquetas y aviso explícito de prototipo cuando `isPlaceholder: true`.
+  - Desde `lg` (`1024px`): grilla de dos columnas con columna de lectura a la izquierda (`--measure-prose: 34rem`, ~70 caracteres reales por línea en Geist Variable a 16px) y columna visual derecha con panel `sticky` (`top: 2rem`) que muestra el visual inicial y el índice navegable `#id`. Preparado para recibir `activeSectionId` reactivo en F014.
+  - Por debajo de `1024px` (tablet `768px`, zoom `200%`, mobile `390px` y `320px`): una sola columna sin sticky lateral, visuales integrados debajo de su encabezado `##`/`###` vía componentes MDX (100% estático en HTML prerenderizado sin JavaScript) e índice desplegable nativo `<details>`.
+
 ## Proyectos: caso de estudio
 
 1. Contexto y problema.
