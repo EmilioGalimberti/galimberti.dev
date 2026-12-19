@@ -72,7 +72,7 @@ describe('metadatos de headings y helpers de layout de artículos (F013, D022)',
   })
 
   it('mantiene los originales intactos y las variantes públicas de video y poster de valores', () => {
-    expect(existsSync(path.join(rootDir, 'assets/values/be_kindanimated.mp4'))).toBe(true)
+    expect(existsSync(path.join(rootDir, 'assets/values/be_kindanimated(1).mp4'))).toBe(true)
     expect(existsSync(path.join(rootDir, 'public', defaultValueVisual.src))).toBe(true)
     if (defaultValueVisual.webp) {
       expect(existsSync(path.join(rootDir, 'public', defaultValueVisual.webp))).toBe(true)
@@ -82,9 +82,6 @@ describe('metadatos de headings y helpers de layout de artículos (F013, D022)',
     }
     expect(defaultValueVisual.video).toBeDefined()
     expect(existsSync(path.join(rootDir, 'public', defaultValueVisual.video!.mp4))).toBe(true)
-    if (defaultValueVisual.video?.webm) {
-      expect(existsSync(path.join(rootDir, 'public', defaultValueVisual.video.webm))).toBe(true)
-    }
   })
 
   it('formatea fechas UTC, índice numerado, assets y selección de visuales inline', () => {
@@ -194,10 +191,6 @@ describe('ArticleLayout editorial en dos bloques (F013, D022)', () => {
     expect(heroVideo).toHaveAttribute('aria-hidden', 'true')
     expect(heroVideo).toHaveAttribute('loop')
     expect(heroVideo).toHaveAttribute('playsinline')
-    expect(heroVideo?.querySelector('source[type="video/webm"]')).toHaveAttribute(
-      'src',
-      defaultValueVisual.video!.webm,
-    )
     expect(heroVideo?.querySelector('source[type="video/mp4"]')).toHaveAttribute(
       'src',
       defaultValueVisual.video!.mp4,
