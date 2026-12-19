@@ -1,6 +1,8 @@
 # D008 — Layout de artículos
 
-**Fecha:** 2026-12-08 · **Estado:** vigente
+**Fecha:** 2026-12-08 · **Estado:** reemplazada por [D022](./D022-article-editorial-layout.md) (2026-12-19)
+
+> **Nota:** conservada como registro histórico. La arquitectura vigente de artículos vive en [D022 — Layout editorial de artículos en dos bloques](./D022-article-editorial-layout.md).
 
 ## Decisión
 
