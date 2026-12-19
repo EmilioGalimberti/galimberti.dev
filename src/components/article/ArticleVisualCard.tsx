@@ -5,12 +5,14 @@ import type { ArticleVisual } from '../../lib/content-schema'
 /**
  * Pieza visual de valores para artículos (F013, D022).
  *
- * - `hero`: integra la escena de valores (video animado en bucle silencioso con
- *   poster estático del primer cuadro para LCP inmediato, cero CLS y fallback
- *   bajo `prefers-reduced-motion: reduce`). En desktop se ancla a la izquierda
- *   de su encuadre (`object-left`) dentro del lienzo derecho para mostrar íntegro
- *   el texto «BE KIND», la Tierra azul y el horizonte; en mobile/tablet usa
- *   proporción panorámica 16:9 a ancho completo sin recortes.
+ * - `hero`: integra la escena de valores sobre `bg-canvas` con `mix-blend-lighten`.
+ *   Cuando el asset incluye video, `<picture>` y `<video>` son estrictamente
+ *   mutuamente excluyentes por CSS (`motion-safe:hidden` vs. `hidden motion-safe:block`):
+ *   - En movimiento normal solo se pinta `<video poster="...">` directamente
+ *     sobre `bg-canvas`, evitando que una imagen estática debajo sangre a través
+ *     de `mix-blend-mode: lighten` (sin nubes congeladas fantasma).
+ *   - Con `prefers-reduced-motion: reduce` (con o sin JS) el video se oculta y
+ *     se pausa, quedando visible únicamente el `<picture>` estático AVIF/WebP/JPG.
  * - `inline`: visual específico de una sección en mobile/tablet (`< lg`).
  */
 export type ArticleVisualCardProps = {
@@ -43,7 +45,7 @@ export function ArticleVisualCard({ visual, variant }: ArticleVisualCardProps) {
       }
       if (video.paused) {
         void Promise.resolve(video.play()).catch(() => {
-          // Si el navegador bloquea autoplay, el poster estático permanece visible.
+          // Si el navegador bloquea autoplay, el poster del video permanece visible.
         })
       }
     }
@@ -59,6 +61,12 @@ export function ArticleVisualCard({ visual, variant }: ArticleVisualCardProps) {
     ? 'h-full w-full object-cover object-center lg:object-left'
     : 'h-full w-full object-cover object-center'
 
+  const pictureClass = showVideo
+    ? 'block h-full w-full mix-blend-lighten motion-safe:hidden'
+    : isHero
+      ? 'block h-full w-full mix-blend-lighten'
+      : 'block h-full w-full'
+
   return (
     <figure
       data-article-visual={variant}
@@ -69,7 +77,7 @@ export function ArticleVisualCard({ visual, variant }: ArticleVisualCardProps) {
           : 'm-0 aspect-video w-full max-w-[34rem] overflow-hidden bg-canvas'
       }
     >
-      <picture className={isHero ? 'block h-full w-full mix-blend-lighten' : 'block h-full w-full'}>
+      <picture className={pictureClass}>
         {asset.avif ? <source srcSet={asset.avif} type="image/avif" /> : null}
         {asset.webp ? <source srcSet={asset.webp} type="image/webp" /> : null}
         <img
@@ -107,7 +115,13 @@ export function ArticleVisualCard({ visual, variant }: ArticleVisualCardProps) {
         </video>
       ) : null}
 
-      {visual?.caption ? <figcaption className="sr-only">{visual.caption}</figcaption> : null}
+      {showVideo || visual?.caption ? (
+        <figcaption className="sr-only">
+          {showVideo ? <span className="hidden motion-safe:inline">{asset.alt}</span> : null}
+          {showVideo && visual?.caption ? ' ' : null}
+          {visual?.caption ?? null}
+        </figcaption>
+      ) : null}
     </figure>
   )
 }

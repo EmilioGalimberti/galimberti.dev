@@ -2,10 +2,12 @@
  * Integración atmosférica del visual de valores en la portada de artículos (F013, D022).
  *
  * D002 concentra acá las máscaras y degradados que Tailwind no expresa con claridad:
- * - `mix-blend-mode: lighten` sobre `<picture>` y `<video>` dentro del `<figure>`
- *   con `bg-canvas` (#080b10) absorbe el negro puro del espacio nocturno del video
- *   y lo funde sin costura con el fondo del sitio, conservando intactos el texto
- *   «BE KIND», las estrellas, la Tierra azul y el horizonte verde.
+ * - `mix-blend-mode: lighten` sobre la capa activa (`<video>` en movimiento normal
+ *   o `<picture>` bajo `prefers-reduced-motion: reduce`, mutuamente excluyentes
+ *   por CSS para que nunca se mezclen entre sí) dentro del `<figure>` con
+ *   `bg-canvas` (#080b10) absorbe el negro puro del espacio nocturno y lo funde
+ *   sin costura con el fondo del sitio, conservando intactos «BE KIND», las
+ *   estrellas, la Tierra azul y el horizonte verde.
  * - Las máscaras difuminadas suavizan el encuentro con el texto del artículo, el
  *   header y la línea divisoria del cuerpo sin invadir la zona donde vive «BE KIND».
  * - Con `prefers-reduced-motion: reduce`, el video queda oculto por CSS incluso

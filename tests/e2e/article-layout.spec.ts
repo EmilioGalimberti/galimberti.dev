@@ -58,22 +58,15 @@ test('el layout de artículo responde correctamente al viewport sin errores ni o
     .evaluate((el) => getComputedStyle(el).position)
   expect(headerPosition).toBe('static')
 
-  // El visual panorámico 16:9 de la portada carga poster + video animado silencioso en bucle
+  // El visual panorámico 16:9 reproduce el video silencioso en bucle sin superponer <picture> debajo
+  // (regresión: evita que un póster estático debajo sangre por `mix-blend-mode: lighten`).
   const heroFigure = page.locator('[data-article-visual="hero"]')
-  const heroImg = heroFigure.locator('img')
+  const heroPicture = heroFigure.locator('picture')
   const heroVideo = heroFigure.locator('[data-article-hero-video]')
   await expect(heroFigure).toBeVisible()
-  await expect(heroImg).toBeVisible()
   await expect(heroVideo).toBeVisible()
-
-  const imgMetrics = await heroImg.evaluate((el: HTMLImageElement) => ({
-    complete: el.complete,
-    naturalWidth: el.naturalWidth,
-    naturalHeight: el.naturalHeight,
-  }))
-  expect(imgMetrics.complete).toBe(true)
-  expect(imgMetrics.naturalWidth).toBeGreaterThan(0)
-  expect(imgMetrics.naturalWidth).toBeGreaterThan(imgMetrics.naturalHeight)
+  await expect(heroPicture).toBeHidden()
+  await expect(heroVideo).toHaveAttribute('poster', /\/images\/values\/be-kind-poster\.webp$/)
 
   await expect
     .poll(async () =>
@@ -293,7 +286,7 @@ test('tablet 768px, zoom 200% y reduced motion mantienen legibilidad sin overflo
   )
   expect(zoomReflowOk).toBe(true)
 
-  // Escalado de texto al 200% + reduced motion en 1440×900: video oculto y pausado, poster visible
+  // Escalado de texto al 200% + reduced motion en 1440×900: video oculto y pausado, <picture> estático visible y cargado
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(page.locator('[data-article-hero-video]')).toBeHidden()
@@ -301,7 +294,23 @@ test('tablet 768px, zoom 200% y reduced motion mantienen legibilidad sin overflo
     .locator('[data-article-hero-video]')
     .evaluate((el: HTMLVideoElement) => el.paused)
   expect(videoPaused).toBe(true)
-  await expect(page.locator('[data-article-visual="hero"] img')).toBeVisible()
+
+  const reducedImg = page.locator('[data-article-visual="hero"] img')
+  await expect(reducedImg).toBeVisible()
+  await expect
+    .poll(async () =>
+      reducedImg.evaluate((el: HTMLImageElement) => ({
+        complete: el.complete,
+        naturalWidth: el.naturalWidth,
+        naturalHeight: el.naturalHeight,
+      })),
+    )
+    .toMatchObject({
+      complete: true,
+      naturalWidth: 1280,
+      naturalHeight: 720,
+    })
+
   await page.evaluate(() => {
     document.documentElement.style.fontSize = '200%'
   })
@@ -331,8 +340,16 @@ test('el artículo, índice numerado y ficha son navegables y comprensibles sin 
     await expect(page.getByRole('main')).toHaveCount(1)
     await expect(page.getByRole('contentinfo')).toHaveCount(1)
     await expect(page.locator('[data-article-visual="hero"]')).toBeVisible()
+    await expect(page.locator('[data-article-hero-video]')).toBeVisible()
+    await expect(page.locator('[data-article-visual="hero"] picture')).toBeHidden()
     await expect(page.locator('[data-article-toc="desktop"]')).toBeVisible()
     await expect(page.locator('[data-article-meta="desktop"]')).toBeVisible()
+
+    // Sin JS + reduced motion: CSS muestra el <picture> estático y oculta el video
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await expect(page.locator('[data-article-hero-video]')).toBeHidden()
+    await expect(page.locator('[data-article-visual="hero"] img')).toBeVisible()
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
 
     await page
       .locator('[data-article-toc="desktop"]')

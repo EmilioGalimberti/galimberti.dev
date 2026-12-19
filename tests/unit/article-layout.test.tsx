@@ -179,6 +179,10 @@ describe('ArticleLayout editorial en dos bloques (F013, D022)', () => {
 
     const heroVisual = hero?.querySelector('[data-article-visual="hero"]')
     expect(heroVisual).not.toBeNull()
+    const heroPicture = heroVisual?.querySelector('picture')
+    expect(heroPicture).not.toBeNull()
+    expect(heroPicture?.className).toContain('motion-safe:hidden')
+
     const heroImg = within(heroVisual as HTMLElement).getByRole('img', {
       name: defaultValueVisual.alt,
     })
@@ -188,6 +192,9 @@ describe('ArticleLayout editorial en dos bloques (F013, D022)', () => {
 
     const heroVideo = heroVisual?.querySelector<HTMLVideoElement>('[data-article-hero-video]')
     expect(heroVideo).not.toBeNull()
+    expect(heroVideo?.className).toContain('hidden')
+    expect(heroVideo?.className).toContain('motion-safe:block')
+    expect(heroVideo).toHaveAttribute('poster', defaultValueVisual.webp)
     expect(heroVideo).toHaveAttribute('aria-hidden', 'true')
     expect(heroVideo).toHaveAttribute('loop')
     expect(heroVideo).toHaveAttribute('playsinline')
@@ -273,11 +280,12 @@ describe('ArticleLayout editorial en dos bloques (F013, D022)', () => {
 
     const { container } = renderArticleInRouter(articleWithImages)
 
-    // La portada muestra el primer visual (imagen propia, sin superponer video por defecto)
+    // La portada muestra el primer visual (imagen propia, sin superponer video por defecto ni ocultarse)
     const heroEl = container.querySelector('[data-article-hero]') as HTMLElement
     const heroImg = within(heroEl).getByRole('img', { name: 'Visual de portada de valores' })
     expect(heroImg).toHaveAttribute('src', '/images/values/be-kind-poster.jpg')
     expect(heroEl.querySelector('[data-article-hero-video]')).toBeNull()
+    expect(heroEl.querySelector('picture')?.className).not.toContain('motion-safe:hidden')
 
     // En el cuerpo mobile solo aparece el visual distinto de "aprendizaje" junto a su heading
     const inlineVisuals = container.querySelectorAll('[data-article-visual="inline"]')
