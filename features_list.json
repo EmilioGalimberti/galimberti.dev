@@ -273,7 +273,7 @@
       "title": "Loader MDX y esquema de contenido",
       "phase": "content",
       "mvp": true,
-      "status": "review",
+      "status": "done",
       "dependsOn": ["F001"],
       "description": "Configurar MDX, frontmatter tipado y validación con errores comprensibles para artículos y visuales.",
       "acceptanceCriteria": [
@@ -287,7 +287,11 @@
         "npm run validate:content y npm run build pasan con fixtures válidos."
       ],
       "docs": ["docs/CONTENT.md", "docs/decisions/D006-mdx-prerender.md"],
-      "approval": null
+      "approval": {
+        "by": "user",
+        "date": "2026-12-18",
+        "confirmation": "F011 aprobada"
+      }
     },
     {
       "id": "F012",
