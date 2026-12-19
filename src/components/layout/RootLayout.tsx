@@ -33,3 +33,8 @@ export function RootLayout() {
     </div>
   )
 }
+
+/** Fallback silencioso requerido por React Router data mode cuando no hay datos hidratados. */
+export function RouteHydrateFallback() {
+  return null
+}

@@ -4,16 +4,16 @@ import { Page } from '../components/layout/Page'
 import { useDocumentTitle } from '../lib/use-document-title'
 
 /**
- * Fallback 404 básico del shell (F004).
+ * Fallback 404 del shell (F004, prerenderizado en `dist/404.html` por F012).
  *
- * Cubre cualquier ruta no declarada con la splat de `routes.ts`: dice que la ruta
- * no existe y devuelve a home. La página 404 diseñada (con navegación y visual
- * propio) es F023, y el estado HTTP real de una ruta inexistente depende del
- * prerender y del hosting: ver docs/ARCHITECTURE.md y F012.
+ * Cubre cualquier ruta no declarada y los slugs inexistentes de `/articulos/:slug`.
+ * La página 404 diseñada con navegación ampliada pertenece a F023.
  */
 export function NotFound() {
   const location = useLocation()
   useDocumentTitle('Página no encontrada')
+
+  const showPath = location.pathname !== '/404' && location.pathname !== '/404.html'
 
   return (
     <Page align="center">
@@ -21,9 +21,15 @@ export function NotFound() {
       <h1 className="max-w-[24ch] text-3xl font-semibold text-balance">Página no encontrada</h1>
 
       <p className="max-w-(--measure-prose) text-lg text-ink-muted">
-        No hay nada en{' '}
-        <span className="break-words font-mono text-base text-ink">{location.pathname}</span>. Esta
-        página es provisoria: la versión 404 con diseño propio llega más adelante.
+        {showPath ? (
+          <>
+            No hay nada en{' '}
+            <span className="break-words font-mono text-base text-ink">{location.pathname}</span>.
+          </>
+        ) : (
+          'No encontramos la página que buscabas.'
+        )}{' '}
+        Podés volver al inicio para seguir recorriendo el sitio.
       </p>
 
       <Link to={paths.home} className="mt-4 text-base">
