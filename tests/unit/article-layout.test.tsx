@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { render, screen, within } from '@testing-library/react'
@@ -7,19 +7,20 @@ import { describe, expect, it } from 'vitest'
 import { paths } from '../../src/app/paths'
 import { routes } from '../../src/app/routes'
 import { ArticleLayout } from '../../src/components/article/ArticleLayout'
+import { defaultValueVisual } from '../../src/data/value-visuals'
 import {
   buildArticleVisualMap,
   formatArticleDate,
   getInitialArticleVisual,
+  resolveArticleVisualAsset,
   resolveVisualSectionTitle,
+  selectInlineMobileVisuals,
 } from '../../src/lib/article-layout'
 import { getArticleBySlug, getPublishedArticles, type LoadedArticle } from '../../src/lib/articles'
 import { contrastRatio } from '../../src/lib/contrast'
 
-const tokensPath = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  '../../src/styles/tokens.css',
-)
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+const tokensPath = path.join(rootDir, 'src/styles/tokens.css')
 
 function readColorTokens(): Record<string, string> {
   const css = readFileSync(tokensPath, 'utf8')
@@ -69,7 +70,18 @@ describe('metadatos de headings y helpers de layout de artículos (F013)', () =>
     })
   })
 
-  it('formatea fechas ISO de manera determinista en UTC y resuelve títulos de sección', () => {
+  it('mantiene el original intacto y las variantes públicas del visual de valores', () => {
+    expect(existsSync(path.join(rootDir, 'assets/values/be_kind.jpg'))).toBe(true)
+    expect(existsSync(path.join(rootDir, 'public', defaultValueVisual.src))).toBe(true)
+    if (defaultValueVisual.webp) {
+      expect(existsSync(path.join(rootDir, 'public', defaultValueVisual.webp))).toBe(true)
+    }
+    if (defaultValueVisual.avif) {
+      expect(existsSync(path.join(rootDir, 'public', defaultValueVisual.avif))).toBe(true)
+    }
+  })
+
+  it('formatea fechas ISO de manera determinista en UTC, resuelve assets y deduplica visuales inline', () => {
     expect(formatArticleDate('2026-12-18')).toMatch(/18.+diciembre.+2026/i)
     expect(formatArticleDate('2026-01-01')).toMatch(/1.+enero.+2026/i)
 
@@ -95,16 +107,38 @@ describe('metadatos de headings y helpers de layout de artículos (F013)', () =>
     expect(getInitialArticleVisual(visuals)?.sectionId).toBe('contexto')
     expect(getInitialArticleVisual(visuals, 'reflexion')?.sectionId).toBe('reflexion')
     expect(getInitialArticleVisual(visuals, 'inexistente')?.sectionId).toBe('contexto')
+
+    // Fallback al visual de valores por defecto y deduplicación en mobile
+    expect(resolveArticleVisualAsset(visuals[0]!)).toEqual(defaultValueVisual)
+    const deduped = selectInlineMobileVisuals(visuals)
+    expect(deduped.size).toBe(1)
+    expect(deduped.has('contexto')).toBe(true)
+
+    // Cuando cada sección tiene su propia imagen, todas se mantienen en mobile
+    const distinctInline = selectInlineMobileVisuals([
+      {
+        sectionId: 'contexto',
+        image: '/images/values/be-kind.jpg',
+        alt: 'Valor 1',
+        caption: 'Primera reflexión editorial con imagen propia.',
+      },
+      {
+        sectionId: 'reflexion',
+        image: '/images/hero/hero-desktop-1280.webp',
+        alt: 'Valor 2',
+        caption: 'Segunda reflexión editorial con otra imagen.',
+      },
+    ])
+    expect(distinctInline.size).toBe(2)
   })
 
-  it('los pares de color usados en paneles y etiquetas del artículo cumplen WCAG AA (>= 4.5)', () => {
+  it('los pares de color usados en lectura y enlaces cumplen WCAG AA (>= 4.5)', () => {
     const colors = readColorTokens()
     const pairs: Array<[string, string, number]> = [
-      ['--color-ink', '--color-surface', 4.5],
-      ['--color-ink-muted', '--color-surface', 4.5],
-      ['--color-ink-faint', '--color-surface', 4.5],
-      ['--color-brand', '--color-surface', 4.5],
-      ['--color-ink', '--color-tint', 4.5],
+      ['--color-ink', '--color-canvas', 4.5],
+      ['--color-ink-muted', '--color-canvas', 4.5],
+      ['--color-ink-faint', '--color-canvas', 4.5],
+      ['--color-brand', '--color-canvas', 4.5],
     ]
 
     for (const [fg, bg, minRatio] of pairs) {
@@ -114,19 +148,27 @@ describe('metadatos de headings y helpers de layout de artículos (F013)', () =>
   })
 })
 
-describe('ArticleLayout responsive (F013)', () => {
-  it('renderiza encabezado, lectura, columna visual desktop y visuales inline por sección', () => {
+describe('ArticleLayout minimalista 50/50 (F013)', () => {
+  it('renderiza solo título y texto a la izquierda, imagen de valores a la derecha y visual inline en mobile', () => {
     const article = getArticleBySlug('fruto-agenda-taller-demo')
     expect(article).toBeDefined()
     const { container } = renderArticleInRouter(article!)
 
-    // Encabezado editorial y un único h1
+    // Encabezado minimalista: únicamente el título h1, sin metadatos ni etiquetas
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(article!.frontmatter.title)
-    expect(screen.getByText(article!.frontmatter.summary)).toBeInTheDocument()
-    expect(screen.getByText('Frutos')).toBeInTheDocument()
+    expect(screen.queryByText(article!.frontmatter.summary)).not.toBeInTheDocument()
+    expect(screen.queryByText('Frutos')).not.toBeInTheDocument()
+    expect(screen.queryByText(/18 de diciembre de 2026/i)).not.toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Etiquetas del artículo' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/En este artículo/i)).not.toBeInTheDocument()
+    expect(screen.queryByText('01/03')).not.toBeInTheDocument()
 
-    // Columna visual lateral de desktop con visual inicial e índice de encabezados
+    // Grilla 50/50 a ancho completo en desktop
+    const grid = container.querySelector('[data-article-grid]')
+    expect(grid?.className).toContain('lg:grid-cols-2')
+
+    // Mitad visual derecha en desktop con imagen de valores sticky
     const desktopPanel = container.querySelector('[data-article-visual-panel="desktop"]')
     expect(desktopPanel).not.toBeNull()
     expect(desktopPanel?.className).toContain('hidden')
@@ -135,36 +177,33 @@ describe('ArticleLayout responsive (F013)', () => {
     const sidebarVisual = desktopPanel?.querySelector('[data-article-visual="sidebar"]')
     expect(sidebarVisual).not.toBeNull()
     expect(sidebarVisual).toHaveAttribute('data-visual-section', 'contexto-y-problema')
-    expect(sidebarVisual).toHaveTextContent(article!.frontmatter.visuals[0]!.caption)
-    expect(sidebarVisual).toHaveTextContent('01/03')
 
-    const desktopNav = within(desktopPanel as HTMLElement).getByRole('navigation', {
-      name: 'En este artículo',
+    const sidebarImg = within(sidebarVisual as HTMLElement).getByRole('img', {
+      name: defaultValueVisual.alt,
     })
-    const tocLinks = within(desktopNav).getAllByRole('link')
-    expect(tocLinks).toHaveLength(article!.headings.length)
+    expect(sidebarImg).toHaveAttribute('src', defaultValueVisual.src)
+    expect(sidebarImg).toHaveAttribute('width', String(defaultValueVisual.width))
+    expect(sidebarImg).toHaveAttribute('height', String(defaultValueVisual.height))
+
+    // Cada heading conserva su id sincronizado para deep-linking y F014
     for (const heading of article!.headings) {
-      const link = within(desktopNav).getByRole('link', { name: heading.text })
-      expect(link).toHaveAttribute('href', `#${heading.id}`)
       expect(document.getElementById(heading.id)).not.toBeNull()
     }
 
-    // Visuales inline integrados junto a cada sección para mobile/tablet (sin sticky)
+    // Visual inline integrado junto a su sección para mobile/tablet (sin duplicar ni sticky)
     const inlineVisuals = Array.from(
       container.querySelectorAll<HTMLElement>('[data-article-visual="inline"]'),
     )
-    expect(inlineVisuals).toHaveLength(article!.frontmatter.visuals.length)
+    expect(inlineVisuals).toHaveLength(1)
 
-    for (const visual of article!.frontmatter.visuals) {
-      const headingEl = document.getElementById(visual.sectionId)
-      expect(headingEl).not.toBeNull()
-      const wrapper = headingEl?.nextElementSibling
-      expect(wrapper?.className).toContain('lg:hidden')
-      expect(wrapper?.className).not.toContain('sticky')
-      const card = wrapper?.querySelector(`[data-visual-section="${visual.sectionId}"]`)
-      expect(card).not.toBeNull()
-      expect(card).toHaveTextContent(visual.caption)
-    }
+    const firstVisual = article!.frontmatter.visuals[0]!
+    const headingEl = document.getElementById(firstVisual.sectionId)
+    expect(headingEl).not.toBeNull()
+    const wrapper = headingEl?.nextElementSibling
+    expect(wrapper?.className).toContain('lg:hidden')
+    expect(wrapper?.className).not.toContain('sticky')
+    const inlineFigure = wrapper?.querySelector(`[data-visual-section="${firstVisual.sectionId}"]`)
+    expect(inlineFigure).not.toBeNull()
 
     // Un único enlace de retorno a la home
     expect(screen.getByRole('link', { name: 'Volver a la home' })).toHaveAttribute(
@@ -173,7 +212,7 @@ describe('ArticleLayout responsive (F013)', () => {
     )
   })
 
-  it('soporta visuales con imagen verificada manteniendo alt y frase en HTML real', () => {
+  it('soporta visuales con imagen verificada en frontmatter manteniendo alt y caption accesible', () => {
     const baseArticle = getArticleBySlug('raiz-curiosidad-por-los-sistemas')
     expect(baseArticle).toBeDefined()
 
@@ -184,7 +223,7 @@ describe('ArticleLayout responsive (F013)', () => {
         visuals: [
           {
             sectionId: 'contexto',
-            image: '/images/hero/hero-wide-1280.webp',
+            image: '/images/hero/hero-desktop-1280.webp',
             alt: 'Diagrama ilustrativo del recorrido de sistemas',
             caption: 'Entender las piezas de un sistema antes de elegir herramientas.',
           },
@@ -194,16 +233,16 @@ describe('ArticleLayout responsive (F013)', () => {
     }
 
     const { container } = renderArticleInRouter(articleWithImage)
-    const sidebarCard = container.querySelector('[data-article-visual="sidebar"]')
-    expect(sidebarCard).not.toBeNull()
+    const sidebarFigure = container.querySelector('[data-article-visual="sidebar"]')
+    expect(sidebarFigure).not.toBeNull()
 
-    const img = within(sidebarCard as HTMLElement).getByRole('img', {
+    const img = within(sidebarFigure as HTMLElement).getByRole('img', {
       name: 'Diagrama ilustrativo del recorrido de sistemas',
     })
-    expect(img).toHaveAttribute('src', '/images/hero/hero-wide-1280.webp')
+    expect(img).toHaveAttribute('src', '/images/hero/hero-desktop-1280.webp')
     expect(img).toHaveAttribute('width')
     expect(img).toHaveAttribute('height')
-    expect(sidebarCard).toHaveTextContent(
+    expect(sidebarFigure).toHaveTextContent(
       'Entender las piezas de un sistema antes de elegir herramientas.',
     )
   })
@@ -226,7 +265,7 @@ describe('ArticleLayout responsive (F013)', () => {
     // El footer de nivel de sitio es hermano posterior de <main>.
     const siteFooter = main.nextElementSibling
     expect(siteFooter?.tagName).toBe('FOOTER')
-    expect(container.querySelectorAll('article > header')).toHaveLength(1)
-    expect(container.querySelectorAll('article > footer')).toHaveLength(1)
+    expect(container.querySelectorAll('article header')).toHaveLength(1)
+    expect(container.querySelectorAll('article footer')).toHaveLength(1)
   })
 })

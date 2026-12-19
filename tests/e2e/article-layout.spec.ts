@@ -1,15 +1,15 @@
 import { expect, test } from '@playwright/test'
 
 /**
- * Verificación visual y funcional del layout responsive de artículos (F013).
+ * Verificación visual y funcional del layout responsive minimalista de artículos (F013).
  *
- * Cubre criterios de aceptación y plan de verificación:
- * - Ancho de lectura de ~65–75 caracteres en desktop.
- * - Columna de lectura a la izquierda y visual sticky a la derecha en desktop
- *   sin reducir legibilidad ni solaparse.
- * - Una sola columna en tablet (768px), mobile (390px) y angosto (320px),
- *   con visuales integrados cerca de su sección y sin sticky lateral.
- * - Zoom 200%, navegación por headings y comprensibilidad sin JavaScript.
+ * Cubre criterios de aceptación y decisiones de diseño vigentes:
+ * - Desktop: pantalla dividida 50/50. Izquierda con solo título y texto
+ *   (~65–75 caracteres por línea); derecha con imagen de valores sticky ocupando
+ *   exactamente la mitad derecha del viewport sin tarjetas ni índices encima.
+ * - Tablet (768px), mobile (390px) y angosto (320px): una sola columna con el
+ *   visual integrado junto a su sección y sin sticky lateral.
+ * - Zoom 200%, navegación por headings (`#id`) y comprensibilidad sin JavaScript.
  */
 
 const articleUrl = '/articulos/fruto-agenda-taller-demo'
@@ -19,6 +19,7 @@ test('el layout de artículo responde correctamente al viewport sin errores ni o
 }, testInfo) => {
   const consoleIssues: string[] = []
   const pageErrors: string[] = []
+  const failedRequests: string[] = []
 
   page.on('console', (message) => {
     if (message.type() === 'error' || message.type() === 'warning') {
@@ -26,11 +27,21 @@ test('el layout de artículo responde correctamente al viewport sin errores ni o
     }
   })
   page.on('pageerror', (error) => pageErrors.push(error.message))
+  page.on('response', (response) => {
+    if (response.status() >= 400) {
+      failedRequests.push(`${response.status()} ${response.url()}`)
+    }
+  })
 
   await page.goto(articleUrl)
   await page.evaluate(() => document.fonts.ready)
 
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+
+  // Ausencia del ruido de metadatos / TOC descartado por diseño
+  await expect(page.getByText('En este artículo')).toHaveCount(0)
+  await expect(page.getByText('01/03')).toHaveCount(0)
+  await expect(page.getByText('18 de diciembre de 2026')).toHaveCount(0)
 
   // Landmarks ARIA reales en Chromium: un único banner, main y contentinfo
   await expect(page.getByRole('banner')).toHaveCount(1)
@@ -56,46 +67,64 @@ test('el layout de artículo responde correctamente al viewport sin errores ni o
   if (isDesktop) {
     const prose = page.locator('[data-article-prose]')
     const panel = page.locator('[data-article-visual-panel="desktop"]')
-    const sidebarCard = panel.locator('[data-article-visual="sidebar"]')
+    const sidebarFigure = panel.locator('[data-article-visual="sidebar"]')
+    const sidebarImg = sidebarFigure.locator('img')
 
     await expect(prose).toBeVisible()
     await expect(panel).toBeVisible()
-    await expect(sidebarCard).toBeVisible()
+    await expect(sidebarFigure).toBeVisible()
+    await expect(sidebarImg).toBeVisible()
 
-    // Lectura a la izquierda y columna visual a la derecha sin solapamiento
+    // La imagen de valores carga correctamente sin roturas
+    const imgMetrics = await sidebarImg.evaluate((el: HTMLImageElement) => ({
+      complete: el.complete,
+      naturalWidth: el.naturalWidth,
+      naturalHeight: el.naturalHeight,
+    }))
+    expect(imgMetrics.complete).toBe(true)
+    expect(imgMetrics.naturalWidth).toBeGreaterThan(0)
+    expect(imgMetrics.naturalHeight).toBeGreaterThan(0)
+
+    // El panel derecho ocupa exactamente la mitad derecha de la pantalla (50%)
+    const viewport = page.viewportSize()!
     const proseBox = await prose.boundingBox()
     const panelBox = await panel.boundingBox()
     expect(proseBox).not.toBeNull()
     expect(panelBox).not.toBeNull()
-    expect(panelBox!.x).toBeGreaterThanOrEqual(proseBox!.x + proseBox!.width - 1)
-    expect(panelBox!.width).toBeGreaterThanOrEqual(260)
+    expect(panelBox!.x).toBeGreaterThanOrEqual(proseBox!.x + proseBox!.width)
+    expect(Math.abs(panelBox!.x - viewport.width / 2)).toBeLessThanOrEqual(1)
+    expect(Math.abs(panelBox!.width - viewport.width / 2)).toBeLessThanOrEqual(1)
+    expect(Math.abs(panelBox!.x + panelBox!.width - viewport.width)).toBeLessThanOrEqual(1)
 
-    // El contenedor interno del panel visual es sticky en desktop y permanece
-    // visible al scrollear mientras el header del sitio desaparece (D012)
+    // El contenedor interno es sticky a altura completa (`h-dvh`) y permanece
+    // pegado a `top: 0` al scrollear mientras el header estático desaparece (D012)
     const stickyPosition = await panel
       .locator('> div')
       .evaluate((el) => getComputedStyle(el).position)
     expect(stickyPosition).toBe('sticky')
 
     await page.evaluate(() => window.scrollTo(0, 620))
-    const scrollPositions = await page.evaluate(() => ({
-      stickyTop:
-        document
-          .querySelector('[data-article-visual-panel="desktop"] > div')
-          ?.getBoundingClientRect().top ?? -1,
-      headerBottom: document.querySelector('header')?.getBoundingClientRect().bottom ?? 999,
-    }))
-    expect(scrollPositions.stickyTop).toBeGreaterThanOrEqual(24)
-    expect(scrollPositions.stickyTop).toBeLessThanOrEqual(40)
+    const scrollPositions = await page.evaluate(() => {
+      const stickyEl = document.querySelector('[data-article-visual-panel="desktop"] > div')
+      const rect = stickyEl?.getBoundingClientRect()
+      return {
+        stickyTop: rect?.top ?? -1,
+        stickyHeight: rect?.height ?? 0,
+        viewportHeight: window.innerHeight,
+        headerBottom: document.querySelector('header')?.getBoundingClientRect().bottom ?? 999,
+      }
+    })
+    expect(Math.abs(scrollPositions.stickyTop)).toBeLessThanOrEqual(1)
+    expect(
+      Math.abs(scrollPositions.stickyHeight - scrollPositions.viewportHeight),
+    ).toBeLessThanOrEqual(1)
     expect(scrollPositions.headerBottom).toBeLessThan(0)
     await page.evaluate(() => window.scrollTo(0, 0))
 
-    // Los visuales inline de mobile no se duplican en desktop
-    const inlineCount = await page.locator('[data-article-visual="inline"]').count()
-    expect(inlineCount).toBe(3)
-    for (let i = 0; i < inlineCount; i++) {
-      await expect(page.locator('[data-article-visual="inline"]').nth(i)).toBeHidden()
-    }
+    // El visual inline de mobile no se muestra en desktop
+    const inlineVisuals = page.locator('[data-article-visual="inline"]')
+    await expect(inlineVisuals).toHaveCount(1)
+    await expect(inlineVisuals.first()).toBeHidden()
 
     // Medida de lectura real: 65–75 caracteres promedio en líneas completas de párrafo
     const measureStats = await page.evaluate(() => {
@@ -148,49 +177,38 @@ test('el layout de artículo responde correctamente al viewport sin errores ni o
     expect(measureStats.avg).toBeGreaterThanOrEqual(63)
     expect(measureStats.avg).toBeLessThanOrEqual(77)
 
-    // Navegación por headings desde el índice lateral
-    await panel.getByRole('link', { name: 'Resultado de muestra' }).click()
-    await expect(page).toHaveURL(/#resultado-de-muestra$/)
+    // Navegación directa por hash de heading `#resultado-de-muestra`
+    await page.goto(`${articleUrl}#resultado-de-muestra`)
     const targetHeadingBox = await page.locator('#resultado-de-muestra').boundingBox()
     expect(targetHeadingBox).not.toBeNull()
     expect(targetHeadingBox!.y).toBeGreaterThanOrEqual(0)
   } else {
-    // Mobile (390px) y angosto (320px): una sola columna, sin sticky lateral, visuales integrados
+    // Mobile (390px) y angosto (320px): una sola columna, sin sticky lateral, visual integrado
     await expect(page.locator('[data-article-visual-panel="desktop"]')).toBeHidden()
 
     const inlineVisuals = page.locator('[data-article-visual="inline"]')
-    await expect(inlineVisuals).toHaveCount(3)
+    await expect(inlineVisuals).toHaveCount(1)
 
-    const sections = ['contexto-y-problema', 'decisiones-y-criterios', 'resultado-de-muestra']
-    for (const sectionId of sections) {
-      const heading = page.locator(`#${sectionId}`)
-      const card = page.locator(
-        `[data-article-visual="inline"][data-visual-section="${sectionId}"]`,
-      )
+    const heading = page.locator('#contexto-y-problema')
+    const visual = page.locator(
+      '[data-article-visual="inline"][data-visual-section="contexto-y-problema"]',
+    )
 
-      await expect(heading).toBeVisible()
-      await expect(card).toBeVisible()
+    await expect(heading).toBeVisible()
+    await expect(visual).toBeVisible()
 
-      const cardPosition = await card.evaluate((el) => getComputedStyle(el).position)
-      expect(cardPosition).not.toBe('sticky')
-      expect(cardPosition).not.toBe('fixed')
+    const visualPosition = await visual.evaluate((el) => getComputedStyle(el).position)
+    expect(visualPosition).not.toBe('sticky')
+    expect(visualPosition).not.toBe('fixed')
 
-      // El visual aparece inmediatamente después de su heading y antes del siguiente h2
-      const headingBox = await heading.boundingBox()
-      const cardBox = await card.boundingBox()
-      expect(headingBox).not.toBeNull()
-      expect(cardBox).not.toBeNull()
-      expect(cardBox!.y).toBeGreaterThanOrEqual(headingBox!.y + headingBox!.height - 2)
-    }
-
-    // Índice nativo <details> funciona sin JS complejo y salta al heading
-    const mobileToc = page.locator('[data-article-toc="mobile"]')
-    await expect(mobileToc).toBeVisible()
-    await mobileToc.locator('summary').click()
-    await mobileToc.getByRole('link', { name: 'Decisiones y criterios' }).click()
-    await expect(page).toHaveURL(/#decisiones-y-criterios$/)
+    const headingBox = await heading.boundingBox()
+    const visualBox = await visual.boundingBox()
+    expect(headingBox).not.toBeNull()
+    expect(visualBox).not.toBeNull()
+    expect(visualBox!.y).toBeGreaterThanOrEqual(headingBox!.y + headingBox!.height - 2)
   }
 
+  expect(failedRequests).toEqual([])
   expect(consoleIssues).toEqual([])
   expect(pageErrors).toEqual([])
 })
@@ -200,7 +218,7 @@ test('tablet 768px y zoom 200% refluyen a una sola columna sin pérdida ni overf
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-1440', 'Verificación de tablet y zoom desde desktop')
 
-  // Tablet 768×1024: una columna, visuales inline visibles, sin panel lateral sticky
+  // Tablet 768×1024: una columna, visual inline visible, sin panel lateral sticky
   await page.setViewportSize({ width: 768, height: 1024 })
   await page.goto(articleUrl)
   await page.evaluate(() => document.fonts.ready)
@@ -245,22 +263,18 @@ test('el artículo y sus visuales son comprensibles y navegables sin JavaScript'
   })
   try {
     const page = await desktopContext.newPage()
-    await page.goto(`${baseURL}${articleUrl}`)
+    await page.goto(`${baseURL}${articleUrl}#decisiones-y-criterios`)
 
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-
-    // Landmarks ARIA reales en Chromium: un único banner, main y contentinfo
     await expect(page.getByRole('banner')).toHaveCount(1)
     await expect(page.getByRole('main')).toHaveCount(1)
     await expect(page.getByRole('contentinfo')).toHaveCount(1)
     await expect(page.locator('[data-article-visual="sidebar"]')).toBeVisible()
     await expect(page.locator('[data-article-visual="inline"]').first()).toBeHidden()
 
-    await page
-      .locator('[data-article-visual-panel="desktop"]')
-      .getByRole('link', { name: 'Decisiones y criterios' })
-      .click()
-    await expect(page).toHaveURL(/#decisiones-y-criterios$/)
+    const headingBox = await page.locator('#decisiones-y-criterios').boundingBox()
+    expect(headingBox).not.toBeNull()
+    expect(headingBox!.y).toBeGreaterThanOrEqual(0)
   } finally {
     await desktopContext.close()
   }
@@ -275,19 +289,12 @@ test('el artículo y sus visuales son comprensibles y navegables sin JavaScript'
     await page.goto(`${baseURL}${articleUrl}`)
 
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-
-    // Landmarks ARIA reales en Chromium: un único banner, main y contentinfo
     await expect(page.getByRole('banner')).toHaveCount(1)
     await expect(page.getByRole('main')).toHaveCount(1)
     await expect(page.getByRole('contentinfo')).toHaveCount(1)
     await expect(page.locator('[data-article-visual-panel="desktop"]')).toBeHidden()
-    await expect(page.locator('[data-article-visual="inline"]')).toHaveCount(3)
+    await expect(page.locator('[data-article-visual="inline"]')).toHaveCount(1)
     await expect(page.locator('[data-article-visual="inline"]').first()).toBeVisible()
-
-    // <details> despliega de forma nativa sin JavaScript
-    const mobileToc = page.locator('[data-article-toc="mobile"]')
-    await mobileToc.locator('summary').click()
-    await expect(mobileToc.getByRole('link', { name: 'Resultado de muestra' })).toBeVisible()
   } finally {
     await mobileContext.close()
   }
