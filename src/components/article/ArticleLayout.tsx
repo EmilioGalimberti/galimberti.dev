@@ -1,19 +1,23 @@
 import { Link } from 'react-router'
 import { paths } from '../../app/paths'
+import { getInitialArticleVisual, resolveArticleVisualAsset } from '../../lib/article-layout'
 import type { LoadedArticle } from '../../lib/articles'
+import { ArticleHero } from './ArticleHero'
 import { ArticleMdxContent } from './ArticleMdxContent'
-import { ArticleVisualPanel } from './ArticleVisualPanel'
+import { ArticleMetaRail } from './ArticleMetaRail'
+import { ArticleToc } from './ArticleToc'
 
 /**
- * Layout responsive minimalista de artículos (F013, `docs/decisions/D008-article-layout.md`).
+ * Layout editorial de artículos en dos bloques naturales (F013, `docs/decisions/D022-article-editorial-layout.md`).
  *
- * - Desktop (`>= lg`, 1024px): pantalla dividida 50 / 50 a ancho completo.
- *   Izquierda: únicamente título `<h1>` y texto de lectura (~65–75 caracteres
- *   con `--measure-prose`) en composición limpia y aireada.
- *   Derecha: imagen de valores sticky ocupando exactamente la mitad derecha
- *   del viewport (`50%` × `100dvh`), sin tarjetas ni etiquetas encima.
- * - Tablet y mobile (`< lg`): una sola columna sin sticky lateral, con el
- *   visual integrado de forma limpia junto a su sección.
+ * - Bloque 1 (`ArticleHero`): portada split de apertura (categoría, `<h1>`,
+ *   `summary` e invitación a leer a la izquierda; visual de valores vertical a
+ *   la derecha), con altura calibrada para dejar asomar el inicio del bloque
+ *   inferior en el primer viewport desktop y evitar un falso final (*false floor*).
+ * - Bloque 2 (`#cuerpo-articulo`): cuerpo editorial de tres columnas en desktop
+ *   (índice numerado sticky a la izquierda, lectura centrada de ~65–75 caracteres
+ *   al centro y ficha de metadatos sticky + espacio contextual F014 a la derecha).
+ *   En tablet y mobile (`< lg`), fluye en una sola columna sin sticky lateral.
  */
 export type ArticleLayoutProps = {
   article: LoadedArticle
@@ -21,36 +25,62 @@ export type ArticleLayoutProps = {
 }
 
 export function ArticleLayout({ article, activeSectionId }: ArticleLayoutProps) {
-  const { frontmatter, Content } = article
+  const { frontmatter, headings, Content } = article
+  const heroAsset = resolveArticleVisualAsset(getInitialArticleVisual(frontmatter.visuals))
 
   return (
-    <article className="flex min-w-0 flex-1 flex-col border-t border-line/60">
-      <div data-article-grid className="grid w-full min-w-0 flex-1 grid-cols-1 lg:grid-cols-2">
-        <div
-          data-article-column="reading"
-          className="min-w-0 px-(--page-gutter) pt-12 pb-16 sm:pt-16 sm:pb-20 lg:px-10 lg:pt-20 lg:pb-28 xl:px-14"
-        >
-          <div className="mx-auto flex w-full max-w-(--measure-prose) min-w-0 flex-col">
-            <header className="min-w-0 pb-10 sm:pb-12">
-              <h1 className="m-0 break-words text-[clamp(2rem,1.45rem+1.8vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance text-ink">
-                {frontmatter.title}
-              </h1>
-            </header>
+    <article className="flex min-w-0 flex-1 flex-col">
+      <ArticleHero frontmatter={frontmatter} />
 
-            <ArticleMdxContent Content={Content} visuals={frontmatter.visuals} />
+      <div
+        id="cuerpo-articulo"
+        data-article-body
+        className="w-full scroll-mt-6 border-t border-line/70"
+      >
+        <div className="mx-auto w-full max-w-(--page-max) px-(--page-gutter) pt-10 pb-20 sm:pt-12 lg:pt-14 lg:pb-24">
+          <ArticleToc headings={headings} variant="mobile" activeSectionId={activeSectionId} />
 
-            <footer className="mt-16 border-t border-line/60 pt-8">
-              <Link
-                to={paths.home}
-                className="inline-flex min-h-11 items-center text-sm text-ink-faint no-underline transition-[color] duration-(--duration-fast) ease-(--ease-out) hover:text-brand"
-              >
-                Volver a la home
-              </Link>
-            </footer>
+          <div
+            data-article-body-grid
+            className="grid min-w-0 grid-cols-1 lg:grid-cols-[minmax(10.5rem,1fr)_minmax(0,var(--measure-prose))_minmax(10.5rem,1fr)] lg:gap-x-8 xl:gap-x-12"
+          >
+            <ArticleToc headings={headings} variant="desktop" activeSectionId={activeSectionId} />
+
+            <div
+              data-article-column="reading"
+              className="mx-auto flex w-full max-w-(--measure-prose) min-w-0 flex-col"
+            >
+              <ArticleMdxContent
+                Content={Content}
+                visuals={frontmatter.visuals}
+                excludeVisualSource={heroAsset.src}
+              />
+
+              <ArticleMetaRail
+                frontmatter={frontmatter}
+                headings={headings}
+                variant="mobile"
+                activeSectionId={activeSectionId}
+              />
+
+              <footer className="mt-4 pt-2 lg:mt-12 lg:border-t lg:border-line/70 lg:pt-6">
+                <Link
+                  to={paths.home}
+                  className="inline-flex min-h-11 items-center text-sm text-ink-faint no-underline transition-[color] duration-(--duration-fast) ease-(--ease-out) hover:text-brand"
+                >
+                  Volver a la home
+                </Link>
+              </footer>
+            </div>
+
+            <ArticleMetaRail
+              frontmatter={frontmatter}
+              headings={headings}
+              variant="desktop"
+              activeSectionId={activeSectionId}
+            />
           </div>
         </div>
-
-        <ArticleVisualPanel visuals={frontmatter.visuals} activeSectionId={activeSectionId} />
       </div>
     </article>
   )

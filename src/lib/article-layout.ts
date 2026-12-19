@@ -3,11 +3,11 @@ import type { ArticleSection, ArticleVisual } from './content-schema.ts'
 import type { ArticleHeading } from './rehype-heading-ids.ts'
 
 /**
- * Helpers editoriales puros para el layout responsive de artículos (F013).
+ * Helpers editoriales puros para el layout de artículos en dos bloques (F013, D022).
  *
  * Mantienen formato determinista entre SSR/prerender y navegador (UTC explícito
- * en `Intl.DateTimeFormat`), correspondencia sección ↔ visual y resolución del
- * asset visual de valores separada de los componentes de presentación.
+ * en `Intl.DateTimeFormat`), numeración del índice, correspondencia sección ↔
+ * visual y resolución del asset de valores separada de los componentes UI.
  */
 
 export const ARTICLE_SECTION_LABELS: Record<ArticleSection, string> = {
@@ -31,6 +31,11 @@ export function formatArticleDate(isoDate: string): string {
   return articleDateFormatter.format(date)
 }
 
+/** Formatea la posición del índice numerado en dos dígitos (`01`, `02`, …). */
+export function formatTocIndex(index: number): string {
+  return String(index + 1).padStart(2, '0')
+}
+
 /** Mapa `sectionId -> ArticleVisual` para vincular visuales con su encabezado MDX. */
 export function buildArticleVisualMap(
   visuals: readonly ArticleVisual[],
@@ -45,8 +50,8 @@ export function buildArticleVisualMap(
  * `alt`; si todavía no declara una imagen propia, usa la pieza de valores por
  * defecto (`defaultValueVisual`) con dimensiones declaradas para evitar CLS.
  */
-export function resolveArticleVisualAsset(visual: ArticleVisual): ValueVisualAsset {
-  if (visual.image) {
+export function resolveArticleVisualAsset(visual?: ArticleVisual): ValueVisualAsset {
+  if (visual?.image) {
     return {
       src: visual.image,
       width: defaultValueVisual.width,
@@ -58,18 +63,29 @@ export function resolveArticleVisualAsset(visual: ArticleVisual): ValueVisualAss
   return defaultValueVisual
 }
 
+export type SelectInlineMobileVisualsOptions = {
+  /** Ruta ya mostrada en la portada para evitar duplicarla justo debajo en mobile. */
+  excludeSource?: string
+}
+
 /**
- * Selecciona los visuales inline a renderizar en mobile/tablet (`< lg`).
+ * Selecciona los visuales inline adicionales a integrar junto a secciones en
+ * mobile/tablet (`< lg`).
  *
- * Evita repetir la misma imagen varias veces a lo largo de un artículo cuando
- * distintas secciones comparten todavía el visual por defecto; cuando cada
- * sección aporta una imagen distinta, cada una se integra junto a su heading.
+ * Deduplica por ruta resuelta y puede excluir el asset ya presentado en la
+ * portada (`ArticleHero`) para no repetir dos veces la misma imagen; cuando un
+ * artículo declara imágenes propias distintas por sección, cada una se integra
+ * junto a su encabezado.
  */
 export function selectInlineMobileVisuals(
   visuals: readonly ArticleVisual[],
+  options: SelectInlineMobileVisualsOptions = {},
 ): ReadonlyMap<string, ArticleVisual> {
   const selected = new Map<string, ArticleVisual>()
   const seenSources = new Set<string>()
+  if (options.excludeSource) {
+    seenSources.add(options.excludeSource)
+  }
 
   for (const visual of visuals) {
     const asset = resolveArticleVisualAsset(visual)
@@ -98,7 +114,7 @@ export function resolveVisualSectionTitle(
   return [first.charAt(0).toUpperCase() + first.slice(1), ...rest].join(' ')
 }
 
-/** Devuelve el visual inicial por defecto para el panel lateral sin JavaScript. */
+/** Devuelve el visual activo (o el primero por defecto sin JavaScript). */
 export function getInitialArticleVisual(
   visuals: readonly ArticleVisual[],
   activeSectionId?: string,

@@ -5,20 +5,27 @@ import type { ArticleVisual } from '../../lib/content-schema'
 import { ArticleVisualCard } from './ArticleVisualCard'
 
 /**
- * Renderizador tipográfico minimalista del cuerpo MDX (F013).
+ * Renderizador tipográfico minimalista del cuerpo MDX (F013, D022).
  *
- * Prioriza lectura serena en Geist Variable (~65–75 caracteres por línea) sin
- * bloques ni ornamentación innecesaria. En mobile/tablet (`< lg`), integra el
- * visual de valores junto a su encabezado correspondiente sin JavaScript ni
- * sticky lateral.
+ * Prioriza lectura serena centrada en Geist Variable (~65–75 caracteres por
+ * línea) sin ornamentación innecesaria. En mobile/tablet (`< lg`), integra
+ * visuales específicos de sección cuando aportan una imagen distinta de la
+ * portada, sin JavaScript ni sticky lateral.
  */
 export type ArticleMdxContentProps = {
   Content: MDXContent
   visuals: readonly ArticleVisual[]
+  excludeVisualSource?: string
 }
 
-export function ArticleMdxContent({ Content, visuals }: ArticleMdxContentProps) {
-  const inlineVisualBySectionId = selectInlineMobileVisuals(visuals)
+export function ArticleMdxContent({
+  Content,
+  visuals,
+  excludeVisualSource,
+}: ArticleMdxContentProps) {
+  const inlineVisualBySectionId = selectInlineMobileVisuals(visuals, {
+    excludeSource: excludeVisualSource,
+  })
 
   const renderInlineVisual = (sectionId: string | undefined) => {
     if (!sectionId) return null
@@ -26,7 +33,7 @@ export function ArticleMdxContent({ Content, visuals }: ArticleMdxContentProps) 
     if (!visual) return null
 
     return (
-      <div className="my-8 lg:hidden">
+      <div className="my-8 flex justify-center lg:hidden">
         <ArticleVisualCard visual={visual} variant="inline" />
       </div>
     )
