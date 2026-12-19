@@ -36,10 +36,10 @@
 
   @media (min-width: 64rem) {
     /*
-     * Desktop (`>= 1024px`): el escenario del video se ancla a la derecha y se
-     * difumina en su borde izquierdo (0%..10% del escenario, justo antes de que
-     * empiece «BE KIND»), además de un fundido suave arriba y abajo para
-     * integrarse con el header y con el inicio del cuerpo del artículo.
+     * Desktop (`>= 1024px`): el escenario del video se ancla a la derecha en
+     * equilibrio 50/50 con el bloque editorial centrado y difumina su borde
+     * izquierdo (0%..11% del escenario, justo antes de «BE KIND»), además de un
+     * fundido suave arriba y abajo.
      */
     .article-hero-media-stage {
       mask-image:
@@ -47,8 +47,8 @@
           to right,
           transparent 0%,
           rgb(0 0 0 / 0.28) 3.5%,
-          rgb(0 0 0 / 0.78) 7%,
-          rgb(0 0 0 / 1) 10%,
+          rgb(0 0 0 / 0.78) 7.5%,
+          rgb(0 0 0 / 1) 11%,
           rgb(0 0 0 / 1) 100%
         ),
         linear-gradient(
@@ -63,22 +63,21 @@
     }
 
     /*
-     * Velo de protección detrás del título y la descripción a la izquierda +
-     * difuminado orgánico en el encuentro inferior izquierdo del pasto:
-     * garantiza contraste WCAG AA/AAA en todo el bloque editorial y se extingue
-     * antes de la zona de «BE KIND» y la silueta iluminada.
+     * Velo de protección detrás del título y la descripción + difuminado orgánico
+     * en el encuentro inferior izquierdo del pasto: garantiza contraste WCAG AA/AAA
+     * en todo el bloque editorial y se extingue antes de la zona de «BE KIND».
      */
     .article-hero-scrim {
       background:
         linear-gradient(
           to right,
           var(--color-canvas) 0%,
-          color-mix(in oklab, var(--color-canvas) 96%, transparent) 30%,
-          color-mix(in oklab, var(--color-canvas) 62%, transparent) 38%,
-          transparent 43%
+          color-mix(in oklab, var(--color-canvas) 96%, transparent) 38%,
+          color-mix(in oklab, var(--color-canvas) 62%, transparent) 45%,
+          transparent 50%
         ),
         radial-gradient(
-          ellipse 34% 42% at 32% 100%,
+          ellipse 28% 42% at 42% 100%,
           var(--color-canvas) 0%,
           color-mix(in oklab, var(--color-canvas) 80%, transparent) 46%,
           transparent 100%

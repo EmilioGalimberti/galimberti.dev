@@ -2,9 +2,11 @@
  * Asset por defecto del visual de valores en artículos (F013, D022).
  *
  * Los originales aportados por Emilio viven intactos en `assets/values/`
- * (`be_kindanimated.mp4`, `be_kind1920x1080.jpeg` y `be_kind.jpg`). Desde
- * `public/` se sirven las variantes optimizadas para web:
- * - Video silencioso liviano en VP9 (`.webm`) + H.264 `faststart` (`.mp4`).
+ * (`be_kindanimated(1).mp4`, `be_kindanimated.mp4`, `be_kind1920x1080.jpeg` y
+ * `be_kind.jpg`). Desde `public/` se sirven las variantes preparadas para web:
+ * - Video H.264 `faststart` silencioso en bucle infinito sin corte (crossfade de
+ *   2 s en los extremos sobre el movimiento de nubes y estrellas, sin compresión
+ *   VP9 agresiva que congele bloques del pixel-art).
  * - Poster del cuadro inicial (`1280×720`) en AVIF/WebP/JPEG para pintar de
  *   inmediato sin salto de layout (CLS) y como vista estática accesible bajo
  *   `prefers-reduced-motion: reduce` o carga lenta.
@@ -30,7 +32,6 @@ export type ValueVisualAsset = {
 
 export const defaultValueVisual: ValueVisualAsset = {
   video: {
-    webm: '/media/values/be-kind.webm',
     mp4: '/media/values/be-kind.mp4',
   },
   avif: '/images/values/be-kind-poster.avif',

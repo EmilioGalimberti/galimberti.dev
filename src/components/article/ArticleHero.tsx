@@ -5,11 +5,15 @@ import { ArticleVisualCard } from './ArticleVisualCard'
 /**
  * Bloque 1 — Portada editorial integrada de apertura del artículo (F013, D022).
  *
- * - Lienzo unificado sobre `--color-canvas` sin muro vertical divisorio: el
- *   video animado de valores se integra a sangre desde la derecha y se difumina
- *   suavemente hacia el fondo oscuro antes de llegar al bloque de texto,
- *   manteniendo nítidos tanto el título y resumen a la izquierda como el texto
- *   «BE KIND» y la escena planetaria a la derecha.
+ * - Lienzo unificado sobre `--color-canvas` sin muro vertical divisorio, con
+ *   protagonismo visual equilibrado (~50/50) entre el bloque editorial y la
+ *   escena animada de valores:
+ *   - El título `<h1>`, resumen (`summary`) y enlace `#cuerpo-articulo` se
+ *     alinean al eje centrado del sitio (`max-w-(--page-max)`, alineado con
+ *     `SiteHeader`) con escala tipográfica protagonista.
+ *   - El video animado en bucle infinito se integra desde la derecha con
+ *     `mix-blend-mode: lighten` y difuminación en sus bordes, dejando nítidos
+ *     tanto la tipografía a la izquierda como «BE KIND» y la Tierra a la derecha.
  * - Altura calibrada en desktop (`lg:h-[clamp(26rem,68dvh,40rem)]`) para dejar
  *   asomar el inicio del bloque de lectura inferior en el primer viewport y
  *   evitar un falso final (*false floor*).
@@ -28,14 +32,14 @@ export function ArticleHero({ frontmatter }: ArticleHeroProps) {
       data-article-hero
       className="relative isolate w-full overflow-hidden border-t border-line/60 bg-canvas lg:h-[clamp(26rem,68dvh,40rem)]"
     >
-      <div className="relative flex h-full min-w-0 flex-col lg:flex-row">
-        <div className="relative z-20 flex min-w-0 flex-col justify-start px-(--page-gutter) pt-8 pb-6 sm:pt-10 sm:pb-8 lg:w-[44%] lg:px-8 lg:pt-16 lg:pb-12 xl:w-[42%] xl:px-14 xl:pt-20">
-          <div className="mx-auto flex w-full max-w-(--measure-prose) min-w-0 flex-col items-start gap-5 lg:mx-0 lg:max-w-[29rem] xl:max-w-[30rem]">
-            <h1 className="m-0 max-w-[29rem] break-words text-[clamp(1.875rem,1.35rem+1.8vw,2.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance text-ink">
+      <div className="relative flex h-full min-w-0 flex-col lg:block">
+        <div className="relative z-20 mx-auto flex h-full w-full max-w-(--page-max) min-w-0 flex-col justify-start px-(--page-gutter) pt-8 pb-6 sm:pt-10 sm:pb-8 lg:pt-20 lg:pb-12">
+          <div className="mx-auto flex w-full max-w-(--measure-prose) min-w-0 flex-col items-start gap-5 lg:mx-0 lg:w-[43%] lg:max-w-[27.5rem] xl:w-[44%] xl:max-w-[27.5rem]">
+            <h1 className="m-0 w-full break-words text-[clamp(2rem,1.45rem+1.95vw,3rem)] leading-[1.06] font-semibold tracking-[-0.032em] text-balance text-ink">
               {frontmatter.title}
             </h1>
 
-            <p className="m-0 max-w-[29rem] text-base leading-[1.65] break-words text-ink-muted sm:text-lg sm:leading-[1.6]">
+            <p className="m-0 w-full text-base leading-[1.65] break-words text-ink-muted sm:text-lg lg:text-[1.125rem] lg:leading-[1.6]">
               {frontmatter.summary}
             </p>
 
@@ -62,7 +66,7 @@ export function ArticleHero({ frontmatter }: ArticleHeroProps) {
           </div>
         </div>
 
-        <div className="relative z-0 min-h-0 min-w-0 w-full lg:pointer-events-none lg:absolute lg:inset-y-0 lg:right-0 lg:w-[64%] xl:w-[63%]">
+        <div className="relative z-0 min-h-0 min-w-0 w-full lg:pointer-events-none lg:absolute lg:inset-y-0 lg:right-0 lg:w-[58%] xl:w-[56%] 2xl:w-[55%]">
           <ArticleVisualCard visual={heroVisual} variant="hero" />
         </div>
 
