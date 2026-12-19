@@ -58,11 +58,13 @@ test('el layout de artículo responde correctamente al viewport sin errores ni o
     .evaluate((el) => getComputedStyle(el).position)
   expect(headerPosition).toBe('static')
 
-  // La imagen de valores de la portada carga y conserva orientación vertical
+  // El visual panorámico 16:9 de la portada carga poster + video animado silencioso en bucle
   const heroFigure = page.locator('[data-article-visual="hero"]')
   const heroImg = heroFigure.locator('img')
+  const heroVideo = heroFigure.locator('[data-article-hero-video]')
   await expect(heroFigure).toBeVisible()
   await expect(heroImg).toBeVisible()
+  await expect(heroVideo).toBeVisible()
 
   const imgMetrics = await heroImg.evaluate((el: HTMLImageElement) => ({
     complete: el.complete,
@@ -71,11 +73,30 @@ test('el layout de artículo responde correctamente al viewport sin errores ni o
   }))
   expect(imgMetrics.complete).toBe(true)
   expect(imgMetrics.naturalWidth).toBeGreaterThan(0)
-  expect(imgMetrics.naturalHeight).toBeGreaterThan(imgMetrics.naturalWidth)
+  expect(imgMetrics.naturalWidth).toBeGreaterThan(imgMetrics.naturalHeight)
+
+  await expect
+    .poll(async () =>
+      heroVideo.evaluate((el: HTMLVideoElement) => ({
+        readyState: el.readyState,
+        paused: el.paused,
+        muted: el.muted,
+        loop: el.loop,
+        videoWidth: el.videoWidth,
+        videoHeight: el.videoHeight,
+      })),
+    )
+    .toMatchObject({
+      paused: false,
+      muted: true,
+      loop: true,
+      videoWidth: 1280,
+      videoHeight: 720,
+    })
 
   const heroVisualBox = await heroFigure.boundingBox()
   expect(heroVisualBox).not.toBeNull()
-  expect(heroVisualBox!.height).toBeGreaterThan(heroVisualBox!.width)
+  expect(heroVisualBox!.width).toBeGreaterThan(heroVisualBox!.height)
 
   const isDesktop = testInfo.project.name === 'desktop-1440'
 
@@ -86,8 +107,9 @@ test('el layout de artículo responde correctamente al viewport sin errores ni o
     const bodySection = page.locator('[data-article-body]')
     const bodyBox = await bodySection.boundingBox()
 
-    // Bloque 1: sin badge "Frutos", portada split con visual a sangre de arriba a abajo hasta la línea del artículo
+    // Bloque 1: sin badge "Frutos", portada integrada con video a sangre de arriba abajo y velo protector
     await expect(page.locator('[data-article-hero]').getByText('Frutos')).toHaveCount(0)
+    await expect(page.locator('[data-article-hero-scrim]')).toBeVisible()
     expect(heroBox).not.toBeNull()
     expect(h1Box).not.toBeNull()
     expect(bodyBox).not.toBeNull()
@@ -271,9 +293,15 @@ test('tablet 768px, zoom 200% y reduced motion mantienen legibilidad sin overflo
   )
   expect(zoomReflowOk).toBe(true)
 
-  // Escalado de texto al 200% en 1440×900 (root font-size 32px)
+  // Escalado de texto al 200% + reduced motion en 1440×900: video oculto y pausado, poster visible
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(page.locator('[data-article-hero-video]')).toBeHidden()
+  const videoPaused = await page
+    .locator('[data-article-hero-video]')
+    .evaluate((el: HTMLVideoElement) => el.paused)
+  expect(videoPaused).toBe(true)
+  await expect(page.locator('[data-article-visual="hero"] img')).toBeVisible()
   await page.evaluate(() => {
     document.documentElement.style.fontSize = '200%'
   })

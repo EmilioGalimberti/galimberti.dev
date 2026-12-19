@@ -71,14 +71,19 @@ describe('metadatos de headings y helpers de layout de artículos (F013, D022)',
     })
   })
 
-  it('mantiene el original intacto y las variantes públicas del visual de valores', () => {
-    expect(existsSync(path.join(rootDir, 'assets/values/be_kind.jpg'))).toBe(true)
+  it('mantiene los originales intactos y las variantes públicas de video y poster de valores', () => {
+    expect(existsSync(path.join(rootDir, 'assets/values/be_kindanimated.mp4'))).toBe(true)
     expect(existsSync(path.join(rootDir, 'public', defaultValueVisual.src))).toBe(true)
     if (defaultValueVisual.webp) {
       expect(existsSync(path.join(rootDir, 'public', defaultValueVisual.webp))).toBe(true)
     }
     if (defaultValueVisual.avif) {
       expect(existsSync(path.join(rootDir, 'public', defaultValueVisual.avif))).toBe(true)
+    }
+    expect(defaultValueVisual.video).toBeDefined()
+    expect(existsSync(path.join(rootDir, 'public', defaultValueVisual.video!.mp4))).toBe(true)
+    if (defaultValueVisual.video?.webm) {
+      expect(existsSync(path.join(rootDir, 'public', defaultValueVisual.video.webm))).toBe(true)
     }
   })
 
@@ -123,7 +128,7 @@ describe('metadatos de headings y helpers de layout de artículos (F013, D022)',
       [
         {
           sectionId: 'contexto',
-          image: '/images/values/be-kind.jpg',
+          image: '/images/values/be-kind-poster.jpg',
           alt: 'Valor 1',
           caption: 'Primera reflexión editorial con imagen de portada.',
         },
@@ -134,7 +139,7 @@ describe('metadatos de headings y helpers de layout de artículos (F013, D022)',
           caption: 'Segunda reflexión editorial con imagen propia de sección.',
         },
       ],
-      { excludeSource: '/images/values/be-kind.jpg' },
+      { excludeSource: '/images/values/be-kind-poster.jpg' },
     )
     expect(distinctInline.size).toBe(1)
     expect(distinctInline.has('reflexion')).toBe(true)
@@ -183,6 +188,20 @@ describe('ArticleLayout editorial en dos bloques (F013, D022)', () => {
     expect(heroImg).toHaveAttribute('src', defaultValueVisual.src)
     expect(heroImg).toHaveAttribute('width', String(defaultValueVisual.width))
     expect(heroImg).toHaveAttribute('height', String(defaultValueVisual.height))
+
+    const heroVideo = heroVisual?.querySelector<HTMLVideoElement>('[data-article-hero-video]')
+    expect(heroVideo).not.toBeNull()
+    expect(heroVideo).toHaveAttribute('aria-hidden', 'true')
+    expect(heroVideo).toHaveAttribute('loop')
+    expect(heroVideo).toHaveAttribute('playsinline')
+    expect(heroVideo?.querySelector('source[type="video/webm"]')).toHaveAttribute(
+      'src',
+      defaultValueVisual.video!.webm,
+    )
+    expect(heroVideo?.querySelector('source[type="video/mp4"]')).toHaveAttribute(
+      'src',
+      defaultValueVisual.video!.mp4,
+    )
 
     // Bloque 2: destino del ancla y grilla de tres columnas en desktop
     const bodySection = document.getElementById('cuerpo-articulo')
@@ -244,7 +263,7 @@ describe('ArticleLayout editorial en dos bloques (F013, D022)', () => {
         visuals: [
           {
             sectionId: 'contexto',
-            image: '/images/values/be-kind.jpg',
+            image: '/images/values/be-kind-poster.jpg',
             alt: 'Visual de portada de valores',
             caption: 'Entender las piezas de un sistema antes de elegir herramientas.',
           },
@@ -261,12 +280,11 @@ describe('ArticleLayout editorial en dos bloques (F013, D022)', () => {
 
     const { container } = renderArticleInRouter(articleWithImages)
 
-    // La portada muestra el primer visual
-    const heroImg = within(container.querySelector('[data-article-hero]') as HTMLElement).getByRole(
-      'img',
-      { name: 'Visual de portada de valores' },
-    )
-    expect(heroImg).toHaveAttribute('src', '/images/values/be-kind.jpg')
+    // La portada muestra el primer visual (imagen propia, sin superponer video por defecto)
+    const heroEl = container.querySelector('[data-article-hero]') as HTMLElement
+    const heroImg = within(heroEl).getByRole('img', { name: 'Visual de portada de valores' })
+    expect(heroImg).toHaveAttribute('src', '/images/values/be-kind-poster.jpg')
+    expect(heroEl.querySelector('[data-article-hero-video]')).toBeNull()
 
     // En el cuerpo mobile solo aparece el visual distinto de "aprendizaje" junto a su heading
     const inlineVisuals = container.querySelectorAll('[data-article-visual="inline"]')

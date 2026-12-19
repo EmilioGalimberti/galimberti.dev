@@ -30,7 +30,7 @@ Dos bloques consecutivos en el flujo natural del documento (sin pinning ni scrol
 └─────────────┴─────────────────────────────┴──────────────┘
 ```
 
-- **Portada split:** presenta título `<h1>`, resumen (`summary`) e invitación sutil (`#cuerpo-articulo`) a la izquierda, y la pieza de valores a sangre ocupando todo el alto del bloque superior hasta encontrarse con la línea del artículo a la derecha. Su altura deja visible el inicio del cuerpo inferior en el primer pantallazo para evitar un falso final (*false floor*).
+- **Portada integrada:** presenta título `<h1>`, resumen (`summary`) e invitación sutil (`#cuerpo-articulo`) a la izquierda sobre el lienzo oscuro, integrando desde la derecha el video animado de valores 16:9 a sangre de arriba abajo con difuminación suave en sus bordes y velo protector detrás de la tipografía, sin tapar el título/resumen ni el texto «BE KIND». Bajo `prefers-reduced-motion: reduce`, el video se oculta y permanece visible únicamente el poster estático. Su altura deja visible el inicio del cuerpo inferior en el primer pantallazo para evitar un falso final (*false floor*).
 - **Cuerpo en tres columnas a ancho completo:** lectura centrada (`--measure-prose: 34rem`, ~68–72 caracteres por línea), índice numerado discreto y `sticky` pegado al borde izquierdo, y ficha técnica de metadatos estática pegada al borde derecho (queda arriba, sin seguir el scroll).
 - No saltar scroll ni interrumpir lectura.
 - El artículo sigue siendo completamente comprensible y navegable si JavaScript falla.
@@ -38,16 +38,16 @@ Dos bloques consecutivos en el flujo natural del documento (sin pinning ni scrol
 ## Mobile y tablet
 
 - Una sola columna limpia, sin sticky lateral.
-- Portada apilada (introducción editorial + visual de valores en proporción vertical) seguida de un índice colapsable nativo (`<details>`), el cuerpo de lectura y la ficha de metadatos sobria al cierre.
+- Portada apilada (introducción editorial + visual animado panorámico 16:9 difuminado a ancho completo) seguida de un índice colapsable nativo (`<details>`), el cuerpo de lectura y la ficha de metadatos sobria al cierre.
 - Visuales específicos de sección (cuando aportan una imagen distinta a la portada) se integran junto a su encabezado sin duplicar el visual principal.
 - Sin texto comprimido por grillas multicolumna ni overflow horizontal a 320px o zoom 200%.
 
 ### Implementado en F013
 
 - **Metadatos de encabezados compilados (`src/lib/rehype-heading-ids.ts`, `src/lib/articles.ts`):** `rehypeAsciiHeadingIds` exporta `headings` (`{ id, text, depth }`) en build desde cada `.mdx` usando la misma función `slugifyHeading()` que asigna los `id` en el DOM, manteniendo sincronizados el índice numerado, las anclas `#id` y los hooks de `F014` sin cargar Markdown crudo en el cliente.
-- **Asset de valores (`assets/values/be_kind.jpg`, `public/images/values/be-kind.*`, `src/data/value-visuals.ts`):** el original permanece intacto en `assets/values/` y sus variantes optimizadas (`avif`, `webp`, `jpg`) se sirven con dimensiones declaradas (`736×1308`) como visual de valores por defecto cuando un artículo aún no declara una imagen propia.
-- **Layout editorial en dos bloques (`src/components/article/ArticleLayout.tsx`, `ArticleHero.tsx`, `ArticleToc.tsx`, `ArticleMetaRail.tsx`, `ArticleMdxContent.tsx`, `ArticleVisualCard.tsx`):**
-  - **Bloque 1 (`ArticleHero`):** portada split a ancho completo (`lg:h-[clamp(26rem,68dvh,40rem)]`) con `<h1>`, `summary` y enlace `#cuerpo-articulo` a la izquierda; ilustración de valores a sangre de borde superior a inferior tocando la línea del artículo (`clamp(21rem, 36vw, 34rem)`) a la derecha. Deja asomar el separador y el arranque del cuerpo editorial en el primer viewport desktop.
+- **Asset de valores (`assets/values/be_kindanimated.mp4`, `public/media/values/be-kind.*`, `public/images/values/be-kind-poster.*`, `src/data/value-visuals.ts`):** los originales permanecen intactos en `assets/values/` y se sirven variantes livianas para web (`webm` VP9 + `mp4` H.264 `faststart` sin pista de audio) junto con un poster del primer cuadro (`1280×720` en `avif`, `webp` y `jpg`) para pintar sin CLS y servir de vista estática bajo `prefers-reduced-motion: reduce`.
+- **Layout editorial en dos bloques (`src/components/article/ArticleLayout.tsx`, `ArticleHero.tsx`, `ArticleToc.tsx`, `ArticleMetaRail.tsx`, `ArticleMdxContent.tsx`, `ArticleVisualCard.tsx`, `src/styles/article.css`):**
+  - **Bloque 1 (`ArticleHero`):** portada integrada a ancho completo (`lg:h-[clamp(26rem,68dvh,40rem)]`) sobre `--color-canvas` sin muro vertical divisorio: `<h1>`, `summary` y enlace `#cuerpo-articulo` a la izquierda; video animado de valores a sangre desde la derecha con `mix-blend-mode: lighten`, máscara difuminada en bordes y velo protector detrás de la tipografía que deja nítido «BE KIND» y el horizonte. Deja asomar el separador y el arranque del cuerpo editorial en el primer viewport desktop.
   - **Bloque 2 (`#cuerpo-articulo`):** desde `lg` (`1024px`), grilla simétrica a ancho completo (`minmax(11rem, 1fr) minmax(0, var(--measure-prose)) minmax(11rem, 1fr)`) con índice numerado `sticky` pegado al borde izquierdo (`ArticleToc`, con `activeSectionId` listo para `F014`), lectura centrada de ~70 caracteres por línea en Geist Variable al centro (`ArticleMdxContent`) y ficha técnica estática pegada al borde derecho (`ArticleMetaRail`, sin seguir el scroll).
   - Por debajo de `1024px` (tablet `768px`, zoom `200%`, mobile `390px` y `320px`): una sola columna sin sticky lateral, `<details>` nativo para el índice, cuerpo completo y ficha de metadatos sobria al final.
 
