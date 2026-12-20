@@ -2,7 +2,7 @@
  * Manifiesto de las variantes del hero (F005 + F044).
  *
  * Generado por `npm run images:hero` a partir de
- * `assets/hero/heroLED Dot-Matrix-Halftone luminoso.jpeg` (preservando intacto
+ * `assets/hero/Pixel-art en mosaico black and white.jpeg` (preservando intacto
  * el original histórico `assets/hero/hero-original.jpg`).
  * No editar a mano: las dimensiones y los pesos vienen de los archivos reales de
  * `public/images/hero/`, y son los que el hero declara en el `<img>` para que no
@@ -24,10 +24,10 @@ export type HeroVariant = {
 }
 
 export const heroOriginal = {
-  path: 'assets/hero/heroLED Dot-Matrix-Halftone luminoso.jpeg',
+  path: 'assets/hero/Pixel-art en mosaico black and white.jpeg',
   width: 2688,
   height: 1512,
-  sha256: '0b3af404cd9f063ca0fd79f2248fc45bf03a370040a60aa958be7c2b4e6dd66f',
+  sha256: 'a5303dd6590535d8aa76e5a88ec4e720a425080d2c331274585b0d7e7560a1dd',
 } as const
 
 export const heroHistoricalOriginal = {
@@ -39,9 +39,9 @@ export const heroHistoricalOriginal = {
 
 /** Cajas del sujeto en píxeles del master activo: [x0, y0, x1, y1]. */
 export const heroSubjectBoxes = {
-  rostro: [1630, 580, 1860, 920] as const,
-  persona: [1350, 580, 2150, 1400] as const,
-  notebook: [1505, 1005, 2030, 1355] as const,
+  rostro: [1630, 575, 1860, 915] as const,
+  persona: [1350, 575, 2150, 1400] as const,
+  notebook: [1505, 1005, 2030, 1350] as const,
 } as const
 
 /** Ordenado por nombre; se filtra por `format` para armar el <picture>. */
@@ -54,7 +54,7 @@ export const heroVariants = [
     variant: 'hero-desktop-1280',
     width: 1280,
     height: 720,
-    bytes: 68097,
+    bytes: 93949,
     crop: { left: 0, top: 0, width: 2688, height: 1512 },
   },
   {
@@ -65,7 +65,7 @@ export const heroVariants = [
     variant: 'hero-desktop-1280',
     width: 1280,
     height: 720,
-    bytes: 229188,
+    bytes: 338426,
     crop: { left: 0, top: 0, width: 2688, height: 1512 },
   },
   {
@@ -76,7 +76,7 @@ export const heroVariants = [
     variant: 'hero-desktop-1280',
     width: 1280,
     height: 720,
-    bytes: 194842,
+    bytes: 267624,
     crop: { left: 0, top: 0, width: 2688, height: 1512 },
   },
   {
@@ -87,7 +87,7 @@ export const heroVariants = [
     variant: 'hero-desktop-1600',
     width: 1600,
     height: 900,
-    bytes: 113056,
+    bytes: 144132,
     crop: { left: 0, top: 0, width: 2688, height: 1512 },
   },
   {
@@ -98,7 +98,7 @@ export const heroVariants = [
     variant: 'hero-desktop-1600',
     width: 1600,
     height: 900,
-    bytes: 342598,
+    bytes: 488807,
     crop: { left: 0, top: 0, width: 2688, height: 1512 },
   },
   {
@@ -109,7 +109,7 @@ export const heroVariants = [
     variant: 'hero-desktop-1600',
     width: 1600,
     height: 900,
-    bytes: 255474,
+    bytes: 410248,
     crop: { left: 0, top: 0, width: 2688, height: 1512 },
   },
   {
@@ -120,7 +120,7 @@ export const heroVariants = [
     variant: 'hero-desktop-1920',
     width: 1920,
     height: 1080,
-    bytes: 170745,
+    bytes: 201609,
     crop: { left: 0, top: 0, width: 2688, height: 1512 },
   },
   {
@@ -131,7 +131,7 @@ export const heroVariants = [
     variant: 'hero-desktop-1920',
     width: 1920,
     height: 1080,
-    bytes: 483177,
+    bytes: 715319,
     crop: { left: 0, top: 0, width: 2688, height: 1512 },
   },
   {
@@ -142,7 +142,7 @@ export const heroVariants = [
     variant: 'hero-desktop-1920',
     width: 1920,
     height: 1080,
-    bytes: 359280,
+    bytes: 589740,
     crop: { left: 0, top: 0, width: 2688, height: 1512 },
   },
   {
@@ -153,7 +153,7 @@ export const heroVariants = [
     variant: 'hero-desktop-960',
     width: 960,
     height: 540,
-    bytes: 34681,
+    bytes: 58055,
     crop: { left: 0, top: 0, width: 2688, height: 1512 },
   },
   {
@@ -164,7 +164,7 @@ export const heroVariants = [
     variant: 'hero-desktop-960',
     width: 960,
     height: 540,
-    bytes: 123146,
+    bytes: 203005,
     crop: { left: 0, top: 0, width: 2688, height: 1512 },
   },
   {
@@ -175,7 +175,7 @@ export const heroVariants = [
     variant: 'hero-desktop-960',
     width: 960,
     height: 540,
-    bytes: 113322,
+    bytes: 164626,
     crop: { left: 0, top: 0, width: 2688, height: 1512 },
   },
   {
@@ -186,7 +186,7 @@ export const heroVariants = [
     variant: 'hero-mobile-470',
     width: 470,
     height: 871,
-    bytes: 35454,
+    bytes: 48765,
     crop: { left: 1344, top: 0, width: 816, height: 1512 },
   },
   {
@@ -197,7 +197,7 @@ export const heroVariants = [
     variant: 'hero-mobile-470',
     width: 470,
     height: 871,
-    bytes: 109922,
+    bytes: 147734,
     crop: { left: 1344, top: 0, width: 816, height: 1512 },
   },
   {
@@ -208,7 +208,7 @@ export const heroVariants = [
     variant: 'hero-mobile-470',
     width: 470,
     height: 871,
-    bytes: 93186,
+    bytes: 124752,
     crop: { left: 1344, top: 0, width: 816, height: 1512 },
   },
   {
@@ -219,7 +219,7 @@ export const heroVariants = [
     variant: 'hero-mobile-630',
     width: 630,
     height: 1167,
-    bytes: 69113,
+    bytes: 79860,
     crop: { left: 1344, top: 0, width: 816, height: 1512 },
   },
   {
@@ -230,7 +230,7 @@ export const heroVariants = [
     variant: 'hero-mobile-630',
     width: 630,
     height: 1167,
-    bytes: 184906,
+    bytes: 262286,
     crop: { left: 1344, top: 0, width: 816, height: 1512 },
   },
   {
@@ -241,7 +241,7 @@ export const heroVariants = [
     variant: 'hero-mobile-630',
     width: 630,
     height: 1167,
-    bytes: 134392,
+    bytes: 209344,
     crop: { left: 1344, top: 0, width: 816, height: 1512 },
   },
   {
@@ -252,7 +252,7 @@ export const heroVariants = [
     variant: 'hero-portrait-900',
     width: 900,
     height: 1200,
-    bytes: 102094,
+    bytes: 112201,
     crop: { left: 1180, top: 0, width: 1134, height: 1512 },
   },
   {
@@ -263,7 +263,7 @@ export const heroVariants = [
     variant: 'hero-portrait-900',
     width: 900,
     height: 1200,
-    bytes: 264940,
+    bytes: 385129,
     crop: { left: 1180, top: 0, width: 1134, height: 1512 },
   },
   {
@@ -274,7 +274,7 @@ export const heroVariants = [
     variant: 'hero-portrait-900',
     width: 900,
     height: 1200,
-    bytes: 190440,
+    bytes: 304116,
     crop: { left: 1180, top: 0, width: 1134, height: 1512 },
   },
 ] satisfies HeroVariant[]

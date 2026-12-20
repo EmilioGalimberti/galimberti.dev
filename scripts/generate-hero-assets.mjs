@@ -4,7 +4,7 @@
  * Pipeline del asset del hero (F005 + F044).
  *
  * Lee la pieza definitiva de alta resolución
- * `assets/hero/heroLED Dot-Matrix-Halftone luminoso.jpeg` (2688×1512), genera
+ * `assets/hero/Pixel-art en mosaico black and white.jpeg` (2688×1512), genera
  * las variantes declaradas en `public/images/hero/` y escribe `src/data/hero.ts`
  * como manifiesto para que el `<picture>` declare dimensiones exactas (evita CLS).
  *
@@ -26,13 +26,13 @@ import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const sourcePath = path.join(root, 'assets', 'hero', 'heroLED Dot-Matrix-Halftone luminoso.jpeg')
+const sourcePath = path.join(root, 'assets', 'hero', 'Pixel-art en mosaico black and white.jpeg')
 const historicalOriginalPath = path.join(root, 'assets', 'hero', 'hero-original.jpg')
 const outputDir = path.join(root, 'public', 'images', 'hero')
 const manifestPath = path.join(root, 'src', 'data', 'hero.ts')
 
-/** Fijado sobre el master LED dot-matrix (2688×1512): si cambia, revisar antes de regenerar. */
-const SOURCE_SHA256 = '0b3af404cd9f063ca0fd79f2248fc45bf03a370040a60aa958be7c2b4e6dd66f'
+/** Fijado sobre el master pixel-art mosaico B&N (2688×1512): si cambia, revisar antes de regenerar. */
+const SOURCE_SHA256 = 'a5303dd6590535d8aa76e5a88ec4e720a425080d2c331274585b0d7e7560a1dd'
 const SOURCE_SIZE = { width: 2688, height: 1512 }
 
 /** Fijado en F005: preservamos el original histórico intacto aunque ya no sea la fuente activa. */
@@ -41,26 +41,27 @@ const HISTORICAL_ORIGINAL_SHA256 =
 
 /**
  * Cajas del sujeto en píxeles del master 2688×1512 (`[x0, y0, x1, y1]`).
- * Medidas inspeccionando la grilla 1:1 sobre `heroLED Dot-Matrix-Halftone luminoso.jpeg`:
- * - `rostro`: cabello superior (580) hasta mentón (920), oreja izquierda (1630) a sien derecha (1860).
- * - `persona`: mangas izquierda (1350) a derecha (2150), cabello (580) hasta borde inferior de manos/notebook (1400).
- * - `notebook`: tapa completa de la laptop (1505..2030, 1005..1355).
+ * Medidas inspeccionando la grilla 1:1 sobre `Pixel-art en mosaico black and white.jpeg`:
+ * - `rostro`: cabello superior (575) hasta mentón (915), contorno izquierdo (1630) a derecho (1860).
+ * - `persona`: mangas izquierda (1350) a derecha (2150), cabello (575) hasta borde inferior de manos/notebook (1400).
+ * - `notebook`: tapa completa de la laptop HP (1505..2030, 1005..1350).
  */
 const SUBJECT_BOXES = {
-  rostro: [1630, 580, 1860, 920],
-  persona: [1350, 580, 2150, 1400],
-  notebook: [1505, 1005, 2030, 1355],
+  rostro: [1630, 575, 1860, 915],
+  persona: [1350, 575, 2150, 1400],
+  notebook: [1505, 1005, 2030, 1350],
 }
 
 /**
- * Calidades calibradas para conservar nitidez en la matriz LED dot-matrix
- * (alta frecuencia en cielo y sillón) manteniendo AVIF < WebP < JPEG y pesos
- * razonables para LCP.
+ * Calidades calibradas para pixel-art en mosaico B&N de 1 bit (trama de alta
+ * frecuencia con período ~9.5 px): elimina ruido cromático del JPEG fuente vía
+ * `.grayscale()` y mantiene nitidez del tramado, orden AVIF < WebP < JPEG en
+ * todas las variantes y peso liviano en el LCP AVIF.
  */
 const FORMATS = [
-  { ext: 'avif', type: 'image/avif', options: { quality: 48, effort: 6 } },
-  { ext: 'webp', type: 'image/webp', options: { quality: 58, effort: 6, smartSubsample: true } },
-  { ext: 'jpg', type: 'image/jpeg', options: { quality: 80, mozjpeg: true, progressive: true } },
+  { ext: 'avif', type: 'image/avif', options: { quality: 30, effort: 6 } },
+  { ext: 'webp', type: 'image/webp', options: { quality: 28, effort: 6 } },
+  { ext: 'jpg', type: 'image/jpeg', options: { quality: 82, mozjpeg: true, progressive: true } },
 ]
 
 /**
@@ -148,7 +149,7 @@ function withinSource(crop) {
 const sourceHash = createHash('sha256').update(readFileSync(sourcePath)).digest('hex')
 if (sourceHash !== SOURCE_SHA256) {
   fail(
-    `la fuente LED del hero cambió (${sourceHash.slice(0, 12)}… ≠ ${SOURCE_SHA256.slice(0, 12)}…). El master es inmutable: revisar antes de generar.`,
+    `la fuente pixel-art del hero cambió (${sourceHash.slice(0, 12)}… ≠ ${SOURCE_SHA256.slice(0, 12)}…). El master es inmutable: revisar antes de generar.`,
   )
 }
 
@@ -177,6 +178,7 @@ for (const variant of VARIANTS) {
     const file = `${name}.${format.ext}`
     const { data, info } = await sharp(sourcePath, { failOn: 'error' })
       .extract({ left: crop.left, top: crop.top, width: crop.width, height: crop.height })
+      .grayscale()
       .resize({ width: variant.width, kernel: sharp.kernel.lanczos3 })
       .toFormat(format.ext === 'jpg' ? 'jpeg' : format.ext, format.options)
       .toBuffer({ resolveWithObject: true })
@@ -200,7 +202,7 @@ for (const variant of VARIANTS) {
 
 // Chequeo de integridad post-generación: el pipeline no toca las fuentes.
 const afterSourceHash = createHash('sha256').update(readFileSync(sourcePath)).digest('hex')
-if (afterSourceHash !== SOURCE_SHA256) fail('la fuente LED cambió durante la generación')
+if (afterSourceHash !== SOURCE_SHA256) fail('la fuente pixel-art cambió durante la generación')
 const afterHistoricalHash = createHash('sha256')
   .update(readFileSync(historicalOriginalPath))
   .digest('hex')
@@ -233,7 +235,7 @@ writeFileSync(
  * Manifiesto de las variantes del hero (F005 + F044).
  *
  * Generado por \`npm run images:hero\` a partir de
- * \`assets/hero/heroLED Dot-Matrix-Halftone luminoso.jpeg\` (preservando intacto
+ * \`assets/hero/Pixel-art en mosaico black and white.jpeg\` (preservando intacto
  * el original histórico \`assets/hero/hero-original.jpg\`).
  * No editar a mano: las dimensiones y los pesos vienen de los archivos reales de
  * \`public/images/hero/\`, y son los que el hero declara en el \`<img>\` para que no
@@ -255,7 +257,7 @@ export type HeroVariant = {
 }
 
 export const heroOriginal = {
-  path: 'assets/hero/heroLED Dot-Matrix-Halftone luminoso.jpeg',
+  path: 'assets/hero/Pixel-art en mosaico black and white.jpeg',
   width: ${SOURCE_SIZE.width},
   height: ${SOURCE_SIZE.height},
   sha256: '${SOURCE_SHA256}',
