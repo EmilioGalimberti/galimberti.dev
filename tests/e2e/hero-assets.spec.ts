@@ -15,8 +15,8 @@ const declaredType: Record<string, string> = {
   jpg: 'image/jpeg',
 }
 
-test('el build de producción incluye las 18 variantes', async ({ request }) => {
-  expect(heroVariants).toHaveLength(18)
+test('el build de producción incluye las 21 variantes', async ({ request }) => {
+  expect(heroVariants).toHaveLength(21)
 
   for (const entry of heroVariants) {
     const response = await request.get(entry.src)
@@ -69,7 +69,7 @@ test('el navegador decodifica cada variante con las dimensiones del manifiesto',
   }
 })
 
-test('la home pide una sola variante del hero, no las dieciocho', async ({ page }) => {
+test('la home pide una sola variante del hero, no las veintiuna', async ({ page }) => {
   const imageRequests: string[] = []
   page.on('request', (request) => {
     if (request.url().includes('/images/hero/')) imageRequests.push(request.url())

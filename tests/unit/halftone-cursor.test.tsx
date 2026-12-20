@@ -145,9 +145,9 @@ function mockBox(element: HTMLElement, rect = { left: 0, top: 72, width: 1440, h
 describe('geometría y dinámica del campo halftone interactivo (F009)', () => {
   it('el campo interactivo define pitch y radio crecientes por bucket y máscara de rostro válida', () => {
     for (const bucket of heroBuckets) {
-      const { pitch, fieldPitch, cursorRadius } = heroHalftone[bucket.id]
-      expect(fieldPitch, bucket.id).toBeGreaterThan(pitch)
-      expect(cursorRadius, bucket.id).toBeGreaterThan(120)
+      const { fieldPitch, cursorRadius } = heroHalftone[bucket.id]
+      expect(fieldPitch, bucket.id).toBeGreaterThanOrEqual(8)
+      expect(cursorRadius, bucket.id).toBeGreaterThanOrEqual(120)
       const faceMask = heroCursorFaceMask(bucket)
       expect(faceMask).toContain('data:image/svg+xml,')
       expect(faceMask.match(/#/g)).toBeNull()
@@ -213,12 +213,13 @@ describe('geometría y dinámica del campo halftone interactivo (F009)', () => {
 
   it('hero.css acota el efecto al media query correcto, usa tokens y cero literales hex', () => {
     expect(css).toContain(`@media ${HERO_CURSOR_MEDIA}`)
-    expect(css).toContain('mask-composite: intersect')
     expect(css).toContain('filter: contrast(')
     expect(css).toContain('var(--color-brand)')
     expect(css).toContain('var(--color-brand-hover)')
     expect(css).toContain('var(--hero-trail-x')
     expect(css).toContain('var(--hero-ripple-outer')
+    expect(css).toContain('.hero-cursor-chroma')
+    expect(css).toContain('.hero-cursor-glow')
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i)
   })
 })

@@ -76,27 +76,32 @@ describe('Home con hero (F007)', () => {
     expect(main?.querySelector('[aria-hidden="true"]')).not.toBeNull()
   })
 
-  it('declara tres capas de semitono, una por bucket, con su geometría', () => {
+  it('declara las capas del campo LED reactivo por bucket con su geometría y aislamiento', () => {
     const { container } = render(<Home />)
-    const layers = Array.from(container.querySelectorAll('[data-hero-halftone]'))
+    const fields = Array.from(container.querySelectorAll('[data-hero-cursor-field]'))
+    const chromas = Array.from(container.querySelectorAll('[data-hero-cursor-chroma]'))
 
-    expect(layers.map((layer) => layer.getAttribute('data-hero-bucket'))).toEqual([
+    expect(fields.map((layer) => layer.getAttribute('data-hero-bucket'))).toEqual([
       'phone',
       'tall',
       'wide',
     ])
-    for (const layer of layers) {
+    expect(chromas.map((layer) => layer.getAttribute('data-hero-bucket'))).toEqual([
+      'phone',
+      'tall',
+      'wide',
+    ])
+    for (const layer of fields) {
       const id = (layer.getAttribute('data-hero-bucket') ?? 'wide') as HeroBucket['id']
       const geometry = heroHalftone[id]
       const style = layer.getAttribute('style') ?? ''
-      expect(style).toContain(`--hero-dot-pitch: ${geometry.pitch}px`)
-      expect(style).toContain(`--hero-dot-radius: ${geometry.radius}px`)
-      expect(style).toContain(`--hero-halftone-opacity: ${geometry.opacity}`)
-      expect(style).toContain('--hero-halftone-mask: url("data:image/svg+xml,')
+      expect(style).toContain(`--hero-field-pitch: ${geometry.fieldPitch}px`)
+      expect(style).toContain(`--hero-cursor-radius: ${geometry.cursorRadius}px`)
+      expect(style).toContain('--hero-cursor-face-mask: url("data:image/svg+xml,')
       expect(style).toContain('--hero-halftone-mask-position')
       expect(layer.getAttribute('aria-hidden')).toBe('true')
     }
-    // La sección aísla la mezcla: `multiply` no debe escapar del hero.
+    // La sección aísla la mezcla: `screen`/`multiply` no deben escapar del hero.
     expect(container.querySelector('[data-hero]')?.className).toContain('isolate')
   })
 })

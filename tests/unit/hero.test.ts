@@ -85,7 +85,7 @@ describe('buckets del hero (F007)', () => {
 
   it('los srcset salen del manifiesto, ordenados y con descriptor w', () => {
     expect(heroSrcset(heroWideBucket, 'avif')).toBe(
-      '/images/hero/hero-desktop-960.avif 960w, /images/hero/hero-desktop-1280.avif 1280w, /images/hero/hero-desktop-1600.avif 1600w',
+      '/images/hero/hero-desktop-960.avif 960w, /images/hero/hero-desktop-1280.avif 1280w, /images/hero/hero-desktop-1600.avif 1600w, /images/hero/hero-desktop-1920.avif 1920w',
     )
     expect(heroSrcset(heroBucketForViewport(320, 568), 'webp')).toBe(
       '/images/hero/hero-mobile-470.webp 470w, /images/hero/hero-mobile-630.webp 630w',
@@ -93,7 +93,7 @@ describe('buckets del hero (F007)', () => {
   })
 
   it('un nombre de variante inexistente rompe en vez de emitir un srcset roto', () => {
-    expect(() => heroVariant('hero-desktop-1920', 'avif')).toThrow(/images:hero/)
+    expect(() => heroVariant('hero-desktop-2560', 'avif')).toThrow(/images:hero/)
     expect(() => heroSrcset({ ...heroWideBucket, variants: ['no-es'] }, 'avif')).toThrow(
       /no-es\.avif/,
     )
@@ -174,33 +174,37 @@ describe('hero.css sigue la misma geometría que los buckets', () => {
   })
 })
 
-describe('proyección de las cajas del sujeto (F005 → F007)', () => {
-  const desktop = heroVariant('hero-desktop-1600', 'avif')
+describe('proyección de las cajas del sujeto (F005 → F007 → F044)', () => {
+  const desktop = heroVariant('hero-desktop-1920', 'avif')
 
-  it('en caja exacta el rostro cae donde se midió, descontando el recorte', () => {
-    // crop y archivo coinciden (1600×900 de una banda de 1600×900): sin escala.
-    expect(heroSubjectBox(desktop, 'rostro', { width: 1600, height: 900 })).toEqual({
-      x: 1010,
-      y: 455 - desktop.crop.top,
-      width: 170,
-      height: 275,
-    })
+  it('en caja exacta el rostro cae donde se midió escalado desde el master', () => {
+    const [x0, y0, x1, y1] = heroSubjectBoxes.rostro
+    const sx = desktop.width / desktop.crop.width
+    const sy = desktop.height / desktop.crop.height
+    const box = heroSubjectBox(desktop, 'rostro', { width: desktop.width, height: desktop.height })
+    expect(box.x).toBeCloseTo((x0 - desktop.crop.left) * sx, 6)
+    expect(box.y).toBeCloseTo((y0 - desktop.crop.top) * sy, 6)
+    expect(box.width).toBeCloseTo((x1 - x0) * sx, 6)
+    expect(box.height).toBeCloseTo((y1 - y0) * sy, 6)
   })
 
   it('con object-fit: cover centrado la caja se corre con el recorte horizontal', () => {
+    const desktop1600 = heroVariant('hero-desktop-1600', 'avif')
     // 1440×900 sobre un archivo 1600×900: escala 1, sobran 160 px → -80 de offset.
-    const box = heroSubjectBox(desktop, 'rostro', { width: 1440, height: 900 })
-    expect(box.x).toBeCloseTo(930, 6)
-    expect(box.y).toBeCloseTo(215, 6)
-    expect(box.width).toBeCloseTo(170, 6)
+    const exact = heroSubjectBox(desktop1600, 'rostro', { width: 1600, height: 900 })
+    const box = heroSubjectBox(desktop1600, 'rostro', { width: 1440, height: 900 })
+    expect(box.x).toBeCloseTo(exact.x - 80, 6)
+    expect(box.y).toBeCloseTo(exact.y, 6)
+    expect(box.width).toBeCloseTo(exact.width, 6)
   })
 
   it('un cuadro más alto que la imagen recorta arriba y abajo, no los lados', () => {
     const portrait = heroVariant('hero-portrait-900', 'avif')
+    const [, y0] = heroSubjectBoxes.rostro
     // 768×1024 sobre 900×1200: escala max(0.853, 0.853) = 0.8533 → sin recorte.
     const box = heroSubjectBox(portrait, 'rostro', { width: 768, height: 1024 })
     expect(box.y).toBeCloseTo(
-      (455 - portrait.crop.top) * (portrait.height / portrait.crop.height) * (768 / portrait.width),
+      (y0 - portrait.crop.top) * (portrait.height / portrait.crop.height) * (768 / portrait.width),
       4,
     )
     expect(box.width).toBeGreaterThan(60)
@@ -244,11 +248,12 @@ describe('utilidades de superposición', () => {
 
 describe('atributos del <img> del hero', () => {
   it('declara dimensiones del manifiesto para no adivinar la proporción', () => {
-    const largest = heroVariant('hero-desktop-1600', 'jpg')
+    const largest = heroVariant('hero-desktop-1920', 'jpg')
     expect(heroImgAttrs.width).toBe(largest.width)
     expect(heroImgAttrs.height).toBe(largest.height)
     expect(heroImgAttrs.src).toContain('.jpg')
     expect(heroImgAttrs.srcSet).toContain('960w')
+    expect(heroImgAttrs.srcSet).toContain('1920w')
     expect(heroImgAttrs.sizes).toBe('100vw')
   })
 

@@ -5,24 +5,33 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
-import { heroOriginal, heroSubjectBoxes, heroVariantNames, heroVariants } from '../../src/data/hero'
+import {
+  heroHistoricalOriginal,
+  heroOriginal,
+  heroSubjectBoxes,
+  heroVariantNames,
+  heroVariants,
+} from '../../src/data/hero'
 
 /**
- * Asset pipeline del hero (F005).
+ * Asset pipeline del hero (F005 + F044, D023).
  *
- * Audita el manifiesto generado contra el disco: el original no se tocó, cada
- * archivo existe y mide lo declarado (eso es lo que F007 usará como
- * width/height para no producir CLS), ningún recorte pierde el sujeto, la
- * nomenclatura es consistente y los pesos caben en el presupuesto.
+ * Audita el manifiesto generado contra el disco: tanto el master LED activo
+ * (2688×1512) como el original histórico (`hero-original.jpg`) permanecen
+ * intactos, cada archivo existe y mide lo declarado (evitando CLS), ningún
+ * recorte pierde rostro/persona/notebook, la nomenclatura es consistente y
+ * los pesos cumplen AVIF < WebP < JPEG dentro del presupuesto.
  */
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const heroDir = path.join(root, 'public', 'images', 'hero')
-const originalFile = path.join(root, 'assets', 'hero', 'hero-original.jpg')
+const sourceFile = path.join(root, heroOriginal.path)
+const historicalOriginalFile = path.join(root, heroHistoricalOriginal.path)
 
-/** Márgenes del pipeline, no del azar: ver docs/HERO.md y D019. */
-const MAX_FILE_BYTES = 150 * 1024
-const MAX_TOTAL_BYTES = 1_200 * 1024
+/** Márgenes calibrados para el master LED dot-matrix (alta frecuencia hasta 1920px). */
+const MAX_AVIF_BYTES = 185 * 1024
+const MAX_FILE_BYTES = 500 * 1024
+const MAX_TOTAL_AVIF_BYTES = 650 * 1024
 
 /**
  * Formato real por cabecera de archivo. `sharp.metadata()` nombra al AVIF por su
@@ -49,21 +58,26 @@ for (const entry of heroVariants) {
   byVariant.set(entry.variant, [...(byVariant.get(entry.variant) ?? []), entry])
 }
 
-describe('pipeline del hero (F005)', () => {
-  it('hero-original.jpg permanece intacto', () => {
-    const bytes = readFileSync(originalFile)
-    expect(createHash('sha256').update(bytes).digest('hex')).toBe(heroOriginal.sha256)
-    expect(statSync(originalFile).size).toBe(233_667)
+describe('pipeline del hero (F005 + F044)', () => {
+  it('preserva intactos tanto el master LED activo como hero-original.jpg histórico', () => {
+    const sourceBytes = readFileSync(sourceFile)
+    expect(createHash('sha256').update(sourceBytes).digest('hex')).toBe(heroOriginal.sha256)
+
+    const historicalBytes = readFileSync(historicalOriginalFile)
+    expect(createHash('sha256').update(historicalBytes).digest('hex')).toBe(
+      heroHistoricalOriginal.sha256,
+    )
+    expect(statSync(historicalOriginalFile).size).toBe(233_667)
   })
 
-  it('el original conserva 1600x1200 y no se sobreescribe como salida', async () => {
-    const metadata = await sharp(originalFile).metadata()
+  it('el master conserva 2688x1512 y nunca se sobrescribe como salida', async () => {
+    const metadata = await sharp(sourceFile).metadata()
     expect([metadata.width, metadata.height]).toEqual([heroOriginal.width, heroOriginal.height])
     expect(heroVariants.every((entry) => !entry.name.includes('hero-original'))).toBe(true)
   })
 
   it('cada archivo del manifiesto existe y mide lo declarado', async () => {
-    expect(heroVariants.length).toBe(18)
+    expect(heroVariants.length).toBe(21)
 
     for (const entry of heroVariants) {
       const file = path.join(heroDir, entry.name)
@@ -100,7 +114,7 @@ describe('pipeline del hero (F005)', () => {
     }
   })
 
-  it('ninguna variante escala hacia arriba ni sale del original', () => {
+  it('ninguna variante escala hacia arriba ni sale del master', () => {
     for (const entry of heroVariants) {
       expect(entry.width, `${entry.name} ancho`).toBeLessThanOrEqual(entry.crop.width)
       expect(entry.height, `${entry.name} alto`).toBeLessThanOrEqual(entry.crop.height)
@@ -122,6 +136,7 @@ describe('pipeline del hero (F005)', () => {
     }
     expect([...heroVariantNames].sort()).toEqual(
       [
+        'hero-desktop-1920',
         'hero-desktop-1600',
         'hero-desktop-1280',
         'hero-desktop-960',
@@ -133,27 +148,35 @@ describe('pipeline del hero (F005)', () => {
   })
 
   it('AVIF pesa menos que WebP y WebP menos que JPEG en la misma variante', () => {
+    const sourceSize = statSync(sourceFile).size
     for (const [variant, entries] of byVariant) {
       const size = (format: string) => entries.find((entry) => entry.format === format)?.bytes ?? 0
       expect(size('avif'), `${variant} avif vs webp`).toBeLessThan(size('webp'))
       expect(size('webp'), `${variant} webp vs jpg`).toBeLessThan(size('jpg'))
-      expect(size('avif'), `${variant} avif vs original`).toBeLessThan(233_667)
+      expect(size('avif'), `${variant} avif vs master`).toBeLessThan(sourceSize)
     }
   })
 
   it('respeta el presupuesto de pesos', () => {
-    const total = heroVariants.reduce((sum, entry) => sum + entry.bytes, 0)
-    expect(total).toBeLessThan(MAX_TOTAL_BYTES)
+    const totalAvif = heroVariants
+      .filter((entry) => entry.format === 'avif')
+      .reduce((sum, entry) => sum + entry.bytes, 0)
+    expect(totalAvif).toBeLessThanOrEqual(MAX_TOTAL_AVIF_BYTES)
+
     for (const entry of heroVariants) {
       expect(entry.bytes, `${entry.name} pesado`).toBeLessThanOrEqual(MAX_FILE_BYTES)
+      if (entry.format === 'avif') {
+        expect(entry.bytes, `${entry.name} AVIF pesado`).toBeLessThanOrEqual(MAX_AVIF_BYTES)
+      }
     }
-    // El probable LCP (desktop) no puede pasar de 100 kB en AVIF.
+
+    // El probable LCP en 1440px (1600w AVIF) se mantiene liviano.
     expect(
       byVariant.get('hero-desktop-1600')?.find((e) => e.format === 'avif')?.bytes,
-    ).toBeLessThan(100 * 1024)
+    ).toBeLessThan(125 * 1024)
   })
 
-  it('el ladder por clase cubre los viewports de referencia', () => {
+  it('el ladder por clase cubre desde 320px hasta Full HD 1920px', () => {
     const widths = (prefix: string) =>
       [
         ...new Set(
@@ -163,7 +186,7 @@ describe('pipeline del hero (F005)', () => {
         ),
       ].sort((a, b) => a - b)
 
-    expect(widths('hero-desktop')).toEqual([960, 1280, 1600])
+    expect(widths('hero-desktop')).toEqual([960, 1280, 1600, 1920])
     expect(widths('hero-portrait')).toEqual([900])
     expect(widths('hero-mobile')).toEqual([470, 630])
   })

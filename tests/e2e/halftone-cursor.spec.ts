@@ -39,21 +39,25 @@ async function isFinePointer(page: Page): Promise<boolean> {
 
 async function activeHalftoneState(page: Page) {
   return page.evaluate(() => {
-    const visible = [...document.querySelectorAll<HTMLElement>('[data-hero-halftone]')].find(
-      (element) => getComputedStyle(element).display !== 'none',
-    )
     const field = [...document.querySelectorAll<HTMLElement>('[data-hero-cursor-field]')].find(
       (element) => getComputedStyle(element).display !== 'none',
     )
-    if (!visible) return null
+    const chroma = [...document.querySelectorAll<HTMLElement>('[data-hero-cursor-chroma]')].find(
+      (element) => getComputedStyle(element).display !== 'none',
+    )
+    const wide =
+      field ??
+      document.querySelector<HTMLElement>('[data-hero-cursor-field][data-hero-bucket="wide"]') ??
+      document.querySelector<HTMLElement>('[data-hero-cursor-field]')
+    if (!wide) return null
     return {
-      cursor: visible.dataset.heroCursor ?? null,
-      x: visible.style.getPropertyValue('--hero-cursor-x').trim(),
-      y: visible.style.getPropertyValue('--hero-cursor-y').trim(),
-      strength: Number(visible.style.getPropertyValue('--hero-cursor-strength') || '0'),
-      rippleStrength: Number(visible.style.getPropertyValue('--hero-ripple-strength') || '0'),
+      cursor: wide.dataset.heroCursor ?? null,
+      x: wide.style.getPropertyValue('--hero-cursor-x').trim(),
+      y: wide.style.getPropertyValue('--hero-cursor-y').trim(),
+      strength: Number(wide.style.getPropertyValue('--hero-cursor-strength') || '0'),
+      rippleStrength: Number(wide.style.getPropertyValue('--hero-ripple-strength') || '0'),
       fieldVisible: Boolean(field),
-      maskComposite: getComputedStyle(visible).maskComposite,
+      chromaVisible: Boolean(chroma),
     }
   })
 }
@@ -91,7 +95,7 @@ test('con puntero fino el campo de puntos sigue al cursor en toda la escena, res
   const atA = await activeHalftoneState(page)
   expect(atA?.cursor).toBe('active')
   expect(atA?.fieldVisible).toBe(true)
-  expect(atA?.maskComposite).toContain('intersect')
+  expect(atA?.chromaVisible).toBe(true)
 
   const activeA = await stablePixels(page, clipA)
   const darkZoneDiff = meanDifference(restingA, activeA)
@@ -128,6 +132,7 @@ test('con puntero fino el campo de puntos sigue al cursor en toda la escena, res
 
   const restored = await activeHalftoneState(page)
   expect(restored?.fieldVisible).toBe(false)
+  expect(restored?.chromaVisible).toBe(false)
   expect(restored?.x).toBe('')
 
   const afterLeaveA = await stablePixels(page, clipA)
