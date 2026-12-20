@@ -36,7 +36,7 @@ Hero a viewport completo
 - Árbol SVG estático funcional y luego animado con GSAP.
 - Navegación por hover, foco, click, touch y lista mobile equivalente.
 - Artículos MDX con rutas prerenderizadas.
-- Layout de lectura con visual sticky en desktop.
+- Layout editorial de artículos en dos bloques (portada integrada con visual de valores + cuerpo centrado en tres columnas en desktop).
 - Contenido de demostración para prototipo, claramente identificado.
 - Accesibilidad, responsive, SEO y pruebas agenticas.
 - Deploy estático en Cloudflare y contacto real antes del release.

@@ -11,7 +11,6 @@ Decisiones vigentes para agentes. Cada nota explica contexto, decisión, motivo 
 | [D005](./D005-svg-tree.md) | Árbol SVG basado en datos | Vigente |
 | [D006](./D006-mdx-prerender.md) | MDX + prerender estático | Vigente; resuelta en D021 |
 | [D007](./D007-effects-scope.md) | CSS/SVG primero; no 3D/Canvas inicial | Vigente |
-| [D008](./D008-article-layout.md) | Artículo izquierda, visual sticky derecha | Vigente en desktop |
 | [D009](./D009-no-backend.md) | Sin backend/CMS en MVP | Vigente |
 | [D010](./D010-visual-identity.md) | Oscuro, azul, Vercel + claridad Cloudflare | Vigente; actualiza estética inicial |
 | [D011](./D011-typography.md) | Geist principal; JetBrains Mono secundaria | Vigente; actualiza tipografía inicial |
@@ -25,6 +24,7 @@ Decisiones vigentes para agentes. Cada nota explica contexto, decisión, motivo 
 | [D019](./D019-hero-image-pipeline.md) | sharp en build-time con variantes commiteadas | Vigente |
 | [D020](./D020-hero-composition.md) | Hero: texto en la zona libre, alineado hacia el sujeto | Vigente; resuelve «hacia la derecha» de HERO.md |
 | [D021](./D021-static-prerender.md) | Prerender estático nativo con Vite SSR + React Router v8 | Vigente; resuelve D006 |
+| [D022](./D022-article-editorial-layout.md) | Artículos en dos bloques: portada integrada 50/50 + cuerpo en 3 columnas | Vigente |
 
 ## Cambiar una decisión
 

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "project": "galimberti.dev",
-  "updatedAt": "2026-12-18",
-  "currentFeatureId": "F012",
+  "updatedAt": "2026-12-19",
+  "currentFeatureId": "F013",
   "policy": {
     "userSelectsFeature": true,
     "oneFeatureAtATime": true,
@@ -323,7 +323,7 @@
       "title": "Layout responsive de artículos",
       "phase": "content",
       "mvp": true,
-      "status": "pending",
+      "status": "done",
       "dependsOn": ["F003", "F012"],
       "description": "Crear encabezado, lectura a la izquierda y columna visual en desktop, con una sola columna en mobile.",
       "acceptanceCriteria": [
@@ -336,8 +336,12 @@
         "Se inspecciona un artículo largo en desktop, tablet y mobile.",
         "Se prueban zoom 200%, 320px y navegación por headings."
       ],
-      "docs": ["docs/ARTICLES.md", "docs/decisions/D008-article-layout.md"],
-      "approval": null
+      "docs": ["docs/ARTICLES.md", "docs/decisions/D022-article-editorial-layout.md"],
+       "approval": {
+        "by": "user",
+        "date": "2026-12-19",
+        "confirmation": "F013 aprobada, esta seccion fue muy trabajado y piso decisiones anteriores y antiguas, esta es el layout final para todos los articulos que se desarrolen"
+      }
     },
     {
       "id": "F014",

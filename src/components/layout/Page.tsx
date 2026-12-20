@@ -10,12 +10,14 @@ import type { ReactNode } from 'react'
 type PageProps = {
   children: ReactNode
   align?: 'top' | 'center'
+  padding?: 'section' | 'compact'
   className?: string
 }
 
-export function Page({ children, align = 'top', className }: PageProps) {
+export function Page({ children, align = 'top', padding = 'section', className }: PageProps) {
   const classes = [
-    'mx-auto flex w-full max-w-(--page-max) flex-1 flex-col gap-(--block-gap) px-(--page-gutter) py-(--section-gap)',
+    'mx-auto flex w-full max-w-(--page-max) flex-1 flex-col gap-(--block-gap) px-(--page-gutter)',
+    padding === 'section' ? 'py-(--section-gap)' : 'py-10 sm:py-14 lg:py-16',
     align === 'center' && 'justify-center',
     className,
   ]

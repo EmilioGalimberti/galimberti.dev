@@ -5,6 +5,7 @@ import {
   type ArticleFrontmatter,
   type ArticleSection,
 } from './content-schema.ts'
+import type { ArticleHeading } from './rehype-heading-ids.ts'
 
 /**
  * Loader MDX de artículos (F011).
@@ -19,12 +20,14 @@ import {
 export type MdxArticleModule = {
   default: MDXContent
   frontmatter: unknown
+  headings?: readonly ArticleHeading[]
 }
 
 export type LoadedArticle = {
   sourcePath: string
   slug: string
   frontmatter: ArticleFrontmatter
+  headings: readonly ArticleHeading[]
   Content: MDXContent
 }
 
@@ -81,6 +84,7 @@ export function loadArticlesFromModules(
         sourcePath: validated.sourcePath,
         slug: validated.frontmatter.slug,
         frontmatter: validated.frontmatter,
+        headings: Array.isArray(mod.headings) ? mod.headings : [],
         Content: mod.default,
       }
     })

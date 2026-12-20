@@ -64,10 +64,13 @@
   --radius-md: 0.625rem;
   --radius-lg: 1rem;
 
-  /* Medidas propias del sitio (no generan utilidad: se usan vía var()). */
+  /* Medidas propias del sitio (no generan utilidad: se usan vía var()).
+     Se fija en `rem` (en lugar de `ch`) para que el ancho de las cajas no
+     salte durante `font-display: swap` de Geist Variable (CLS ~0) manteniendo
+     ~68–72 caracteres reales por línea en español a 16px (65–75). */
   --page-max: 72rem;
   --page-gutter: clamp(1.25rem, 0.5rem + 3vw, 3rem);
-  --measure-prose: 68ch;
+  --measure-prose: 34rem;
   --section-gap: clamp(4rem, 2rem + 8vw, 8rem);
   --block-gap: 1.5rem;
 

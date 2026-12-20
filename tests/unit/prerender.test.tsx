@@ -37,8 +37,10 @@ describe('prerender estático en build (F012)', () => {
     expect(result.description).toContain('agenda clara para coordinar turnos')
     expect(result.html).toContain('<h1')
     expect(result.html).toContain('Agenda simple de turnos para un taller (proyecto demo)')
-    expect(result.html).toContain('<h2 id="contexto-y-problema">Contexto y problema</h2>')
-    expect(result.html).toContain('<h2 id="resultado-de-muestra">Resultado de muestra</h2>')
+    expect(result.html).toMatch(/<h2\b[^>]*id="contexto-y-problema"[^>]*>Contexto y problema<\/h2>/)
+    expect(result.html).toMatch(
+      /<h2\b[^>]*id="resultado-de-muestra"[^>]*>Resultado de muestra<\/h2>/,
+    )
     expect(result.html).toContain('Volver a la home')
     expect(result.hydrationData).not.toBeNull()
   })
