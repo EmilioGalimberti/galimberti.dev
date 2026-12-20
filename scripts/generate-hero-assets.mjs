@@ -1,71 +1,119 @@
 #!/usr/bin/env node
 
 /**
- * Pipeline del asset del hero (F005).
+ * Pipeline del asset del hero (F005 + F044).
  *
- * Lee `assets/hero/hero-original.jpg`, genera las variantes declaradas en
- * `public/images/hero/` y escribe `src/data/hero.ts` como manifiesto para que
- * F007 arme el `<picture>` sin inventar dimensiones (evita CLS).
+ * Lee la pieza definitiva de alta resolución
+ * `assets/hero/heroLED Dot-Matrix-Halftone luminoso.jpeg` (2688×1512), genera
+ * las variantes declaradas en `public/images/hero/` y escribe `src/data/hero.ts`
+ * como manifiesto para que el `<picture>` declare dimensiones exactas (evita CLS).
  *
  * Reglas duras:
- * - El original nunca se escribe: se verifica su SHA-256 antes y después.
- * - Ningún recorte puede upslear: cada salida cabe dentro de su recorte.
- * - Cada recorte debe contener rostro, persona y notebook (cajas medidas a mano
- *   sobre el original, ver docs/HERO.md y D014).
+ * - La fuente activa y el original histórico `assets/hero/hero-original.jpg`
+ *   nunca se sobrescriben: se verifican sus SHA-256 antes y después.
+ * - Ningún recorte puede escalar hacia arriba: cada salida cabe en su recorte.
+ * - Cada recorte debe contener rostro, persona y notebook (cajas medidas al
+ *   píxel sobre el master 2688×1512, ver docs/HERO.md y D023).
  *
  * Uso: npm run images:hero
  */
 
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const originalPath = path.join(root, 'assets', 'hero', 'hero-original.jpg')
+const sourcePath = path.join(root, 'assets', 'hero', 'heroLED Dot-Matrix-Halftone luminoso.jpeg')
+const historicalOriginalPath = path.join(root, 'assets', 'hero', 'hero-original.jpg')
 const outputDir = path.join(root, 'public', 'images', 'hero')
 const manifestPath = path.join(root, 'src', 'data', 'hero.ts')
 
-/** Fijado al medir el original en F005: si cambia, alguien tocó la fuente. */
-const ORIGINAL_SHA256 = '8bdb691933f8798febf94214c2da1866157e68f1b1cc5391dd6c9f59a2d40401'
-const ORIGINAL_SIZE = { width: 1600, height: 1200 }
+/** Fijado sobre el master LED dot-matrix (2688×1512): si cambia, revisar antes de regenerar. */
+const SOURCE_SHA256 = '0b3af404cd9f063ca0fd79f2248fc45bf03a370040a60aa958be7c2b4e6dd66f'
+const SOURCE_SIZE = { width: 2688, height: 1512 }
+
+/** Fijado en F005: preservamos el original histórico intacto aunque ya no sea la fuente activa. */
+const HISTORICAL_ORIGINAL_SHA256 =
+  '8bdb691933f8798febf94214c2da1866157e68f1b1cc5391dd6c9f59a2d40401'
 
 /**
- * Cajas del sujeto, en píxeles del original (x0, y0, x1, y1).
- * Medidas inspeccionando hero-original.jpg a tamaño natural: cabello arriba de
- * todo, notebook hacia abajo. Por eso `persona` termina en el borde inferior de
- * la notebook y las manos: lo que hay debajo (jeans y sillón) puede recortarse
- * sin que se pierda a quién se ve.
+ * Cajas del sujeto en píxeles del master 2688×1512 (`[x0, y0, x1, y1]`).
+ * Medidas inspeccionando la grilla 1:1 sobre `heroLED Dot-Matrix-Halftone luminoso.jpeg`:
+ * - `rostro`: cabello superior (580) hasta mentón (920), oreja izquierda (1630) a sien derecha (1860).
+ * - `persona`: mangas izquierda (1350) a derecha (2150), cabello (580) hasta borde inferior de manos/notebook (1400).
+ * - `notebook`: tapa completa de la laptop (1505..2030, 1005..1355).
  */
 const SUBJECT_BOXES = {
-  rostro: [1010, 455, 1180, 730],
-  persona: [795, 455, 1400, 1060],
-  notebook: [915, 790, 1320, 1060],
+  rostro: [1630, 580, 1860, 920],
+  persona: [1350, 580, 2150, 1400],
+  notebook: [1505, 1005, 2030, 1355],
 }
 
+/**
+ * Calidades calibradas para conservar nitidez en la matriz LED dot-matrix
+ * (alta frecuencia en cielo y sillón) manteniendo AVIF < WebP < JPEG y pesos
+ * razonables para LCP.
+ */
 const FORMATS = [
-  { ext: 'avif', type: 'image/avif', options: { quality: 50, effort: 6 } },
-  { ext: 'webp', type: 'image/webp', options: { quality: 72, effort: 6 } },
-  { ext: 'jpg', type: 'image/jpeg', options: { quality: 74, mozjpeg: true, progressive: true } },
+  { ext: 'avif', type: 'image/avif', options: { quality: 48, effort: 6 } },
+  { ext: 'webp', type: 'image/webp', options: { quality: 58, effort: 6, smartSubsample: true } },
+  { ext: 'jpg', type: 'image/jpeg', options: { quality: 80, mozjpeg: true, progressive: true } },
 ]
 
 /**
- * Ladder declarado. `crop` es la ventana sobre el original y `width` el ancho
- * final; el alto sale del aspect del recorte (sin letterbox ni upscale).
+ * Ladder declarado sobre el master 16:9 (2688×1512).
  *
- * Desktop: 16:9 anclado hacia abajo, así conserva rostro, notebook y parte del
- * cielo para el contraste del texto. Portrait/mobile: recortes centrados en el
- * sujeto, que está a la derecha del cuadro.
+ * - Desktop: cuadro completo 2688×1512 (16:9 nativo) hasta 1920×1080 Full HD sin upscale.
+ * - Portrait (tablet 3:4): recorte 1134×1512 centrado en Emilio (`x = 1747`).
+ * - Mobile (~0.54): recorte 816×1512 centrado en Emilio (`x = 1752`), conservando
+ *   persona, rostro y notebook completos sin recortes laterales.
  */
 const VARIANTS = [
-  { name: 'hero-desktop-1600', use: 'desktop ≥1280, hero a sangre del primer viewport', crop: { left: 0, top: 240, width: 1600, height: 900 }, width: 1600 },
-  { name: 'hero-desktop-1280', use: 'desktop 1280 y laptops', crop: { left: 0, top: 240, width: 1600, height: 900 }, width: 1280 },
-  { name: 'hero-desktop-960', use: 'desktop chico y 1x en pantallas angostas', crop: { left: 0, top: 240, width: 1600, height: 900 }, width: 960 },
-  { name: 'hero-portrait-900', use: 'tablet vertical (768x1024)', crop: { left: 645, top: 0, width: 900, height: 1200 }, width: 900 },
-  { name: 'hero-mobile-630', use: 'mobile 390-430 a ~1.5x', crop: { left: 785, top: 0, width: 630, height: 1200 }, width: 630 },
-  { name: 'hero-mobile-470', use: 'mobile angosto 320', crop: { left: 785, top: 0, width: 630, height: 1200 }, width: 470 },
+  {
+    name: 'hero-desktop-1920',
+    use: 'desktop Full HD ≥1600 y pantallas retina',
+    crop: { left: 0, top: 0, width: 2688, height: 1512 },
+    width: 1920,
+  },
+  {
+    name: 'hero-desktop-1600',
+    use: 'desktop 1440–1600, primer viewport',
+    crop: { left: 0, top: 0, width: 2688, height: 1512 },
+    width: 1600,
+  },
+  {
+    name: 'hero-desktop-1280',
+    use: 'desktop 1280 y laptops',
+    crop: { left: 0, top: 0, width: 2688, height: 1512 },
+    width: 1280,
+  },
+  {
+    name: 'hero-desktop-960',
+    use: 'desktop chico y 1x en pantallas apaisadas angostas',
+    crop: { left: 0, top: 0, width: 2688, height: 1512 },
+    width: 960,
+  },
+  {
+    name: 'hero-portrait-900',
+    use: 'tablet vertical (768x1024)',
+    crop: { left: 1180, top: 0, width: 1134, height: 1512 },
+    width: 900,
+  },
+  {
+    name: 'hero-mobile-630',
+    use: 'mobile 390-430 a ~1.5x',
+    crop: { left: 1344, top: 0, width: 816, height: 1512 },
+    width: 630,
+  },
+  {
+    name: 'hero-mobile-470',
+    use: 'mobile angosto 320',
+    crop: { left: 1344, top: 0, width: 816, height: 1512 },
+    width: 470,
+  },
 ]
 
 const fail = (message) => {
@@ -78,25 +126,37 @@ const fail = (message) => {
 function cropCoverage(crop) {
   const missing = []
   for (const [subject, [x0, y0, x1, y1]] of Object.entries(SUBJECT_BOXES)) {
-    const inside = crop.left <= x0 && crop.top <= y0 && crop.left + crop.width >= x1 && crop.top + crop.height >= y1
+    const inside =
+      crop.left <= x0 &&
+      crop.top <= y0 &&
+      crop.left + crop.width >= x1 &&
+      crop.top + crop.height >= y1
     if (!inside) missing.push(subject)
   }
   return missing
 }
 
-function withinOriginal(crop) {
+function withinSource(crop) {
   return (
     crop.left >= 0 &&
     crop.top >= 0 &&
-    crop.left + crop.width <= ORIGINAL_SIZE.width &&
-    crop.top + crop.height <= ORIGINAL_SIZE.height
+    crop.left + crop.width <= SOURCE_SIZE.width &&
+    crop.top + crop.height <= SOURCE_SIZE.height
   )
 }
 
-const originalBytes = readFileSync(originalPath)
-const originalHash = createHash('sha256').update(originalBytes).digest('hex')
-if (originalHash !== ORIGINAL_SHA256) {
-  fail(`hero-original.jpg cambió (${originalHash.slice(0, 12)}… ≠ ${ORIGINAL_SHA256.slice(0, 12)}…). El original es inmutable: revisar antes de generar.`)
+const sourceHash = createHash('sha256').update(readFileSync(sourcePath)).digest('hex')
+if (sourceHash !== SOURCE_SHA256) {
+  fail(
+    `la fuente LED del hero cambió (${sourceHash.slice(0, 12)}… ≠ ${SOURCE_SHA256.slice(0, 12)}…). El master es inmutable: revisar antes de generar.`,
+  )
+}
+
+const historicalHash = createHash('sha256').update(readFileSync(historicalOriginalPath)).digest('hex')
+if (historicalHash !== HISTORICAL_ORIGINAL_SHA256) {
+  fail(
+    `hero-original.jpg cambió (${historicalHash.slice(0, 12)}… ≠ ${HISTORICAL_ORIGINAL_SHA256.slice(0, 12)}…). El original histórico debe permanecer intacto.`,
+  )
 }
 
 mkdirSync(outputDir, { recursive: true })
@@ -107,7 +167,7 @@ const manifest = []
 for (const variant of VARIANTS) {
   const { name, crop } = variant
 
-  if (!withinOriginal(crop)) fail(`${name}: el recorte sale del original`)
+  if (!withinSource(crop)) fail(`${name}: el recorte sale del master`)
   const scale = variant.width / crop.width
   if (scale > 1) fail(`${name}: escalaría ${crop.width}px a ${variant.width}px (no se upscalea)`)
   const missing = cropCoverage(crop)
@@ -115,11 +175,13 @@ for (const variant of VARIANTS) {
 
   for (const format of FORMATS) {
     const file = `${name}.${format.ext}`
-    const info = await sharp(originalPath, { failOn: 'error' })
+    const { data, info } = await sharp(sourcePath, { failOn: 'error' })
       .extract({ left: crop.left, top: crop.top, width: crop.width, height: crop.height })
-      .resize({ width: variant.width })
+      .resize({ width: variant.width, kernel: sharp.kernel.lanczos3 })
       .toFormat(format.ext === 'jpg' ? 'jpeg' : format.ext, format.options)
-      .toFile(path.join(outputDir, file))
+      .toBuffer({ resolveWithObject: true })
+
+    writeFileSync(path.join(outputDir, file), data)
 
     manifest.push({
       name: file,
@@ -130,15 +192,21 @@ for (const variant of VARIANTS) {
       use: variant.use,
       width: info.width,
       height: info.height,
-      bytes: info.size,
+      bytes: data.length,
       crop,
     })
   }
 }
 
-// Chequeo de integridad post-generación: el pipeline no toca la fuente.
-const afterHash = createHash('sha256').update(readFileSync(originalPath)).digest('hex')
-if (afterHash !== ORIGINAL_SHA256) fail('el original cambió durante la generación')
+// Chequeo de integridad post-generación: el pipeline no toca las fuentes.
+const afterSourceHash = createHash('sha256').update(readFileSync(sourcePath)).digest('hex')
+if (afterSourceHash !== SOURCE_SHA256) fail('la fuente LED cambió durante la generación')
+const afterHistoricalHash = createHash('sha256')
+  .update(readFileSync(historicalOriginalPath))
+  .digest('hex')
+if (afterHistoricalHash !== HISTORICAL_ORIGINAL_SHA256) {
+  fail('el original histórico cambió durante la generación')
+}
 
 const declared = new Set(manifest.map((entry) => entry.name))
 for (const file of readdirSync(outputDir)) {
@@ -162,11 +230,13 @@ const boxEntries = Object.entries(SUBJECT_BOXES)
 writeFileSync(
   manifestPath,
   `/**
- * Manifiesto de las variantes del hero (F005).
+ * Manifiesto de las variantes del hero (F005 + F044).
  *
- * Generado por \`npm run images:hero\` a partir de \`assets/hero/hero-original.jpg\`.
+ * Generado por \`npm run images:hero\` a partir de
+ * \`assets/hero/heroLED Dot-Matrix-Halftone luminoso.jpeg\` (preservando intacto
+ * el original histórico \`assets/hero/hero-original.jpg\`).
  * No editar a mano: las dimensiones y los pesos vienen de los archivos reales de
- * \`public/images/hero/\`, y son los que F007 declara en el \`<img>\` para que no
+ * \`public/images/hero/\`, y son los que el hero declara en el \`<img>\` para que no
  * haya CLS. La geometría (\`heroSubjectBoxes\`, \`crop\`) queda acá para que
  * \`tests/unit/hero-assets.test.ts\` pueda auditar que ningún recorte pierde a la
  * persona, la cara o la notebook.
@@ -185,13 +255,20 @@ export type HeroVariant = {
 }
 
 export const heroOriginal = {
-  path: 'assets/hero/hero-original.jpg',
-  width: ${ORIGINAL_SIZE.width},
-  height: ${ORIGINAL_SIZE.height},
-  sha256: '${ORIGINAL_SHA256}',
+  path: 'assets/hero/heroLED Dot-Matrix-Halftone luminoso.jpeg',
+  width: ${SOURCE_SIZE.width},
+  height: ${SOURCE_SIZE.height},
+  sha256: '${SOURCE_SHA256}',
 } as const
 
-/** Cajas del sujeto en píxeles del original: [x0, y0, x1, y1]. */
+export const heroHistoricalOriginal = {
+  path: 'assets/hero/hero-original.jpg',
+  width: 1600,
+  height: 1200,
+  sha256: '${HISTORICAL_ORIGINAL_SHA256}',
+} as const
+
+/** Cajas del sujeto en píxeles del master activo: [x0, y0, x1, y1]. */
 export const heroSubjectBoxes = {
 ${boxEntries}
 } as const
@@ -201,12 +278,12 @@ export const heroVariants = [
 ${lines.join('\n')}
 ] satisfies HeroVariant[]
 
-/** Variantas de un formato, de menor a mayor ancho. */
+/** Variantes de un formato, de menor a mayor ancho. */
 export function heroByFormat(format: HeroVariant['format']): HeroVariant[] {
   return heroVariants.filter((entry) => entry.format === format).sort((a, b) => a.width - b.width)
 }
 
-/** Anchos disponibles por clase de pantalla, para el \`srcset\` de F007. */
+/** Anchos disponibles por clase de pantalla, para el \`srcset\` del hero. */
 export const heroVariantNames = [
 ${VARIANTS.map((variant) => `  '${variant.name}',`).join('\n')}
 ] as const
@@ -216,11 +293,22 @@ ${VARIANTS.map((variant) => `  '${variant.name}',`).join('\n')}
 
 const byFormat = FORMATS.map(
   (format) =>
-    `${format.ext}: ${manifest.filter((entry) => entry.format === format.ext).reduce((sum, e) => sum + e.bytes, 0)} kB-suma`,
+    `${format.ext}: ${(manifest.filter((entry) => entry.format === format.ext).reduce((sum, e) => sum + e.bytes, 0) / 1024).toFixed(1)} kB-suma`,
 ).join(' | ')
 
-console.log(`hero pipeline: ${VARIANTS.length} variantes × ${FORMATS.length} formatos = ${manifest.length} archivos`)
+console.log(
+  `hero pipeline: ${VARIANTS.length} variantes × ${FORMATS.length} formatos = ${manifest.length} archivos`,
+)
 console.log(`salida: ${path.relative(root, outputDir)} · ${(total / 1024).toFixed(1)} kB totales`)
 console.log(byFormat)
+for (const v of VARIANTS) {
+  const row = manifest.filter((e) => e.variant === v.name)
+  const dims = `${row[0].width}x${row[0].height}`
+  const sizes = row.map((e) => `${e.format}=${(e.bytes / 1024).toFixed(1)}kB`).join(', ')
+  console.log(`  ${v.name} (${dims}): ${sizes}`)
+}
 console.log(`manifiesto: ${path.relative(root, manifestPath)}`)
-console.log(`original intacto: ${afterHash === ORIGINAL_SHA256} (${statSync(originalPath).size} bytes)`)
+console.log(`master intacto: ${afterSourceHash === SOURCE_SHA256} (${statSync(sourcePath).size} bytes)`)
+console.log(
+  `original histórico intacto: ${afterHistoricalHash === HISTORICAL_ORIGINAL_SHA256} (${statSync(historicalOriginalPath).size} bytes)`,
+)

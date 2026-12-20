@@ -43,7 +43,7 @@ export const heroBuckets: HeroBucket[] = [
   {
     id: 'wide',
     media: '(min-width: 40rem) and (orientation: landscape)',
-    variants: ['hero-desktop-960', 'hero-desktop-1280', 'hero-desktop-1600'],
+    variants: ['hero-desktop-960', 'hero-desktop-1280', 'hero-desktop-1600', 'hero-desktop-1920'],
     sizes: '100vw',
   },
 ]
@@ -125,8 +125,8 @@ export const heroImgAttrs = {
   src: heroVariant('hero-desktop-1280', 'jpg').src,
   srcSet: heroSrcset(heroWideBucket, 'jpg'),
   sizes: heroWideBucket.sizes,
-  width: heroVariant('hero-desktop-1600', 'jpg').width,
-  height: heroVariant('hero-desktop-1600', 'jpg').height,
+  width: heroVariant('hero-desktop-1920', 'jpg').width,
+  height: heroVariant('hero-desktop-1920', 'jpg').height,
   loading: 'eager',
   fetchPriority: 'high',
   decoding: 'async',
