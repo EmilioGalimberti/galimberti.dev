@@ -28,9 +28,9 @@ Estructurar todos los artículos bajo `/articulos/:slug` en **dos bloques consec
      - **Columna derecha (estática, pegada al borde derecho):** ficha técnica de metadatos con separadores finos (`Publicado`, `Sección` y `Temas`) ubicada únicamente al principio del cuerpo del artículo, **sin acompañar el scroll**, manteniendo la lectura despejada al bajar.
    - **Tablet y mobile (`< 1024px`):** una sola columna con índice colapsable nativo (`<details>`) arriba del cuerpo, ficha de metadatos sobria al cierre y visuales propios de sección integrados inline solo cuando aportan una imagen distinta de la portada.
 
-### Criterio para `F014`
+### Visual único por artículo (descarte de `F014`)
 
-La columna derecha de metadatos permanece **estática y limpia** al inicio del cuerpo del artículo para no competir con la lectura durante el scroll. `ArticleLayout` y `ArticleToc` exponen `activeSectionId` (y `aria-current="location"` en el índice numerado `sticky`) como hook estructural para `F014`, que sincronizará el seguimiento de secciones y el cambio visual/contextual de forma discreta y accesible sin volver a fijar la ficha de metadatos ni reintroducir una imagen lateral que compita con el texto.
+Cada artículo lleva **un único visual de valores** integrado en la portada (`ArticleHero`), no múltiples imágenes sincronizadas al scrollear por sección. La columna derecha de metadatos permanece **estática y limpia** al inicio del cuerpo del artículo para no competir con la lectura durante el scroll. En consecuencia, la antigua feature `F014` (*Visuales sticky sincronizados con secciones*) fue descartada y eliminada del backlog (sin reutilizar su ID) y el layout cerrado en `F013` queda como estándar definitivo de artículos.
 
 ## Motivo
 

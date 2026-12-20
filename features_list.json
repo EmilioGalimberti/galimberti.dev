@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "galimberti.dev",
   "updatedAt": "2026-12-19",
-  "currentFeatureId": "F013",
+  "currentFeatureId": null,
   "policy": {
     "userSelectsFeature": true,
     "oneFeatureAtATime": true,
@@ -344,27 +344,6 @@
       }
     },
     {
-      "id": "F014",
-      "title": "Visuales sticky sincronizados con secciones",
-      "phase": "content",
-      "mvp": true,
-      "status": "pending",
-      "dependsOn": ["F013"],
-      "description": "Cambiar suavemente imagen/frase del panel según la sección visible, con transiciones discretas y fallback estático.",
-      "acceptanceCriteria": [
-        "Los IDs de sección y visuals se validan.",
-        "El cambio no salta scroll ni interrumpe lectura.",
-        "Reduced motion elimina transiciones grandes.",
-        "Observers/listeners se limpian y el contenido no depende del cambio."
-      ],
-      "verification": [
-        "Se recorre un artículo en ambos sentidos sin errores ni saltos.",
-        "Se prueban mobile, reduced motion y visual inexistente."
-      ],
-      "docs": ["docs/ARTICLES.md", "docs/CONTENT.md", "docs/ACCESSIBILITY.md"],
-      "approval": null
-    },
-    {
       "id": "F015",
       "title": "Datos e integridad del árbol",
       "phase": "tree",
@@ -559,7 +538,7 @@
       "phase": "content",
       "mvp": true,
       "status": "pending",
-      "dependsOn": ["F010", "F013", "F014"],
+      "dependsOn": ["F010", "F013"],
       "description": "Escribir al menos un artículo ficticio identificado por categoría para demostrar raíces, formación y caso de estudio de proyecto.",
       "acceptanceCriteria": [
         "Hay al menos una raíz, un tronco y un fruto navegables.",
@@ -622,13 +601,13 @@
       "phase": "quality",
       "mvp": true,
       "status": "pending",
-      "dependsOn": ["F009", "F014", "F017", "F018", "F019", "F020", "F023", "F024"],
+      "dependsOn": ["F009", "F017", "F018", "F019", "F020", "F023", "F024"],
       "description": "Automatizar home, hero, árbol, artículos, refresh, 404, mobile y reduced motion con Playwright.",
       "acceptanceCriteria": [
         "Se prueban scroll libre y animación de una sola ejecución.",
         "Se abre contenido mediante mouse y teclado.",
         "Se cubren refresh de artículo, slug inexistente y mobile.",
-        "Reduced motion y cambio de visual no producen errores ni saltos."
+        "Reduced motion no produce errores ni saltos."
       ],
       "verification": [
         "npm run test:e2e pasa contra un build/preview reproducible.",
@@ -685,7 +664,7 @@
       "phase": "quality",
       "mvp": true,
       "status": "pending",
-      "dependsOn": ["F009", "F014", "F019", "F024"],
+      "dependsOn": ["F009", "F019", "F024"],
       "description": "Medir home/artículo y optimizar imágenes, SVG, JavaScript, animaciones y carga de visuales según evidencia.",
       "acceptanceCriteria": [
         "Se miden LCP/CLS y requests con herramientas disponibles.",
@@ -862,14 +841,14 @@
       "phase": "delivery",
       "mvp": true,
       "status": "pending",
-      "dependsOn": ["F014", "F024"],
+      "dependsOn": ["F013", "F024"],
       "requiresUserInput": true,
       "description": "Sustituir referencias provisionales por imágenes propias, autorizadas o licenciadas y frases confirmadas.",
       "acceptanceCriteria": [
         "Cada visual publicado tiene origen y derecho de uso documentado.",
         "No se publican capturas de Frieren u otras obras asumiendo que son libres.",
         "Alt, captions y frases HTML son apropiados.",
-        "El cambio de visual funciona sin depender de texto incrustado."
+        "El visual único de valores por artículo funciona sin depender de texto incrustado y respeta reduced motion."
       ],
       "verification": [
         "Se revisa inventario de imágenes/licencias y requests de cada artículo.",
