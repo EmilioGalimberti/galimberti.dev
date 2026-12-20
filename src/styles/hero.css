@@ -1,100 +1,143 @@
 /*
- * Tratamiento del hero (F007), semitono estático (F008) y máscara radial
- * reactiva al cursor (F009).
+ * Tratamiento del hero (F007), integración LED dot-matrix (F044, D023) y campo
+ * LED reactivo al cursor (F009 + F044).
  *
- * D002 deja acá lo que Tailwind no expresa bien: el grado de la foto, el degradado
- * que la pisa, la retícula de puntos y la composición de la máscara del cursor.
- * Los colores salen de los mismos tokens de `tokens.css`; no hay valores literales
- * de pintura.
+ * D002 concentra acá el tratamiento cromático, los degradados perimetrales que
+ * funden la fotografía con `--color-canvas` y la matriz LED luminosa del cursor.
+ * Los colores salen exclusivamente de los tokens de `tokens.css`; no hay valores
+ * literales de pintura.
  *
- * Las condiciones `@media` y los anclajes tienen que coincidir con `heroBuckets`,
- * `heroScrimMedia` y `heroObjectPosition` (`src/lib/hero.ts`), la geometría del
- * semitono con `heroHalftone`/`heroHalftoneMask` (`src/lib/halftone.ts`), y el
- * medio del cursor con `HERO_CURSOR_MEDIA` (`src/lib/halftone-cursor.ts`).
+ * Las condiciones `@media` y los anclajes coinciden con `heroBuckets`,
+ * `heroScrimMedia` y `heroObjectPosition` (`src/lib/hero.ts`), la geometría con
+ * `heroHalftone`/`heroCursorFaceMask` (`src/lib/halftone.ts`), y el medio del
+ * cursor con `HERO_CURSOR_MEDIA` (`src/lib/halftone-cursor.ts`).
  */
 @layer components {
   /*
-   * Grado monocromático: la fotografía va en blanco y negro para integrarse al
-   * carbón y dejar el azul tecnológico del semitono interactivo como único
-   * acento cromático. Se mantiene luminosidad clara en el rostro; la legibilidad
-   * del texto la resuelve el scrim, no un velo oscuro sobre la cara.
+   * Fotografía LED dot-matrix a color: conserva el azul luminoso del cielo, los
+   * tonos cálidos del rostro y la profundidad del sillón sin pasar por grayscale.
+   * El ajuste tonal es mínimo para mantener la luminosidad natural del rostro.
    */
   .hero-media {
     object-position: center;
-    filter: grayscale(1) brightness(0.92) contrast(1.06);
+    filter: brightness(0.96) contrast(1.04) saturate(1.05);
   }
 
   /*
-   * Piso oscuro abajo, donde vive el bloque de texto en todos los buckets. Llega
-   * hasta ~46% del alto: en el teléfono el rostro termina por encima de esa línea
-   * porque la foto se ancla abajo (menos cielo, más persona).
+   * Integración orgánica al lienzo `--color-canvas` (sin borde duro de bloque):
+   * funde suavemente el techo bajo el header y la base hacia el resto de la
+   * página, asegurando contraste AA/AAA detrás del nombre y rol en todos los
+   * buckets sin oscurecer el rostro.
    */
   .hero-scrim {
-    background: linear-gradient(
-      to top,
-      color-mix(in oklab, var(--color-canvas) 97%, transparent) 0%,
-      color-mix(in oklab, var(--color-canvas) 90%, transparent) 20%,
-      color-mix(in oklab, var(--color-canvas) 52%, transparent) 36%,
-      transparent 46%
-    );
+    background:
+      linear-gradient(
+        to bottom,
+        var(--color-canvas) 0%,
+        color-mix(in oklab, var(--color-canvas) 74%, transparent) 4%,
+        color-mix(in oklab, var(--color-canvas) 28%, transparent) 10%,
+        transparent 17%
+      ),
+      linear-gradient(
+        to top,
+        var(--color-canvas) 0%,
+        color-mix(in oklab, var(--color-canvas) 95%, transparent) 14%,
+        color-mix(in oklab, var(--color-canvas) 62%, transparent) 29%,
+        color-mix(in oklab, var(--color-canvas) 18%, transparent) 41%,
+        transparent 49%
+      );
   }
 
   /*
-   * Semitono (F008). Dos subretículas cuadradas desplazadas media celda forman un
-   * lattice diamante: el ángulo de pantalla de imprenta, sin `transform` (rotar el
-   * elemento desalinearía la máscara del rostro, que comparte geometría con la foto).
+   * Campo LED reactivo al cursor (F009 + F044).
    *
-   * La tinta es `--color-canvas` sobre `multiply`: los puntos oscurecen donde la
-   * foto es clara —ciudad y cielo— y desaparecen en la sombra, que es donde vive el
-   * nombre. El patrón no compite con la lectura ni con la cara.
+   * Potencia la pantalla LED dot-matrix de la fotografía en dos capas sin
+   * Canvas ni WebGL:
+   * 1. `.hero-cursor-glow`: retroiluminación radial suave en `--color-brand`
+   *    que despierta los propios puntos LED de la imagen al pasar el puntero.
+   * 2. `.hero-cursor-threshold` + `.hero-cursor-dots`: matriz ortogonal de
+   *    micro-diodos LED (cuadrada, alineada a la orientación de la foto en vez
+   *    de una trama diagonal que genere moiré) generada por umbralizado CSS
+   *    (`filter: contrast(20)`), tintada con `--color-brand` / `--color-brand-hover`
+   *    y mezclada con `mix-blend-mode: screen`.
    *
-   * La máscara es el SVG que genera `heroHalftoneMask()`: banda tonal + hueco sobre
-   * la caja medida del rostro, en coordenadas del recorte. `mask-size: cover` y el
-   * ancla del bucket hacen que el hueco siga a la cara igual que la foto.
+   * La máscara SVG `heroCursorFaceMask` protege el rostro y desvanece la franja
+   * inferior detrás del nombre y rol para garantizar contraste AA.
    */
-  .hero-halftone {
-    --hero-dot: radial-gradient(
-      circle,
-      var(--color-canvas) 0,
-      var(--color-canvas) var(--hero-dot-radius),
-      transparent calc(var(--hero-dot-radius) + 0.75px)
-    );
-
-    display: none;
-    background-image: var(--hero-dot), var(--hero-dot);
-    background-size:
-      var(--hero-dot-pitch) var(--hero-dot-pitch),
-      var(--hero-dot-pitch) var(--hero-dot-pitch);
-    background-position:
-      0 0,
-      calc(var(--hero-dot-pitch) / 2) calc(var(--hero-dot-pitch) / 2);
-    mix-blend-mode: multiply;
-    opacity: var(--hero-halftone-opacity);
-    mask-image: var(--hero-halftone-mask);
-    mask-size: cover;
-    mask-repeat: no-repeat;
-    mask-position: var(--hero-halftone-mask-position);
-  }
-
   /*
-   * Campo halftone dinámico del cursor (F009). Usa la técnica de umbralizado
-   * CSS (`filter: contrast(22)`) sobre conos radiales multiplicados por el mapa
-   * de luz del cursor, su estela de velocidad y la onda expansiva al click:
-   * cada punto crece y se encoge físicamente entre 0 px y ~2.6 px de radio sin
-   * Canvas ni WebGL. El tinte usa exclusivamente tokens (`--color-brand` y
-   * `--color-brand-hover`) sobre `mix-blend-mode: screen` para funcionar en toda
-   * la escena (paredes oscuras, ventana, sillón y cielo) mientras la máscara
-   * SVG protege el rostro y `.hero-scrim` protege el contraste del texto.
+   * Capa cromática complementaria en `multiply`: energiza en azul tecnológico
+   * (`--color-brand`) los puntos LED más luminosos del cielo/ventana bajo el
+   * cursor y su onda de click, donde `screen` sobre blanco casi no se percibe.
+   * Fuera del radio es transparente (0 cambio), y respeta la misma máscara de
+   * rostro y franja de texto.
    */
-  .hero-cursor-field {
+  .hero-cursor-chroma {
     display: none;
     overflow: hidden;
-    mix-blend-mode: screen;
-    opacity: 0.72;
+    mix-blend-mode: multiply;
+    background-image:
+      radial-gradient(
+        circle var(--hero-cursor-radius) at var(--hero-cursor-x, -999px)
+          var(--hero-cursor-y, -999px),
+        color-mix(in oklab, var(--color-brand) 62%, transparent) 0%,
+        color-mix(in oklab, var(--color-brand) 30%, transparent) 46%,
+        transparent 100%
+      ),
+      radial-gradient(
+        circle calc(var(--hero-cursor-radius) * 0.78) at var(--hero-trail-x, -999px)
+          var(--hero-trail-y, -999px),
+        color-mix(in oklab, var(--color-brand) 38%, transparent) 0%,
+        transparent 100%
+      ),
+      radial-gradient(
+        circle at var(--hero-ripple-x, -999px) var(--hero-ripple-y, -999px),
+        transparent var(--hero-ripple-inner, 0px),
+        color-mix(in oklab, var(--color-brand) 52%, transparent) var(--hero-ripple-peak, 0px),
+        transparent var(--hero-ripple-outer, 0px)
+      );
+    opacity: calc(var(--hero-cursor-strength, 0) * 0.85);
     mask-image: var(--hero-cursor-face-mask);
     mask-size: cover;
     mask-repeat: no-repeat;
     mask-position: var(--hero-halftone-mask-position);
+  }
+
+  .hero-cursor-field {
+    display: none;
+    overflow: hidden;
+    mix-blend-mode: screen;
+    opacity: 0.78;
+    mask-image: var(--hero-cursor-face-mask);
+    mask-size: cover;
+    mask-repeat: no-repeat;
+    mask-position: var(--hero-halftone-mask-position);
+  }
+
+  .hero-cursor-matrix {
+    position: absolute;
+    inset: 0;
+    isolation: isolate;
+  }
+
+  .hero-cursor-glow {
+    position: absolute;
+    inset: 0;
+    mix-blend-mode: screen;
+    background-image:
+      radial-gradient(
+        circle calc(var(--hero-cursor-radius) * 1.1) at var(--hero-cursor-x, -999px)
+          var(--hero-cursor-y, -999px),
+        color-mix(in oklab, var(--color-brand-hover) 28%, transparent) 0%,
+        color-mix(in oklab, var(--color-brand) 14%, transparent) 44%,
+        transparent 100%
+      ),
+      radial-gradient(
+        circle calc(var(--hero-cursor-radius) * 0.8) at var(--hero-trail-x, -999px)
+          var(--hero-trail-y, -999px),
+        color-mix(in oklab, var(--color-brand) 18%, transparent) 0%,
+        transparent 100%
+      );
+    opacity: var(--hero-cursor-strength, 0);
   }
 
   .hero-cursor-threshold {
@@ -112,16 +155,16 @@
       radial-gradient(
         circle var(--hero-cursor-radius) at var(--hero-cursor-x, -999px)
           var(--hero-cursor-y, -999px),
-        rgb(255 255 255 / calc(var(--hero-cursor-strength, 0) * 0.96)) 0%,
-        rgb(255 255 255 / calc(var(--hero-cursor-strength, 0) * 0.78)) 36%,
-        rgb(255 255 255 / calc(var(--hero-cursor-strength, 0) * 0.56)) 68%,
+        rgb(255 255 255 / calc(var(--hero-cursor-strength, 0) * 0.94)) 0%,
+        rgb(255 255 255 / calc(var(--hero-cursor-strength, 0) * 0.72)) 36%,
+        rgb(255 255 255 / calc(var(--hero-cursor-strength, 0) * 0.46)) 68%,
         transparent 100%
       ),
       radial-gradient(
-        circle calc(var(--hero-cursor-radius) * 0.78) at var(--hero-trail-x, -999px)
+        circle calc(var(--hero-cursor-radius) * 0.76) at var(--hero-trail-x, -999px)
           var(--hero-trail-y, -999px),
-        rgb(255 255 255 / calc(var(--hero-trail-strength, 0) * 0.84)) 0%,
-        rgb(255 255 255 / calc(var(--hero-trail-strength, 0) * 0.54)) 55%,
+        rgb(255 255 255 / calc(var(--hero-trail-strength, 0) * 0.8)) 0%,
+        rgb(255 255 255 / calc(var(--hero-trail-strength, 0) * 0.48)) 55%,
         transparent 100%
       ),
       radial-gradient(
@@ -132,19 +175,16 @@
       );
   }
 
+  /* Matriz LED ortogonal cuadrada alineada a la pantalla LED de la imagen. */
   .hero-cursor-dots {
-    --hero-cone: radial-gradient(circle closest-side, rgb(255 255 255) 0%, transparent 70%);
+    --hero-cone: radial-gradient(circle closest-side, rgb(255 255 255) 0%, transparent 72%);
 
     position: absolute;
     inset: 0;
     background-color: rgb(0 0 0);
-    background-image: var(--hero-cone), var(--hero-cone);
-    background-size:
-      var(--hero-field-pitch) var(--hero-field-pitch),
-      var(--hero-field-pitch) var(--hero-field-pitch);
-    background-position:
-      0 0,
-      calc(var(--hero-field-pitch) / 2) calc(var(--hero-field-pitch) / 2);
+    background-image: var(--hero-cone);
+    background-size: var(--hero-field-pitch) var(--hero-field-pitch);
+    background-position: 0 0;
     mix-blend-mode: multiply;
   }
 
@@ -152,7 +192,7 @@
     position: absolute;
     inset: 0;
     background: radial-gradient(
-      circle calc(var(--hero-cursor-radius) * 0.85) at var(--hero-cursor-x, -999px)
+      circle calc(var(--hero-cursor-radius) * 0.9) at var(--hero-cursor-x, -999px)
         var(--hero-cursor-y, -999px),
       var(--color-brand-hover) 0%,
       var(--color-brand) 65%
@@ -166,104 +206,75 @@
     .hero-media {
       object-position: center bottom;
     }
-
-    .hero-halftone[data-hero-bucket='phone'] {
-      display: block;
-    }
-  }
-
-  @media (min-width: 40rem) and (orientation: portrait) {
-    .hero-halftone[data-hero-bucket='tall'] {
-      display: block;
-    }
   }
 
   @media (min-width: 40rem) and (orientation: landscape) {
     /*
-     * En el bucket ancho el sujeto ocupa x 50–87% y el rostro x 63–74%: se suma la
-     * columna izquierda pisada (cielo + ciudad, lo más brillante) y el degradado
-     * horizontal se apaga en 56% de ancho, antes de la cara.
+     * En el bucket ancho (2688×1512), el rostro vive en x 60.6–69.2% y la
+     * persona en x 50.2–80.0%: se funden los cuatro bordes hacia `--color-canvas`
+     * para disolver el encuadre en la página. El degradado izquierdo se apaga en
+     * 53% (antes del rostro) y el derecho en 12% (lejos de Emilio).
      */
     .hero-scrim {
       background:
         linear-gradient(
+          to bottom,
+          var(--color-canvas) 0%,
+          color-mix(in oklab, var(--color-canvas) 72%, transparent) 4%,
+          color-mix(in oklab, var(--color-canvas) 22%, transparent) 10%,
+          transparent 17%
+        ),
+        linear-gradient(
           to right,
-          color-mix(in oklab, var(--color-canvas) 94%, transparent) 0%,
-          color-mix(in oklab, var(--color-canvas) 78%, transparent) 30%,
-          transparent 56%
+          var(--color-canvas) 0%,
+          color-mix(in oklab, var(--color-canvas) 90%, transparent) 14%,
+          color-mix(in oklab, var(--color-canvas) 66%, transparent) 30%,
+          color-mix(in oklab, var(--color-canvas) 24%, transparent) 44%,
+          transparent 54%
+        ),
+        linear-gradient(
+          to left,
+          color-mix(in oklab, var(--color-canvas) 90%, transparent) 0%,
+          color-mix(in oklab, var(--color-canvas) 38%, transparent) 5%,
+          transparent 13%
         ),
         linear-gradient(
           to top,
-          color-mix(in oklab, var(--color-canvas) 95%, transparent) 0%,
-          color-mix(in oklab, var(--color-canvas) 70%, transparent) 16%,
-          transparent 38%
+          var(--color-canvas) 0%,
+          color-mix(in oklab, var(--color-canvas) 94%, transparent) 10%,
+          color-mix(in oklab, var(--color-canvas) 60%, transparent) 22%,
+          color-mix(in oklab, var(--color-canvas) 18%, transparent) 33%,
+          transparent 42%
         );
-    }
-
-    .hero-halftone[data-hero-bucket='wide'] {
-      display: block;
     }
   }
 
   /*
-   * Máscara radial reactiva al cursor (F009). Solo existe con puntero fino y sin
-   * `prefers-reduced-motion: reduce`, y solo se compone mientras el puntero está
-   * activo (`data-hero-cursor="active"`): en reposo la capa queda con la máscara
-   * única de F008 sin trabajo extra de composición.
-   *
-   * `mask-composite: intersect` multiplica el alpha del SVG (banda tonal + hueco
-   * del rostro) por la apertura radial del cursor, así el rostro y la franja del
-   * texto nunca pierden protección aunque el cursor pase sobre ellos.
+   * Campo LED reactivo al cursor: solo existe con puntero fino y sin
+   * `prefers-reduced-motion: reduce`, y solo se muestra mientras el puntero está
+   * activo (`data-hero-cursor="active"`). En reposo, touch o reduced motion no
+   * hay capas extra ni trabajo de composición.
    */
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .hero-halftone[data-hero-cursor='active'] {
-      --hero-cursor-aperture: radial-gradient(
-        circle var(--hero-cursor-radius) at var(--hero-cursor-x, -999px)
-          var(--hero-cursor-y, -999px),
-        rgb(0 0 0 / calc(1 - var(--hero-cursor-strength, 0))) 0%,
-        rgb(0 0 0 / calc(1 - var(--hero-cursor-strength, 0) * 0.88)) 34%,
-        rgb(0 0 0 / calc(1 - var(--hero-cursor-strength, 0) * 0.42)) 68%,
-        rgb(0 0 0 / 1) 100%
-      );
-
-      mask-image: var(--hero-halftone-mask), var(--hero-cursor-aperture);
-      mask-size:
-        cover,
-        100% 100%;
-      mask-repeat: no-repeat, no-repeat;
-      mask-position:
-        var(--hero-halftone-mask-position),
-        0 0;
-      mask-composite: intersect;
-    }
-
     @media (max-width: 39.999rem) {
+      .hero-cursor-chroma[data-hero-cursor='active'][data-hero-bucket='phone'],
       .hero-cursor-field[data-hero-cursor='active'][data-hero-bucket='phone'] {
         display: block;
       }
     }
 
     @media (min-width: 40rem) and (orientation: portrait) {
+      .hero-cursor-chroma[data-hero-cursor='active'][data-hero-bucket='tall'],
       .hero-cursor-field[data-hero-cursor='active'][data-hero-bucket='tall'] {
         display: block;
       }
     }
 
     @media (min-width: 40rem) and (orientation: landscape) {
+      .hero-cursor-chroma[data-hero-cursor='active'][data-hero-bucket='wide'],
       .hero-cursor-field[data-hero-cursor='active'][data-hero-bucket='wide'] {
         display: block;
       }
-    }
-  }
-
-  /*
-   * Variantes estáticas (criterio 4 de F008 / F009). Con puntero grueso se baja
-   * la densidad porque en pantallas chicas y DPR 1 la trama aliasea con el detalle
-   * de la foto, y la máscara reactiva al cursor no se activa.
-   */
-  @media (hover: none) {
-    .hero-halftone {
-      opacity: var(--hero-halftone-opacity-coarse);
     }
   }
 }

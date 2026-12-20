@@ -4,20 +4,24 @@ import {
   heroHalftone,
   heroHalftoneAnchor,
   heroHalftoneBuckets,
-  heroHalftoneMask,
 } from '../lib/halftone'
 import { attachHeroCursor } from '../lib/halftone-cursor'
 import { heroBuckets, heroImgAttrs, heroSrcset } from '../lib/hero'
 
 /**
- * Hero del primer viewport (F007 + F008 + F009).
+ * Hero del primer viewport (F007 + F008 + F009 + F044).
  *
- * Composición: fotografía de borde a borde, tratamiento, semitono estático con
- * hueco sobre el rostro y nombre/rol anclados abajo a la izquierda del encuadre
- * pero **alineados a la derecha**, terminando antes de que empiece el sujeto
- * (D020). En F009 se suma un campo halftone dinámico de puntos variables con
- * estela de velocidad y onda al click, fuera del ciclo de render de React
- * (`attachHeroCursor`), desactivado en touch y con `prefers-reduced-motion`.
+ * Composición: fotografía LED dot-matrix de alta resolución a color, integrada
+ * orgánicamente al fondo carbón (`--color-canvas`) mediante fundidos suaves en
+ * sus bordes (sin sensación de bloque cortado), con nombre y rol anclados abajo
+ * a la izquierda pero **alineados hacia el sujeto** (D020).
+ *
+ * Como la pieza definitiva (D023) ya incorpora su propia trama LED ortogonal
+ * limpia, en reposo no se superpone una segunda retícula oscura (evita moiré).
+ * Con puntero fino y sin `prefers-reduced-motion`, el campo LED reactivo
+ * (`attachHeroCursor`, fuera del ciclo de render de React) energiza los diodos
+ * en azul tecnológico alrededor del cursor con estela de velocidad y pulso
+ * circular al click, protegiendo el rostro y el contraste AA del texto.
  *
  * El contenido inicial llega por HTML y CSS — sin depender de JS ni GSAP.
  */
@@ -26,7 +30,7 @@ const formats = ['avif', 'webp'] as const
 
 /** Descripción de la fotografía real; no agrega datos que no se vean en ella. */
 const alt =
-  'Emilio, con lentes y buzo azul oscuro, sentado en un sillón gris frente a una ventana alta con la ciudad al fondo, mirando la notebook que tiene sobre las piernas'
+  'Emilio, con lentes y buzo azul oscuro, sentado en un sillón gris frente a una ventana alta con textura LED dot-matrix y la ciudad al fondo, mirando la notebook sobre sus piernas'
 
 export function Hero() {
   const heroRef = useRef<HTMLElement>(null)
@@ -35,7 +39,7 @@ export function Hero() {
     const hero = heroRef.current
     if (!hero) return
     const layers = Array.from(
-      hero.querySelectorAll<HTMLElement>('[data-hero-halftone], [data-hero-cursor-field]'),
+      hero.querySelectorAll<HTMLElement>('[data-hero-cursor-chroma], [data-hero-cursor-field]'),
     )
     return attachHeroCursor(hero, layers)
   }, [])
@@ -44,7 +48,7 @@ export function Hero() {
     <section
       ref={heroRef}
       data-hero
-      className="relative isolate flex min-h-[calc(100dvh_-_var(--shell-header))] flex-col justify-end overflow-hidden"
+      className="relative isolate flex min-h-[calc(100dvh_-_var(--shell-header))] flex-col justify-end overflow-hidden bg-canvas"
     >
       <picture>
         {/* AVIF primero en todos los buckets, después WebP: el navegador toma el
@@ -71,70 +75,60 @@ export function Hero() {
         />
       </picture>
 
-      {/* Pisa la foto para que la tinta llegue a AA. Decorativo y fuera del
-          árbol de accesibilidad; su geometría está acotada por el rostro. */}
+      {/* Fundido atmosférico hacia `--color-canvas` en los bordes y base detrás
+          del texto para que el hero se sienta parte del lienzo (no un bloque) y
+          el texto alcance WCAG AA/AAA sin oscurecer el rostro. */}
       <div aria-hidden="true" className="hero-scrim pointer-events-none absolute inset-0" />
 
-      {/* Semitono estático (F008). Una capa por bucket declarada con la misma
-          condición `media` que los `<source>`: solo la que calza pinta, y con
-          puntero fino activo abre una ventana radial sobre el cielo. */}
-      {heroHalftoneBuckets.map((bucket) => {
-        const geometry = heroHalftone[bucket.id]
-        const mask = heroHalftoneMask(bucket)
-        const anchor = heroHalftoneAnchor(bucket)
-
-        return (
-          <div
-            key={bucket.id}
-            data-hero-halftone=""
-            data-hero-bucket={bucket.id}
-            aria-hidden="true"
-            className="hero-halftone pointer-events-none absolute inset-0"
-            style={
-              {
-                '--hero-dot-pitch': `${geometry.pitch}px`,
-                '--hero-dot-radius': `${geometry.radius}px`,
-                '--hero-cursor-radius': `${geometry.cursorRadius}px`,
-                '--hero-halftone-opacity': String(geometry.opacity),
-                '--hero-halftone-opacity-coarse': String(geometry.opacityCoarse),
-                '--hero-halftone-mask': mask,
-                '--hero-halftone-mask-position': anchor,
-              } as CSSProperties
-            }
-          />
-        )
-      })}
-
-      {/* Campo halftone reactivo al puntero fino (F009): puntos circulares de
-          tamaño variable generados por contraste CSS + retícula cónica, tintados
-          con `--color-brand` y mezclados con `screen` sobre toda la escena. La
-          máscara SVG protege el rostro y desvanece el borde inferior detrás de
-          la tipografía. En reposo, touch o reduced motion queda `display: none`. */}
+      {/* Campo LED reactivo al puntero fino (F009 + F044): combina una matriz
+          ortogonal de micro-diodos luminosos (alineada a la grilla LED de la
+          fotografía) con un brillo de retroiluminación suave en `--color-brand`
+          mezclado con `screen`, sin Canvas ni WebGL. La máscara SVG protege el
+          rostro y desvanece la franja inferior detrás de la tipografía. En
+          reposo, touch o reduced motion queda `display: none`. */}
       {heroHalftoneBuckets.map((bucket) => {
         const geometry = heroHalftone[bucket.id]
         const anchor = heroHalftoneAnchor(bucket)
+        const faceMask = heroCursorFaceMask(bucket)
 
         return (
-          <div
-            key={`cursor-${bucket.id}`}
-            data-hero-cursor-field=""
-            data-hero-bucket={bucket.id}
-            aria-hidden="true"
-            className="hero-cursor-field pointer-events-none absolute inset-0"
-            style={
-              {
-                '--hero-field-pitch': `${geometry.fieldPitch}px`,
-                '--hero-cursor-radius': `${geometry.cursorRadius}px`,
-                '--hero-cursor-face-mask': heroCursorFaceMask(bucket),
-                '--hero-halftone-mask-position': anchor,
-              } as CSSProperties
-            }
-          >
-            <div className="hero-cursor-threshold">
-              <div className="hero-cursor-light" />
-              <div className="hero-cursor-dots" />
+          <div key={`cursor-group-${bucket.id}`} className="contents">
+            <div
+              data-hero-cursor-chroma=""
+              data-hero-bucket={bucket.id}
+              aria-hidden="true"
+              className="hero-cursor-chroma pointer-events-none absolute inset-0"
+              style={
+                {
+                  '--hero-cursor-radius': `${geometry.cursorRadius}px`,
+                  '--hero-cursor-face-mask': faceMask,
+                  '--hero-halftone-mask-position': anchor,
+                } as CSSProperties
+              }
+            />
+            <div
+              data-hero-cursor-field=""
+              data-hero-bucket={bucket.id}
+              aria-hidden="true"
+              className="hero-cursor-field pointer-events-none absolute inset-0"
+              style={
+                {
+                  '--hero-field-pitch': `${geometry.fieldPitch}px`,
+                  '--hero-cursor-radius': `${geometry.cursorRadius}px`,
+                  '--hero-cursor-face-mask': faceMask,
+                  '--hero-halftone-mask-position': anchor,
+                } as CSSProperties
+              }
+            >
+              <div className="hero-cursor-matrix">
+                <div className="hero-cursor-threshold">
+                  <div className="hero-cursor-light" />
+                  <div className="hero-cursor-dots" />
+                </div>
+                <div className="hero-cursor-tint" />
+              </div>
+              <div className="hero-cursor-glow" />
             </div>
-            <div className="hero-cursor-tint" />
           </div>
         )
       })}
