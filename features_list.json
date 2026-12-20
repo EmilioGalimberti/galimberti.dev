@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "galimberti.dev",
   "updatedAt": "2026-12-19",
-  "currentFeatureId": "F013",
+  "currentFeatureId": "F044",
   "policy": {
     "userSelectsFeature": true,
     "oneFeatureAtATime": true,
@@ -984,6 +984,27 @@
         "Se revisan logs sin almacenar datos sensibles innecesarios."
       ],
       "docs": ["docs/CLOUDFLARE.md", "docs/decisions/D009-no-backend.md"],
+      "approval": null
+    },
+    {
+      "id": "F044",
+      "title": "Hero con asset LED dot-matrix de alta resolución y campo LED reactivo",
+      "phase": "experience",
+      "mvp": true,
+      "status": "review",
+      "dependsOn": ["F005", "F007", "F008", "F009"],
+      "description": "Actualizar el hero con la pieza LED dot-matrix a color de alta resolución (2688×1512) hasta Full HD 1920×1080, integración difuminada hacia el fondo carbón y campo LED ortogonal reactivo al cursor sin doble trama.",
+      "acceptanceCriteria": [
+        "El nuevo master LED 2688×1512 y el original histórico hero-original.jpg permanecen intactos.",
+        "Se generan variantes responsive hasta 1920×1080 (AVIF/WebP/JPEG) sin upscale y preservando rostro, persona y notebook.",
+        "El hero se muestra a color con bordes difuminados hacia --color-canvas, sin oscurecer el rostro y con contraste AA en nombre y rol.",
+        "La interacción de puntero potencia el estilo de pantalla LED sin doble trama ni moiré, respetando touch, reduced motion y cero setState por pointermove."
+      ],
+      "verification": [
+        "npm run check y las suites E2E del hero (hero, halftone, halftone-cursor) pasan sobre dist/.",
+        "Se inspeccionan capturas reales en 1920px, 1440px (reposo y cursor), 1024px, 768px, 390px y 320px."
+      ],
+      "docs": ["docs/HERO.md", "docs/decisions/D023-hero-led-dot-matrix.md"],
       "approval": null
     }
   ]

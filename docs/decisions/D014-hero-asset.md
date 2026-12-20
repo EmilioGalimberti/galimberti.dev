@@ -1,6 +1,6 @@
 # D014 — Fotografía definitiva del hero
 
-**Fecha:** 2026-12-08 · **Estado:** vigente
+**Fecha:** 2026-12-08 · **Estado:** reemplazada por [D023](./D023-hero-led-dot-matrix.md) (el original histórico `assets/hero/hero-original.jpg` permanece intacto)
 
 ## Decisión
 

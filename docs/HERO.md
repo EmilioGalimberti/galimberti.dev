@@ -3,7 +3,7 @@
 ## Composición
 
 - Ocupa el primer viewport.
-- Imagen original: `assets/hero/hero-original.jpg`.
+- Master activo: `assets/hero/heroLED Dot-Matrix-Halftone luminoso.jpeg` (`2688×1512`, [D023](./decisions/D023-hero-led-dot-matrix.md)); original histórico `assets/hero/hero-original.jpg` preservado intacto.
 - Texto en la zona libre del encuadre, **alineado hacia el sujeto** (D020):
 
 ```text
@@ -193,6 +193,14 @@ semitono).
   sobre el rostro, contraste AA ≥ 4.5:1 con el cursor sobre nombre y rol, retorno a diff < 1/255 al
   salir, cero simulación en touch, apagado en caliente ante `prefers-reduced-motion`, cero errores
   de consola al navegar y CLS < 0.001.
+
+### Actualización en F044 (D023)
+
+Reemplaza la fuente activa por el master de alta resolución `assets/hero/heroLED Dot-Matrix-Halftone luminoso.jpeg` (`2688×1512`, 16:9 nativo) preservando intacto `assets/hero/hero-original.jpg`:
+
+- **7 variantes × 3 formatos (`public/images/hero/`):** suma `hero-desktop-1920` (`1920×1080`, AVIF `166.7 kB`) junto a `1600`, `1280`, `960`, `portrait-900` (`900×1200`), `mobile-630` (`630×1167`) y `mobile-470` (`470×871`), manteniendo `AVIF < WebP < JPEG`, cero upscale y cobertura total de `rostro [1630, 580, 1860, 920]`, `persona [1350, 580, 2150, 1400]` y `notebook [1505, 1005, 2030, 1355]`.
+- **Color integrado al lienzo carbón:** quita `grayscale(1)` para conservar el azul LED del cielo y el rostro cálido, fundiendo los bordes superior, inferior y laterales hacia `--color-canvas` (`#080b10`) para evitar el aspecto de bloque cortado sin oscurecer el rostro.
+- **Patrón LED nativo + cursor LED ortogonal:** elimina la segunda trama oscura `.hero-halftone` (`multiply`) para evitar moiré sobre la matriz LED real (`~13.38 px` en el master) y actualiza el campo interactivo del cursor a una matriz ortogonal cuadrada luminosa (`.hero-cursor-field` en `screen` + `.hero-cursor-glow`) acompañada de realce cromático azul en las altas luces del cielo (`.hero-cursor-chroma` en `multiply`), con protección del rostro y franja tipográfica, apagado en reposo, touch y `prefers-reduced-motion`.
 
 ## Touch y reduced motion
 

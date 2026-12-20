@@ -16,7 +16,7 @@ Decisiones vigentes para agentes. Cada nota explica contexto, decisión, motivo 
 | [D011](./D011-typography.md) | Geist principal; JetBrains Mono secundaria | Vigente; actualiza tipografía inicial |
 | [D012](./D012-static-header.md) | Header que no sigue el scroll | Vigente |
 | [D013](./D013-demo-content.md) | Fixtures ficticios solo para prototipo | Vigente |
-| [D014](./D014-hero-asset.md) | Fotografía definitiva del hero | Vigente |
+| [D014](./D014-hero-asset.md) | Fotografía definitiva del hero | Reemplazada por [D023](./D023-hero-led-dot-matrix.md) |
 | [D015](./D015-agentic-development.md) | Desarrollo y validación agenticos | Vigente |
 | [D016](./D016-feature-approval.md) | Una feature y aprobación explícita para `done` | Vigente |
 | [D017](./D017-quality-tooling.md) | ESLint + Prettier + Vitest + Playwright; TypeScript 6 fijado | Vigente |
@@ -25,6 +25,7 @@ Decisiones vigentes para agentes. Cada nota explica contexto, decisión, motivo 
 | [D020](./D020-hero-composition.md) | Hero: texto en la zona libre, alineado hacia el sujeto | Vigente; resuelve «hacia la derecha» de HERO.md |
 | [D021](./D021-static-prerender.md) | Prerender estático nativo con Vite SSR + React Router v8 | Vigente; resuelve D006 |
 | [D022](./D022-article-editorial-layout.md) | Artículos en dos bloques: portada integrada 50/50 + cuerpo en 3 columnas | Vigente |
+| [D023](./D023-hero-led-dot-matrix.md) | Hero LED dot-matrix a color (2688×1512) y campo LED reactivo | Vigente; reemplaza a D014 |
 
 ## Cambiar una decisión
 
