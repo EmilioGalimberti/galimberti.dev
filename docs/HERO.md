@@ -3,7 +3,7 @@
 ## Composición
 
 - Ocupa el primer viewport.
-- Master activo: `assets/hero/heroLED Dot-Matrix-Halftone luminoso.jpeg` (`2688×1512`, [D023](./decisions/D023-hero-led-dot-matrix.md)); original histórico `assets/hero/hero-original.jpg` preservado intacto.
+- Master activo: `assets/hero/Pixel-art en mosaico black and white.jpeg` (`2688×1512`, [D023](./decisions/D023-hero-pixel-art-mosaic.md)); original histórico `assets/hero/hero-original.jpg` preservado intacto.
 - Texto en la zona libre del encuadre, **alineado hacia el sujeto** (D020):
 
 ```text
@@ -196,11 +196,11 @@ semitono).
 
 ### Actualización en F044 (D023)
 
-Reemplaza la fuente activa por el master de alta resolución `assets/hero/heroLED Dot-Matrix-Halftone luminoso.jpeg` (`2688×1512`, 16:9 nativo) preservando intacto `assets/hero/hero-original.jpg`:
+Reemplaza la fuente activa por el master de alta resolución `assets/hero/Pixel-art en mosaico black and white.jpeg` (`2688×1512`, 16:9 nativo) preservando intacto `assets/hero/hero-original.jpg` y manteniendo las proporciones full-bleed originales del hero (`F007`):
 
-- **7 variantes × 3 formatos (`public/images/hero/`):** suma `hero-desktop-1920` (`1920×1080`, AVIF `166.7 kB`) junto a `1600`, `1280`, `960`, `portrait-900` (`900×1200`), `mobile-630` (`630×1167`) y `mobile-470` (`470×871`), manteniendo `AVIF < WebP < JPEG`, cero upscale y cobertura total de `rostro [1630, 580, 1860, 920]`, `persona [1350, 580, 2150, 1400]` y `notebook [1505, 1005, 2030, 1355]`.
-- **Escenario contenido a proporción nativa + color integrado:** quita `grayscale(1)` para conservar el azul LED del cielo y el rostro cálido. En desktop la fotografía `16:9` completa (`0` recorte) se presenta en `.hero-stage` alineada a `--page-max` (`72rem`, `1152×648` en 1440/1920) con los cuatro bordes fundidos hacia `--color-canvas` (`#080b10`), reduciendo el punto LED aparente a `~5.7 px` para que se perciba como una pantalla LED dot-matrix fina y nítida en vez de círculos grandes.
-- **Patrón LED nativo + cursor LED ortogonal:** elimina la segunda trama oscura `.hero-halftone` (`multiply`) para evitar moiré sobre la matriz LED real (`~13.38 px` en el master) y actualiza el campo interactivo del cursor a una matriz ortogonal cuadrada luminosa (`.hero-cursor-field` en `screen` + `.hero-cursor-glow`) acompañada de realce cromático azul en las altas luces del cielo (`.hero-cursor-chroma` en `multiply`), con protección del rostro y franja tipográfica, apagado en reposo, touch y `prefers-reduced-motion`.
+- **7 variantes × 3 formatos (`public/images/hero/`):** suma `hero-desktop-1920` (`1920×1080`, AVIF `196.9 kB`) junto a `1600` (`140.8 kB` AVIF), `1280`, `960`, `portrait-900` (`900×1200`), `mobile-630` (`630×1167`) y `mobile-470` (`470×871`), normalizados en escala de grises pura, manteniendo `AVIF < WebP < JPEG`, cero upscale y cobertura total de `rostro [1630, 575, 1860, 915]`, `persona [1350, 575, 2150, 1400]` y `notebook [1505, 1005, 2030, 1350]`.
+- **Proporciones full-bleed e integración monocromática:** la imagen ocupa de borde a borde `min-h: calc(100dvh - var(--shell-header))` (`object-cover`) sin caja contenida ni viñeta derecha, con grado `grayscale(1) brightness(0.92) contrast(1.04)` y fundidos superior, izquierdo e inferior hacia `--color-canvas` (`#080b10`) para garantizar contraste AA/AAA detrás del texto sin oscurecer el rostro.
+- **Tramado mosaico nativo + interacción azul al cursor:** elimina la segunda trama oscura `.hero-halftone` (`multiply`) para evitar moiré sobre el mosaico pixel-art de 1 bit (período ~9.5 px en el master). Con puntero fino y sin `prefers-reduced-motion`, `.hero-cursor-chroma` (`multiply`) ilumina directamente en `--color-brand` los píxeles blancos del mosaico bajo el cursor y su onda de click, mientras `.hero-cursor-field` (`screen`) despierta una matriz ortogonal sutil en las sombras profundas, con protección del rostro y franja tipográfica, apagado en reposo, touch y `prefers-reduced-motion`.
 
 ## Touch y reduced motion
 
