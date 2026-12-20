@@ -336,7 +336,7 @@
         "Se inspecciona un artículo largo en desktop, tablet y mobile.",
         "Se prueban zoom 200%, 320px y navegación por headings."
       ],
-      "docs": ["docs/ARTICLES.md", "docs/decisions/D008-article-layout.md", "docs/decisions/D022-article-editorial-layout.md"],
+      "docs": ["docs/ARTICLES.md", "docs/decisions/D022-article-editorial-layout.md"],
       "approval": null
     },
     {

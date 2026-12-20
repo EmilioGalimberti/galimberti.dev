@@ -40,7 +40,7 @@ Con `prefers-reduced-motion: reduce`:
 
 - Navegación disponible si GSAP falla.
 - Contenido principal disponible en HTML prerenderizado.
-- El visual lateral no es necesario para entender el artículo.
+- El visual de portada y los visuales de sección no son necesarios para entender el artículo.
 - No hay trampas de foco ni previews que oculten el elemento activo.
 
 ## Verificación agentica

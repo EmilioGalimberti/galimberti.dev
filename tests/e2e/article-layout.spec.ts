@@ -4,12 +4,13 @@ import { expect, test } from '@playwright/test'
  * Verificación visual y funcional del layout editorial de artículos en dos bloques (F013, D022).
  *
  * Cubre criterios de aceptación y decisión D022:
- * - Bloque 1 (portada split): izquierda con categoría, título, summary e invitación;
- *   derecha con visual de valores en proporción vertical; altura calibrada para dejar
- *   asomar el inicio del bloque inferior en el primer viewport (sin falso final).
+ * - Bloque 1 (portada integrada 50/50): título, summary e invitación alineados al
+ *   eje centrado del sitio; video animado 16:9 a sangre difuminado desde la derecha
+ *   sin superponer <picture> debajo; altura calibrada para dejar asomar el bloque
+ *   inferior en el primer viewport (sin falso final).
  * - Bloque 2 (cuerpo en 3 columnas en desktop): índice numerado sticky a la izquierda,
- *   lectura centrada de ~65–75 caracteres al centro y ficha de metadatos sticky + slot
- *   contextual F014 a la derecha.
+ *   lectura centrada de ~65–75 caracteres al centro y ficha de metadatos estática a
+ *   la derecha.
  * - Tablet (768px), mobile (390px), angosto (320px), zoom 200%, reduced motion y sin JS.
  */
 
