@@ -64,9 +64,9 @@ async function ledWindowRegion(page: Page): Promise<{ clip: Rect; expectedPitch:
   const expectedPitch = MASTER_LED_PITCH_PX * masterToCss
 
   const bucket = bucketFor(viewport.width, viewport.height)
-  // En wide el panel derecho de la ventana cubre x 42%..68%; en tall/phone x 10%..58%.
-  const xStart = bucket.id === 'wide' ? viewport.width * 0.44 : viewport.width * 0.1
-  const width = bucket.id === 'wide' ? viewport.width * 0.24 : viewport.width * 0.44
+  // En wide el panel derecho de la ventana cubre x 42%..68% de la imagen; en tall/phone x 10%..58%.
+  const xStart = image.x + (bucket.id === 'wide' ? image.width * 0.44 : image.width * 0.1)
+  const width = bucket.id === 'wide' ? image.width * 0.24 : image.width * 0.44
 
   const region = clampToViewport(
     {

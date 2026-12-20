@@ -34,15 +34,15 @@ function decode(uri: string): string {
 }
 
 describe('geometría del campo LED (F008 + F044)', () => {
-  it('existe para los tres buckets con pitch creciente y radio consistente', () => {
+  it('existe para los tres buckets con pitch fino y radio consistente', () => {
     for (const bucket of heroBuckets) {
       const { pitch, radius, fieldPitch } = heroHalftone[bucket.id]
       expect(pitch).toBeGreaterThan(0)
-      expect(fieldPitch).toBeGreaterThanOrEqual(8)
+      expect(fieldPitch).toBeGreaterThanOrEqual(6)
       expect(radius * 2).toBeLessThan(pitch / Math.SQRT2)
     }
-    expect(heroHalftone.phone.fieldPitch).toBeLessThan(heroHalftone.tall.fieldPitch)
-    expect(heroHalftone.tall.fieldPitch).toBeLessThan(heroHalftone.wide.fieldPitch)
+    expect(heroHalftone.phone.cursorRadius).toBeLessThan(heroHalftone.tall.cursorRadius)
+    expect(heroHalftone.tall.cursorRadius).toBeLessThan(heroHalftone.wide.cursorRadius)
   })
 
   it('la banda tonal deja libre de tinta la franja inferior del texto', () => {

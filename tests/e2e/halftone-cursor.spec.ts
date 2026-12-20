@@ -70,7 +70,7 @@ test('con puntero fino el campo de puntos sigue al cursor en toda la escena, res
 
   test.skip(!(await isFinePointer(page)), 'solo aplica a proyectos con puntero fino')
 
-  const heroBox = await page.locator('[data-hero]').boundingBox()
+  const heroBox = await page.locator('[data-hero-stage]').boundingBox()
   if (!heroBox) throw new Error('sin caja del hero')
 
   // Punto A sobre zona oscura (marco/pared izquierda) y Punto B sobre la franja del cielo.
@@ -208,7 +208,7 @@ test('en touch nunca simula cursor ni activa el campo reactivo', async ({ page }
 
   test.skip(await isFinePointer(page), 'solo aplica a proyectos touch / puntero grueso')
 
-  const heroBox = await page.locator('[data-hero]').boundingBox()
+  const heroBox = await page.locator('[data-hero-stage]').boundingBox()
   if (!heroBox) throw new Error('sin caja del hero')
 
   const targetX = heroBox.x + heroBox.width * 0.4
@@ -236,7 +236,7 @@ test('prefers-reduced-motion desactiva el seguimiento desde el inicio y en calie
   await page.goto('/')
   await settled(page)
 
-  const heroBox = await page.locator('[data-hero]').boundingBox()
+  const heroBox = await page.locator('[data-hero-stage]').boundingBox()
   if (!heroBox) throw new Error('sin caja del hero')
 
   const targetX = heroBox.x + heroBox.width * 0.4
@@ -294,7 +294,7 @@ test('navegar fuera de home y volver limpia recursos sin errores de consola ni C
   const viewport = page.viewportSize()
   if (!viewport) throw new Error('sin viewport')
   const bucket = bucketFor(viewport.width, viewport.height)
-  const heroBox = await page.locator('[data-hero]').boundingBox()
+  const heroBox = await page.locator('[data-hero-stage]').boundingBox()
   if (!heroBox) throw new Error('sin caja del hero')
 
   if (await isFinePointer(page)) {

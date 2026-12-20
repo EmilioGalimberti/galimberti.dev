@@ -23,7 +23,9 @@ import { contrastRatio } from '../../src/lib/contrast'
  * geometría real de `object-fit: cover` sobre el tamaño que dibujó el navegador.
  */
 
-test('la fotografía cubre el primer viewport completo', async ({ page }) => {
+test('el hero ocupa el primer viewport con el escenario contenido en su proporción nativa', async ({
+  page,
+}) => {
   const viewport = page.viewportSize()
   expect(viewport, 'el proyecto no define viewport').not.toBeNull()
   if (!viewport) return
@@ -37,12 +39,18 @@ test('la fotografía cubre el primer viewport completo', async ({ page }) => {
   expect(hero, 'sin caja del hero').not.toBeNull()
   if (!header || !image || !hero) return
 
-  // El hero arranca donde termina la banda del header y llega hasta el borde
-  // inferior: no hay francos de `canvas` dentro del primer viewport.
-  expect(Math.round(image.y)).toBe(Math.round(header.height))
-  expect(Math.round(image.height)).toBeGreaterThanOrEqual(viewport.height - header.height - 1)
+  // El hero arranca donde termina la banda del header y cubre el primer viewport
+  // sobre `--color-canvas`, mientras la imagen vive contenida en su proporción
+  // nativa (16:9 completo en desktop) para mantener finos los puntos LED.
+  expect(Math.round(hero.y)).toBe(Math.round(header.height))
   expect(Math.round(hero.height)).toBe(viewport.height - Math.round(header.height))
-  expect(Math.round(image.width)).toBe(viewport.width)
+  expect(image.x).toBeGreaterThanOrEqual(0)
+  expect(image.x + image.width).toBeLessThanOrEqual(viewport.width + 1)
+  expect(image.y).toBeGreaterThanOrEqual(header.height - 1)
+  expect(image.y + image.height).toBeLessThanOrEqual(viewport.height + 1)
+  if (viewport.width >= 640 && viewport.width >= viewport.height) {
+    expect(image.width / image.height).toBeCloseTo(16 / 9, 1)
+  }
 
   // Y sigue habiendo página abajo: el pie no acompaña, se llega con scroll.
   const scrollable = await page.evaluate(
@@ -95,7 +103,8 @@ test('el bloque de texto no pisa el rostro medido sobre el original', async ({ p
   }
 
   // El indicador de scroll decorativo tampoco.
-  const cue = await page.locator('[data-hero] .pointer-events-none.absolute.bottom-7').boundingBox()
+  const cueLocator = page.locator('[data-hero-scroll-cue]')
+  const cue = (await cueLocator.isVisible()) ? await cueLocator.boundingBox() : null
   if (cue) expect(heroCoveredFraction(face, cue)).toBe(0)
 })
 
