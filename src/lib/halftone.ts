@@ -47,8 +47,8 @@ export const heroHalftone: Record<HeroBucket['id'], HeroHalftoneGeometry> = {
   phone: {
     pitch: 7.5,
     radius: 1.55,
-    fieldPitch: 7,
-    cursorRadius: 110,
+    fieldPitch: 8,
+    cursorRadius: 120,
     faceGuard: 1.5,
     opacity: 0.6,
     opacityCoarse: 0.46,
@@ -56,8 +56,8 @@ export const heroHalftone: Record<HeroBucket['id'], HeroHalftoneGeometry> = {
   tall: {
     pitch: 9,
     radius: 1.8,
-    fieldPitch: 7,
-    cursorRadius: 135,
+    fieldPitch: 9,
+    cursorRadius: 155,
     faceGuard: 1.45,
     opacity: 0.6,
     opacityCoarse: 0.46,
@@ -65,8 +65,8 @@ export const heroHalftone: Record<HeroBucket['id'], HeroHalftoneGeometry> = {
   wide: {
     pitch: 10,
     radius: 1.95,
-    fieldPitch: 7,
-    cursorRadius: 150,
+    fieldPitch: 10,
+    cursorRadius: 185,
     faceGuard: 1.4,
     opacity: 0.6,
     opacityCoarse: 0.46,
