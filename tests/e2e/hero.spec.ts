@@ -23,9 +23,7 @@ import { contrastRatio } from '../../src/lib/contrast'
  * geometría real de `object-fit: cover` sobre el tamaño que dibujó el navegador.
  */
 
-test('el hero ocupa el primer viewport con el escenario contenido en su proporción nativa', async ({
-  page,
-}) => {
+test('la fotografía cubre el primer viewport completo', async ({ page }) => {
   const viewport = page.viewportSize()
   expect(viewport, 'el proyecto no define viewport').not.toBeNull()
   if (!viewport) return
@@ -39,18 +37,12 @@ test('el hero ocupa el primer viewport con el escenario contenido en su proporci
   expect(hero, 'sin caja del hero').not.toBeNull()
   if (!header || !image || !hero) return
 
-  // El hero arranca donde termina la banda del header y cubre el primer viewport
-  // sobre `--color-canvas`, mientras la imagen vive contenida en su proporción
-  // nativa (16:9 completo en desktop) para mantener finos los puntos LED.
-  expect(Math.round(hero.y)).toBe(Math.round(header.height))
+  // El hero arranca donde termina la banda del header y llega hasta el borde
+  // inferior: no hay francos de `canvas` dentro del primer viewport.
+  expect(Math.round(image.y)).toBe(Math.round(header.height))
+  expect(Math.round(image.height)).toBeGreaterThanOrEqual(viewport.height - header.height - 1)
   expect(Math.round(hero.height)).toBe(viewport.height - Math.round(header.height))
-  expect(image.x).toBeGreaterThanOrEqual(0)
-  expect(image.x + image.width).toBeLessThanOrEqual(viewport.width + 1)
-  expect(image.y).toBeGreaterThanOrEqual(header.height - 1)
-  expect(image.y + image.height).toBeLessThanOrEqual(viewport.height + 1)
-  if (viewport.width >= 640 && viewport.width >= viewport.height) {
-    expect(image.width / image.height).toBeCloseTo(16 / 9, 1)
-  }
+  expect(Math.round(image.width)).toBe(viewport.width)
 
   // Y sigue habiendo página abajo: el pie no acompaña, se llega con scroll.
   const scrollable = await page.evaluate(
@@ -103,8 +95,7 @@ test('el bloque de texto no pisa el rostro medido sobre el original', async ({ p
   }
 
   // El indicador de scroll decorativo tampoco.
-  const cueLocator = page.locator('[data-hero-scroll-cue]')
-  const cue = (await cueLocator.isVisible()) ? await cueLocator.boundingBox() : null
+  const cue = await page.locator('[data-hero] .pointer-events-none.absolute.bottom-7').boundingBox()
   if (cue) expect(heroCoveredFraction(face, cue)).toBe(0)
 })
 
@@ -138,8 +129,8 @@ test('el degradado no oscurece el rostro', async ({ page }) => {
     `el scrim cambia el rostro ${diff.toFixed(2)}/255 (${variant}, región ${clip.x},${clip.y} ${clip.width}x${clip.height})`,
   ).toBeLessThan(6)
 
-  // El tratamiento cromático a color conserva la luminosidad natural del rostro
-  // sin actuar como velo oscuro ni desaturar la escena a blanco y negro.
+  // El tratamiento monocromático conserva la luminosidad natural del rostro
+  // sin actuar como velo oscuro y mantiene la pieza en blanco y negro neutro.
   await page.addStyleTag({ content: '.hero-media { filter: none !important }' })
   const untreated = await stablePixels(page, clip)
   let luminanceDiff = 0
@@ -165,8 +156,8 @@ test('el degradado no oscurece el rostro', async ({ page }) => {
   ).toBeLessThan(14)
   expect(
     meanChroma,
-    `la fotografía LED debe conservar su color real (croma ${meanChroma.toFixed(2)}/255)`,
-  ).toBeGreaterThan(10)
+    `el mosaico pixel-art B&N debe quedar monocromático neutro (croma ${meanChroma.toFixed(2)}/255)`,
+  ).toBeLessThan(2)
 })
 
 test('el texto cumple AA contra los píxeles reales que tiene detrás', async ({ page }) => {

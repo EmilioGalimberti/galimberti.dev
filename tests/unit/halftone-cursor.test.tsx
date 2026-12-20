@@ -143,15 +143,17 @@ function mockBox(element: HTMLElement, rect = { left: 0, top: 72, width: 1440, h
 }
 
 describe('geometría y dinámica del campo halftone interactivo (F009)', () => {
-  it('el campo interactivo define pitch fino y radio creciente por bucket con máscara de rostro válida', () => {
+  it('el campo interactivo define pitch y radio crecientes por bucket y máscara de rostro válida', () => {
     for (const bucket of heroBuckets) {
       const { fieldPitch, cursorRadius } = heroHalftone[bucket.id]
-      expect(fieldPitch, bucket.id).toBeGreaterThanOrEqual(6)
-      expect(cursorRadius, bucket.id).toBeGreaterThanOrEqual(100)
+      expect(fieldPitch, bucket.id).toBeGreaterThanOrEqual(8)
+      expect(cursorRadius, bucket.id).toBeGreaterThanOrEqual(120)
       const faceMask = heroCursorFaceMask(bucket)
       expect(faceMask).toContain('data:image/svg+xml,')
       expect(faceMask.match(/#/g)).toBeNull()
     }
+    expect(heroHalftone.phone.fieldPitch).toBeLessThan(heroHalftone.tall.fieldPitch)
+    expect(heroHalftone.tall.fieldPitch).toBeLessThan(heroHalftone.wide.fieldPitch)
     expect(heroHalftone.phone.cursorRadius).toBeLessThan(heroHalftone.tall.cursorRadius)
     expect(heroHalftone.tall.cursorRadius).toBeLessThan(heroHalftone.wide.cursorRadius)
   })
@@ -251,7 +253,7 @@ describe('controlador interactivo y ciclo de vida en Hero (F009)', () => {
       </Profiler>,
     )
 
-    const hero = container.querySelector<HTMLElement>('[data-hero-stage]')!
+    const hero = container.querySelector<HTMLElement>('[data-hero]')!
     const field = container.querySelector<HTMLElement>(
       '[data-hero-cursor-field][data-hero-bucket="wide"]',
     )!
@@ -296,7 +298,7 @@ describe('controlador interactivo y ciclo de vida en Hero (F009)', () => {
 
   it('descarta eventos touch incluso en dispositivos híbridos y no simula cursor en pantallas táctiles', () => {
     const { container } = render(<Hero />)
-    const hero = container.querySelector<HTMLElement>('[data-hero-stage]')!
+    const hero = container.querySelector<HTMLElement>('[data-hero]')!
     const field = container.querySelector<HTMLElement>(
       '[data-hero-cursor-field][data-hero-bucket="wide"]',
     )!
@@ -329,7 +331,7 @@ describe('controlador interactivo y ciclo de vida en Hero (F009)', () => {
     media = mockMatchMedia(false)
 
     const { container, unmount } = render(<Hero />)
-    const hero = container.querySelector<HTMLElement>('[data-hero-stage]')!
+    const hero = container.querySelector<HTMLElement>('[data-hero]')!
     const field = container.querySelector<HTMLElement>(
       '[data-hero-cursor-field][data-hero-bucket="wide"]',
     )!

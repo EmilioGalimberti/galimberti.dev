@@ -76,7 +76,7 @@ describe('Home con hero (F007)', () => {
     expect(main?.querySelector('[aria-hidden="true"]')).not.toBeNull()
   })
 
-  it('declara las capas del campo LED reactivo por bucket con su geometría y aislamiento', () => {
+  it('declara las capas interactivas del cursor por bucket con su geometría y aislamiento', () => {
     const { container } = render(<Home />)
     const fields = Array.from(container.querySelectorAll('[data-hero-cursor-field]'))
     const chromas = Array.from(container.querySelectorAll('[data-hero-cursor-chroma]'))

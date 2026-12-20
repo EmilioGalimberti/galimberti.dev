@@ -18,13 +18,13 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const css = readFileSync(path.join(root, 'src/styles/hero.css'), 'utf8')
 
 /**
- * Geometría del patrón LED y máscaras de protección del hero (F008 + F044, D023).
+ * Geometría del campo interactivo y máscaras de protección del hero (F008 + F044, D023).
  *
- * La nueva pieza del hero incorpora su propia trama LED ortogonal en el master
- * 2688×1512, por lo que en reposo no se superpone una segunda retícula oscura
- * (evita moiré). Acá se verifica que la geometría del campo LED interactivo, el
- * hueco de protección del rostro y las máscaras SVG sigan sincronizados con las
- * cajas medidas del master y las reglas de `hero.css`.
+ * La pieza definitiva del hero incorpora su propia trama pixel-art en mosaico
+ * B&N en el master 2688×1512, por lo que en reposo no se superpone una segunda
+ * retícula oscura (evita moiré). Acá se verifica que la geometría del campo
+ * interactivo, el hueco de protección del rostro y las máscaras SVG sigan
+ * sincronizados con las cajas medidas del master y las reglas de `hero.css`.
  */
 
 function decode(uri: string): string {
@@ -33,16 +33,16 @@ function decode(uri: string): string {
   return decodeURIComponent(uri.slice('url("data:image/svg+xml,'.length, -2))
 }
 
-describe('geometría del campo LED (F008 + F044)', () => {
-  it('existe para los tres buckets con pitch fino y radio consistente', () => {
+describe('geometría del campo interactivo (F008 + F044)', () => {
+  it('existe para los tres buckets con pitch creciente y radio consistente', () => {
     for (const bucket of heroBuckets) {
       const { pitch, radius, fieldPitch } = heroHalftone[bucket.id]
       expect(pitch).toBeGreaterThan(0)
-      expect(fieldPitch).toBeGreaterThanOrEqual(6)
+      expect(fieldPitch).toBeGreaterThanOrEqual(8)
       expect(radius * 2).toBeLessThan(pitch / Math.SQRT2)
     }
-    expect(heroHalftone.phone.cursorRadius).toBeLessThan(heroHalftone.tall.cursorRadius)
-    expect(heroHalftone.tall.cursorRadius).toBeLessThan(heroHalftone.wide.cursorRadius)
+    expect(heroHalftone.phone.fieldPitch).toBeLessThan(heroHalftone.tall.fieldPitch)
+    expect(heroHalftone.tall.fieldPitch).toBeLessThan(heroHalftone.wide.fieldPitch)
   })
 
   it('la banda tonal deja libre de tinta la franja inferior del texto', () => {
@@ -129,7 +129,7 @@ describe('máscaras SVG generadas', () => {
   })
 })
 
-describe('hero.css pinta la matriz LED ortogonal sin colores literales ni animaciones ociosas', () => {
+describe('hero.css pinta la matriz ortogonal sin colores literales ni animaciones ociosas', () => {
   it('mantiene ocultas por defecto las capas del cursor y las activa por bucket bajo puntero fino', () => {
     expect(css).toMatch(/\.hero-cursor-field\s*\{[\s\S]*?display:\s*none/)
     expect(css).toMatch(/\.hero-cursor-chroma\s*\{[\s\S]*?display:\s*none/)
@@ -138,7 +138,7 @@ describe('hero.css pinta la matriz LED ortogonal sin colores literales ni animac
     }
   })
 
-  it('usa variables de geometría y matriz LED ortogonal cuadrada alineada a la imagen', () => {
+  it('usa variables de geometría y matriz ortogonal cuadrada alineada al mosaico', () => {
     expect(css).toContain('var(--hero-field-pitch)')
     expect(css).toContain('var(--hero-cursor-face-mask)')
     expect(css).toContain('var(--hero-halftone-mask-position)')

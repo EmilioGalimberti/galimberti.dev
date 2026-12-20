@@ -16,11 +16,11 @@ import {
 /**
  * Asset pipeline del hero (F005 + F044, D023).
  *
- * Audita el manifiesto generado contra el disco: tanto el master LED activo
- * (2688×1512) como el original histórico (`hero-original.jpg`) permanecen
- * intactos, cada archivo existe y mide lo declarado (evitando CLS), ningún
- * recorte pierde rostro/persona/notebook, la nomenclatura es consistente y
- * los pesos cumplen AVIF < WebP < JPEG dentro del presupuesto.
+ * Audita el manifiesto generado contra el disco: tanto el master pixel-art B&N
+ * activo (2688×1512) como el original histórico (`hero-original.jpg`)
+ * permanecen intactos, cada archivo existe y mide lo declarado (evitando CLS),
+ * ningún recorte pierde rostro/persona/notebook, la nomenclatura es consistente
+ * y los pesos cumplen AVIF < WebP < JPEG dentro del presupuesto.
  */
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
@@ -28,10 +28,14 @@ const heroDir = path.join(root, 'public', 'images', 'hero')
 const sourceFile = path.join(root, heroOriginal.path)
 const historicalOriginalFile = path.join(root, heroHistoricalOriginal.path)
 
-/** Márgenes calibrados para el master LED dot-matrix (alta frecuencia hasta 1920px). */
-const MAX_AVIF_BYTES = 185 * 1024
-const MAX_FILE_BYTES = 500 * 1024
-const MAX_TOTAL_AVIF_BYTES = 650 * 1024
+/**
+ * Márgenes calibrados para el master pixel-art en mosaico B&N de 1 bit hasta
+ * 1920px (el tramado de alta frecuencia pesa más en fallback JPEG/WebP, pero
+ * cada visitante moderno descarga un solo AVIF entre 48 y 197 kB).
+ */
+const MAX_AVIF_BYTES = 210 * 1024
+const MAX_FILE_BYTES = 720 * 1024
+const MAX_TOTAL_AVIF_BYTES = 750 * 1024
 
 /**
  * Formato real por cabecera de archivo. `sharp.metadata()` nombra al AVIF por su
@@ -59,7 +63,7 @@ for (const entry of heroVariants) {
 }
 
 describe('pipeline del hero (F005 + F044)', () => {
-  it('preserva intactos tanto el master LED activo como hero-original.jpg histórico', () => {
+  it('preserva intactos tanto el master pixel-art activo como hero-original.jpg histórico', () => {
     const sourceBytes = readFileSync(sourceFile)
     expect(createHash('sha256').update(sourceBytes).digest('hex')).toBe(heroOriginal.sha256)
 
@@ -173,7 +177,7 @@ describe('pipeline del hero (F005 + F044)', () => {
     // El probable LCP en 1440px (1600w AVIF) se mantiene liviano.
     expect(
       byVariant.get('hero-desktop-1600')?.find((e) => e.format === 'avif')?.bytes,
-    ).toBeLessThan(125 * 1024)
+    ).toBeLessThan(155 * 1024)
   })
 
   it('el ladder por clase cubre desde 320px hasta Full HD 1920px', () => {
