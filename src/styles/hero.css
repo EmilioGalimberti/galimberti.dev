@@ -2,10 +2,10 @@
  * Tratamiento del hero (F007), integración LED dot-matrix (F044, D023) y campo
  * LED reactivo al cursor (F009 + F044).
  *
- * D002 concentra acá el tratamiento cromático, los degradados perimetrales que
- * funden la fotografía con `--color-canvas` y la matriz LED luminosa del cursor.
- * Los colores salen exclusivamente de los tokens de `tokens.css`; no hay valores
- * literales de pintura.
+ * D002 concentra acá la geometría contenida del escenario (`.hero-stage`), el
+ * tratamiento cromático, los degradados perimetrales que funden la fotografía
+ * con `--color-canvas` y la matriz LED luminosa del cursor. Los colores salen
+ * exclusivamente de los tokens de `tokens.css`; no hay valores literales de pintura.
  *
  * Las condiciones `@media` y los anclajes coinciden con `heroBuckets`,
  * `heroScrimMedia` y `heroObjectPosition` (`src/lib/hero.ts`), la geometría con
@@ -14,9 +14,17 @@
  */
 @layer components {
   /*
+   * Escenario contenido del hero: preserva el encuadre completo en proporción
+   * nativa para mantener finos los puntos LED (evitando el efecto de "círculos
+   * enormes" del estiramiento a 100vw en pantallas grandes).
+   */
+  .hero-stage {
+    min-height: calc(100dvh - var(--shell-header));
+  }
+
+  /*
    * Fotografía LED dot-matrix a color: conserva el azul luminoso del cielo, los
    * tonos cálidos del rostro y la profundidad del sillón sin pasar por grayscale.
-   * El ajuste tonal es mínimo para mantener la luminosidad natural del rostro.
    */
   .hero-media {
     object-position: center;
@@ -25,45 +33,28 @@
 
   /*
    * Integración orgánica al lienzo `--color-canvas` (sin borde duro de bloque):
-   * funde suavemente el techo bajo el header y la base hacia el resto de la
-   * página, asegurando contraste AA/AAA detrás del nombre y rol en todos los
-   * buckets sin oscurecer el rostro.
+   * funde suavemente los bordes hacia el fondo carbón y asegura contraste AA/AAA
+   * detrás del nombre y rol sin oscurecer el rostro.
    */
   .hero-scrim {
     background:
       linear-gradient(
         to bottom,
         var(--color-canvas) 0%,
-        color-mix(in oklab, var(--color-canvas) 74%, transparent) 4%,
-        color-mix(in oklab, var(--color-canvas) 28%, transparent) 10%,
-        transparent 17%
+        color-mix(in oklab, var(--color-canvas) 76%, transparent) 5%,
+        color-mix(in oklab, var(--color-canvas) 24%, transparent) 12%,
+        transparent 20%
       ),
       linear-gradient(
         to top,
         var(--color-canvas) 0%,
-        color-mix(in oklab, var(--color-canvas) 95%, transparent) 14%,
-        color-mix(in oklab, var(--color-canvas) 62%, transparent) 29%,
-        color-mix(in oklab, var(--color-canvas) 18%, transparent) 41%,
-        transparent 49%
+        color-mix(in oklab, var(--color-canvas) 95%, transparent) 15%,
+        color-mix(in oklab, var(--color-canvas) 62%, transparent) 30%,
+        color-mix(in oklab, var(--color-canvas) 18%, transparent) 42%,
+        transparent 50%
       );
   }
 
-  /*
-   * Campo LED reactivo al cursor (F009 + F044).
-   *
-   * Potencia la pantalla LED dot-matrix de la fotografía en dos capas sin
-   * Canvas ni WebGL:
-   * 1. `.hero-cursor-glow`: retroiluminación radial suave en `--color-brand`
-   *    que despierta los propios puntos LED de la imagen al pasar el puntero.
-   * 2. `.hero-cursor-threshold` + `.hero-cursor-dots`: matriz ortogonal de
-   *    micro-diodos LED (cuadrada, alineada a la orientación de la foto en vez
-   *    de una trama diagonal que genere moiré) generada por umbralizado CSS
-   *    (`filter: contrast(20)`), tintada con `--color-brand` / `--color-brand-hover`
-   *    y mezclada con `mix-blend-mode: screen`.
-   *
-   * La máscara SVG `heroCursorFaceMask` protege el rostro y desvanece la franja
-   * inferior detrás del nombre y rol para garantizar contraste AA.
-   */
   /*
    * Capa cromática complementaria en `multiply`: energiza en azul tecnológico
    * (`--color-brand`) los puntos LED más luminosos del cielo/ventana bajo el
@@ -102,6 +93,11 @@
     mask-position: var(--hero-halftone-mask-position);
   }
 
+  /*
+   * Campo LED reactivo al cursor (F009 + F044): matriz ortogonal de micro-diodos
+   * LED alineada a la pantalla LED de la imagen + halo de retroiluminación suave,
+   * mezclados con `screen`, sin Canvas ni WebGL.
+   */
   .hero-cursor-field {
     display: none;
     overflow: hidden;
@@ -201,50 +197,136 @@
   }
 
   @media (max-width: 39.999rem) {
+    /* En móvil el escenario contiene la variante vertical con margen carbón
+       arriba/abajo para achicar el tamaño aparente de los puntos LED y dejar
+       el rostro, la notebook y la tipografía despejados. */
+    .hero-stage {
+      min-height: 0;
+      aspect-ratio: 630 / 1060;
+      max-height: calc(100dvh - var(--shell-header) - 1rem);
+    }
+
     /* Anclar abajo sacrifica el tercio superior (cielo y marco) y deja rostro,
        notebook y persona completos, con la franja del nombre despejada. */
     .hero-media {
       object-position: center bottom;
     }
-  }
 
-  @media (min-width: 40rem) and (orientation: landscape) {
-    /*
-     * En el bucket ancho (2688×1512), el rostro vive en x 60.6–69.2% y la
-     * persona en x 50.2–80.0%: se funden los cuatro bordes hacia `--color-canvas`
-     * para disolver el encuadre en la página. El degradado izquierdo se apaga en
-     * 53% (antes del rostro) y el derecho en 12% (lejos de Emilio).
-     */
     .hero-scrim {
       background:
         linear-gradient(
           to bottom,
           var(--color-canvas) 0%,
-          color-mix(in oklab, var(--color-canvas) 72%, transparent) 4%,
-          color-mix(in oklab, var(--color-canvas) 22%, transparent) 10%,
-          transparent 17%
+          color-mix(in oklab, var(--color-canvas) 76%, transparent) 6%,
+          transparent 18%
         ),
         linear-gradient(
           to right,
           var(--color-canvas) 0%,
-          color-mix(in oklab, var(--color-canvas) 90%, transparent) 14%,
-          color-mix(in oklab, var(--color-canvas) 66%, transparent) 30%,
-          color-mix(in oklab, var(--color-canvas) 24%, transparent) 44%,
-          transparent 54%
+          color-mix(in oklab, var(--color-canvas) 30%, transparent) 5%,
+          transparent 12%
         ),
         linear-gradient(
           to left,
-          color-mix(in oklab, var(--color-canvas) 90%, transparent) 0%,
-          color-mix(in oklab, var(--color-canvas) 38%, transparent) 5%,
-          transparent 13%
+          var(--color-canvas) 0%,
+          color-mix(in oklab, var(--color-canvas) 30%, transparent) 5%,
+          transparent 12%
         ),
         linear-gradient(
           to top,
           var(--color-canvas) 0%,
-          color-mix(in oklab, var(--color-canvas) 94%, transparent) 10%,
-          color-mix(in oklab, var(--color-canvas) 60%, transparent) 22%,
-          color-mix(in oklab, var(--color-canvas) 18%, transparent) 33%,
-          transparent 42%
+          color-mix(in oklab, var(--color-canvas) 95%, transparent) 16%,
+          color-mix(in oklab, var(--color-canvas) 66%, transparent) 30%,
+          color-mix(in oklab, var(--color-canvas) 18%, transparent) 42%,
+          transparent 50%
+        );
+    }
+  }
+
+  @media (min-width: 40rem) and (orientation: portrait) {
+    /* Tablet vertical: escenario 3:4 contenido y centrado con los 4 bordes
+       difuminados hacia `--color-canvas` para reducir el tamaño de los LEDs. */
+    .hero-stage {
+      min-height: 0;
+      aspect-ratio: 3 / 4;
+      max-width: min(36rem, calc((100dvh - var(--shell-header) - 4.5rem) * 3 / 4));
+    }
+
+    .hero-scrim {
+      background:
+        linear-gradient(
+          to bottom,
+          var(--color-canvas) 0%,
+          color-mix(in oklab, var(--color-canvas) 78%, transparent) 6%,
+          transparent 18%
+        ),
+        linear-gradient(
+          to right,
+          var(--color-canvas) 0%,
+          color-mix(in oklab, var(--color-canvas) 48%, transparent) 6%,
+          transparent 16%
+        ),
+        linear-gradient(
+          to left,
+          var(--color-canvas) 0%,
+          color-mix(in oklab, var(--color-canvas) 48%, transparent) 6%,
+          transparent 16%
+        ),
+        linear-gradient(
+          to top,
+          var(--color-canvas) 0%,
+          color-mix(in oklab, var(--color-canvas) 95%, transparent) 14%,
+          color-mix(in oklab, var(--color-canvas) 62%, transparent) 28%,
+          color-mix(in oklab, var(--color-canvas) 16%, transparent) 40%,
+          transparent 48%
+        );
+    }
+  }
+
+  @media (min-width: 40rem) and (orientation: landscape) {
+    /*
+     * Desktop (`wide`): cuadro 16:9 completo (0 recorte de la imagen 1920×1080)
+     * alineado a `--page-max` (`72rem`, 1152×648) para mantener finos los puntos
+     * LED (~5.7 px) y que se lean como una pantalla LED dot-matrix luminosa
+     * flotando sobre `--color-canvas` con los 4 bordes difuminados.
+     */
+    .hero-stage {
+      min-height: 0;
+      aspect-ratio: 16 / 9;
+      max-width: min(var(--page-max), calc((100dvh - var(--shell-header) - 4rem) * 16 / 9));
+    }
+
+    .hero-scrim {
+      background:
+        linear-gradient(
+          to bottom,
+          var(--color-canvas) 0%,
+          color-mix(in oklab, var(--color-canvas) 82%, transparent) 5%,
+          color-mix(in oklab, var(--color-canvas) 30%, transparent) 13%,
+          transparent 22%
+        ),
+        linear-gradient(
+          to right,
+          var(--color-canvas) 0%,
+          color-mix(in oklab, var(--color-canvas) 92%, transparent) 12%,
+          color-mix(in oklab, var(--color-canvas) 70%, transparent) 28%,
+          color-mix(in oklab, var(--color-canvas) 28%, transparent) 43%,
+          transparent 54%
+        ),
+        linear-gradient(
+          to left,
+          var(--color-canvas) 0%,
+          color-mix(in oklab, var(--color-canvas) 78%, transparent) 5%,
+          color-mix(in oklab, var(--color-canvas) 28%, transparent) 11%,
+          transparent 18%
+        ),
+        linear-gradient(
+          to top,
+          var(--color-canvas) 0%,
+          color-mix(in oklab, var(--color-canvas) 95%, transparent) 10%,
+          color-mix(in oklab, var(--color-canvas) 62%, transparent) 23%,
+          color-mix(in oklab, var(--color-canvas) 20%, transparent) 35%,
+          transparent 44%
         );
     }
   }
@@ -252,8 +334,7 @@
   /*
    * Campo LED reactivo al cursor: solo existe con puntero fino y sin
    * `prefers-reduced-motion: reduce`, y solo se muestra mientras el puntero está
-   * activo (`data-hero-cursor="active"`). En reposo, touch o reduced motion no
-   * hay capas extra ni trabajo de composición.
+   * activo (`data-hero-cursor="active"`).
    */
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     @media (max-width: 39.999rem) {
