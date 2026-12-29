@@ -3,7 +3,7 @@
 ## Composición
 
 - Ocupa el primer viewport.
-- Master activo: `assets/hero/Pixel-art en mosaico black and white.jpeg` (`2688×1512`, [D023](./decisions/D023-hero-pixel-art-mosaic.md)); original histórico `assets/hero/hero-original.jpg` preservado intacto.
+- Master activo: `assets/hero/led dot-matrix black and white.jpeg` (`2688×1512`, [D023](./decisions/D023-hero-led-dot-matrix.md)); original histórico `assets/hero/hero-original.jpg` preservado intacto.
 - Texto en la zona libre del encuadre, **alineado hacia el sujeto** (D020):
 
 ```text
@@ -196,11 +196,11 @@ semitono).
 
 ### Actualización en F044 (D023)
 
-Reemplaza la fuente activa por el master de alta resolución `assets/hero/Pixel-art en mosaico black and white.jpeg` (`2688×1512`, 16:9 nativo) preservando intacto `assets/hero/hero-original.jpg` y manteniendo las proporciones full-bleed originales del hero (`F007`):
+Reemplaza la fuente activa por el master de alta resolución `assets/hero/led dot-matrix black and white.jpeg` (`2688×1512`, 16:9 nativo, retícula LED ortogonal exacta de 7.0 px) preservando intacto `assets/hero/hero-original.jpg` y manteniendo las proporciones full-bleed originales del hero (`F007`):
 
-- **7 variantes × 3 formatos (`public/images/hero/`):** suma `hero-desktop-1920` (`1920×1080`, AVIF `196.9 kB`) junto a `1600` (`140.8 kB` AVIF), `1280`, `960`, `portrait-900` (`900×1200`), `mobile-630` (`630×1167`) y `mobile-470` (`470×871`), normalizados en escala de grises pura, manteniendo `AVIF < WebP < JPEG`, cero upscale y cobertura total de `rostro [1630, 575, 1860, 915]`, `persona [1350, 575, 2150, 1400]` y `notebook [1505, 1005, 2030, 1350]`.
+- **7 variantes × 3 formatos (`public/images/hero/`):** suma `hero-desktop-1920` (`1920×1080`, AVIF `179.2 kB`) junto a `1600` (`118.2 kB` AVIF), `1280` (`74.6 kB`), `960` (`37.3 kB`), `portrait-900` (`900×1200`, `104.2 kB`), `mobile-630` (`630×1167`, `73.7 kB`) y `mobile-470` (`470×871`, `40.1 kB`), normalizados en escala de grises pura, manteniendo `AVIF < WebP < JPEG`, cero upscale y cobertura total de `rostro [1625, 570, 1865, 915]`, `persona [1350, 570, 2150, 1400]` y `notebook [1505, 1005, 2030, 1350]`.
 - **Proporciones full-bleed e integración monocromática:** la imagen ocupa de borde a borde `min-h: calc(100dvh - var(--shell-header))` (`object-cover`) sin caja contenida ni viñeta derecha, con grado `grayscale(1) brightness(0.92) contrast(1.04)` y fundidos superior, izquierdo e inferior hacia `--color-canvas` (`#080b10`) para garantizar contraste AA/AAA detrás del texto sin oscurecer el rostro.
-- **Tramado mosaico nativo + interacción azul al cursor:** elimina la segunda trama oscura `.hero-halftone` (`multiply`) para evitar moiré sobre el mosaico pixel-art de 1 bit (período ~9.5 px en el master). Con puntero fino y sin `prefers-reduced-motion`, `.hero-cursor-chroma` (`multiply`) ilumina directamente en `--color-brand` los píxeles blancos del mosaico bajo el cursor y su onda de click, mientras `.hero-cursor-field` (`screen`) despierta una matriz ortogonal sutil en las sombras profundas, con protección del rostro y franja tipográfica, apagado en reposo, touch y `prefers-reduced-motion`.
+- **Trama LED dot-matrix nativa + interacción azul al cursor:** elimina la segunda trama oscura `.hero-halftone` (`multiply`) para evitar moiré sobre la retícula LED de 7.0 px (384×216 puntos). Con puntero fino y sin `prefers-reduced-motion`, `.hero-cursor-chroma` (`multiply`) ilumina directamente en `--color-brand` los puntos claros de la trama bajo el cursor y su onda de click, mientras `.hero-cursor-field` (`screen`) despierta una matriz ortogonal sutil en las sombras profundas, con protección del rostro y franja tipográfica, apagado en reposo, touch y `prefers-reduced-motion`.
 
 ## Touch y reduced motion
 
