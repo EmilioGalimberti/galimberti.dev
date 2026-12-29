@@ -17,7 +17,7 @@ import { contrastRatio } from '../../src/lib/contrast'
  *
  * Los criterios se prueban sobre el navegador real y sobre píxeles:
  * 1. Puntero fino activa puntos variables en zonas oscuras Y revela el cielo; click dispara onda.
- * 2. Al salir del hero/viewport vuelve limpiamente al estado estático F008.
+ * 2. Al salir del hero/viewport vuelve limpiamente al estado en reposo (D023).
  * 3. Touch nunca simula cursor ni activa el campo reactivo.
  * 4. Reduced motion desactiva el seguimiento desde el inicio y en caliente.
  * 5. Rostro y contraste AA del nombre/rol quedan protegidos incluso con el cursor encima.
@@ -39,21 +39,25 @@ async function isFinePointer(page: Page): Promise<boolean> {
 
 async function activeHalftoneState(page: Page) {
   return page.evaluate(() => {
-    const visible = [...document.querySelectorAll<HTMLElement>('[data-hero-halftone]')].find(
-      (element) => getComputedStyle(element).display !== 'none',
-    )
     const field = [...document.querySelectorAll<HTMLElement>('[data-hero-cursor-field]')].find(
       (element) => getComputedStyle(element).display !== 'none',
     )
-    if (!visible) return null
+    const chroma = [...document.querySelectorAll<HTMLElement>('[data-hero-cursor-chroma]')].find(
+      (element) => getComputedStyle(element).display !== 'none',
+    )
+    const wide =
+      field ??
+      document.querySelector<HTMLElement>('[data-hero-cursor-field][data-hero-bucket="wide"]') ??
+      document.querySelector<HTMLElement>('[data-hero-cursor-field]')
+    if (!wide) return null
     return {
-      cursor: visible.dataset.heroCursor ?? null,
-      x: visible.style.getPropertyValue('--hero-cursor-x').trim(),
-      y: visible.style.getPropertyValue('--hero-cursor-y').trim(),
-      strength: Number(visible.style.getPropertyValue('--hero-cursor-strength') || '0'),
-      rippleStrength: Number(visible.style.getPropertyValue('--hero-ripple-strength') || '0'),
+      cursor: wide.dataset.heroCursor ?? null,
+      x: wide.style.getPropertyValue('--hero-cursor-x').trim(),
+      y: wide.style.getPropertyValue('--hero-cursor-y').trim(),
+      strength: Number(wide.style.getPropertyValue('--hero-cursor-strength') || '0'),
+      rippleStrength: Number(wide.style.getPropertyValue('--hero-ripple-strength') || '0'),
       fieldVisible: Boolean(field),
-      maskComposite: getComputedStyle(visible).maskComposite,
+      chromaVisible: Boolean(chroma),
     }
   })
 }
@@ -91,7 +95,7 @@ test('con puntero fino el campo de puntos sigue al cursor en toda la escena, res
   const atA = await activeHalftoneState(page)
   expect(atA?.cursor).toBe('active')
   expect(atA?.fieldVisible).toBe(true)
-  expect(atA?.maskComposite).toContain('intersect')
+  expect(atA?.chromaVisible).toBe(true)
 
   const activeA = await stablePixels(page, clipA)
   const darkZoneDiff = meanDifference(restingA, activeA)
@@ -122,18 +126,19 @@ test('con puntero fino el campo de puntos sigue al cursor en toda la escena, res
     .poll(async () => (await activeHalftoneState(page))?.rippleStrength ?? 1, { timeout: 2_000 })
     .toBe(0)
 
-  // Salir del hero (hacia el header): se desvanece y restaura exactamente F008.
+  // Salir del hero (hacia el header): se desvanece y restaura el estado en reposo (D023).
   await page.mouse.move(heroBox.x + 120, Math.max(4, heroBox.y - 24))
   await expect.poll(async () => (await activeHalftoneState(page))?.cursor).toBeNull()
 
   const restored = await activeHalftoneState(page)
   expect(restored?.fieldVisible).toBe(false)
+  expect(restored?.chromaVisible).toBe(false)
   expect(restored?.x).toBe('')
 
   const afterLeaveA = await stablePixels(page, clipA)
   expect(
     meanDifference(restingA, afterLeaveA),
-    'al salir el cursor no volvió al semitono estático',
+    'al salir el cursor no volvió al estado en reposo',
   ).toBeLessThan(1)
 })
 

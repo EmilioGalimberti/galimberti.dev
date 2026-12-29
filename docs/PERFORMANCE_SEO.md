@@ -31,55 +31,22 @@ Implementado en [D021](./decisions/D021-static-prerender.md): `npm run build` ge
 - No cargar todas las imágenes laterales pesadas antes de necesitarlas.
 - No ocultar contenido hasta cargar GSAP.
 
-### Estado del hero (F005)
-El ladder existe y está medido: seis variantes en `public/images/hero/` con AVIF, WebP y JPEG, cada
-archivo por debajo de 126 kB y el probable LCP (`hero-desktop-1600`) en 69.7 kB de AVIF. Las
-dimensiones reales viven en `src/data/hero.ts` para que F007 reserve el espacio del `<img>` (CLS) y
-`<picture>` elija formato. Los pesos verificados por variante, incluyendo la regla de que AVIF pese
-menos que WebP y WebP menos que JPEG, están en `tests/unit/hero-assets.test.ts`; el Content-Type y la
-decodificación en el navegador, en `tests/e2e/hero-assets.spec.ts`.
+### Estado del hero y assets (F005 + F007 + F044 / D023)
 
-Falta en su feature: `fetchpriority="high"` / `preload` y la medición de LCP real del hero (F007 y
-F030), además de la optimización de medios en artículos (F024, F030).
+El ladder actual se genera desde `assets/hero/led dot-matrix black and white.jpeg` (`2688×1512`, preservando intacto `assets/hero/hero-original.jpg`) con `npm run images:hero`: **7 variantes × 3 formatos = 21 archivos** en `public/images/hero/` hasta Full HD (`1920×1080`), normalizados en escala de grises pura (`AVIF q48`, `WebP q60`, `JPEG q82`) con orden estricto `AVIF < WebP < JPEG` en todas las variantes:
 
-### Hero conectado (F007)
+- Probable LCP en desktop `1440px`: `hero-desktop-1600.avif` = **118.2 kB** (`hero-desktop-1920.avif` = **179.2 kB**, `hero-mobile-470.avif` = **40.1 kB**; suma de los 7 AVIF = `627.3 kB`, cada visita descarga una sola imagen).
+- Las dimensiones reales viven en `src/data/hero.ts`. El `<img>` declara `fetchpriority="high"`, `loading="eager"` y dimensiones del manifiesto, y `index.html` declara tres `<link rel="preload" as="image" type="image/avif">` (uno por bucket, solo en `dist/index.html`) espejando los `<source media>` del `<picture>`.
+- Medido en Chromium sobre `dist/` (`tests/e2e/hero.spec.ts` y `tests/e2e/hero-assets.spec.ts`): en `1440`/`1024`/`768`/`390`/`320` se descarga **un solo** archivo de `/images/hero/`, del bucket esperado, y esa misma URL es la entrada de LCP (`size > 10 kB`), con CLS `< 0.001`.
 
-Hecho en F007: el `<img>` lleva `fetchpriority="high"` + `loading="eager"` + dimensiones del
-manifiesto, y `index.html` declara tres `<link rel="preload" as="image">` —uno por bucket, con
-`imagesrcset`/`imagesizes`— que espejan los `<source media>` del `<picture>`. Los strings los
-genera `heroPreloadLinks()` y `tests/unit/hero.test.ts` compara el archivo contra el manifiesto,
-así que el preload no puede quedarse atrás cuando cambia una variante.
+Detalle de emulación: Chromium evalúa el `media` de un **preload contra `screen`**, no contra el viewport. Los proyectos móviles en `playwright.config.ts` declaran `screen` explícito para reflejar la red real de un teléfono.
 
-Medido en Chromium sobre `dist/` (`tests/e2e/hero.spec.ts`): en 1440/1024/768/390/320 se descarga
-**un solo** archivo de `/images/hero/`, del bucket esperado, y esa misma URL es la entrada de LCP
-con `size > 10 kB`; CLS < 0.001 (el `<img>` va `absolute inset-0` dentro de una sección con alto
-propio, así que la proporción declarada no mueve nada).
+Pendiente: medición y optimización integral bajo throttling en F030. Desde F012 el `<img>` del hero ya llega prerenderizado en `dist/index.html`, eliminando la dependencia del arranque de React.
 
-Detalle que costó encontrar: Chromium evalúa el `media` de un **preload contra el `screen`**, no
-contra el viewport. Los proyectos móviles de Playwright heredaban `screen` de `Desktop Chrome`
-(1280×720), así que la suite veía dos descargas donde un teléfono real ve una. Se corrigió
-declarando `screen` explícito en `playwright.config.ts`; cualquier emulación móvil nueva tiene que
-hacer lo mismo o mide red falsa.
+### Trama LED nativa y cursor interactivo (F008 + F009 + F044 / D023)
 
-Pendiente: número objetivo de LCP bajo throttling (F030). Desde F012 el `<img>` del hero ya llega prerenderizado en `dist/index.html`, eliminando la dependencia del arranque de React.
-
-### Semitono (F008)
-
-La capa de halftone no cuesta red ni layout: la máscara es un SVG generado inline (`data:` URI,
-~1.5 kB en el HTML) y el patrón son dos `radial-gradient`. `tests/e2e/halftone.spec.ts` afirma que
-la visita sigue pidiendo **una sola** imagen del hero, que ningún request resuelve a `data:`, y que
-CLS sigue < 0.001 con el semitono puesto. El costo es pintura compuesta (`mix-blend-mode: multiply`
-sobre una capa absoluta), sin animación ni trabajo por frame.
-
-### Máscara de cursor (F009)
-
-El seguimiento en `src/lib/halftone-cursor.ts` no agrega dependencias, no genera requests nuevos ni
-provoca renders de React (verificado con `Profiler`: 1 solo render tras 40 `pointermove` + click).
-Las variables `--hero-cursor-*`, `--hero-trail-*` y `--hero-ripple-*` se escriben únicamente sobre
-las capas de semitono (sin cascada sobre el resto del documento). El `requestAnimationFrame` se
-detiene solo al converger o al salir del hero (`0` frames ociosos), y en reposo, touch o
-`prefers-reduced-motion` la capa interactiva queda en `display: none` y el semitono estático en su
-máscara única de F008 sin composición extra. CLS medido < 0.001.
+- **Costo cero en reposo:** la retícula LED dot-matrix (`7.0 px`) forma parte nativa de la imagen, por lo que no se renderiza ninguna capa oscura estática adicional (evita moiré y composición extra). En reposo, touch y `prefers-reduced-motion`, `.hero-cursor-chroma` y `.hero-cursor-field` quedan en `display: none`.
+- **Seguimiento eficiente con puntero fino:** `src/lib/halftone-cursor.ts` no agrega dependencias, no genera requests nuevos (la máscara SVG de protección del rostro va inline como `data:` URI sin requests de red) ni provoca renders de React (verificado con `Profiler`: 1 solo render tras 40 `pointermove` + click). Las variables `--hero-cursor-*`, `--hero-trail-*` y `--hero-ripple-*` se escriben solo sobre las capas interactivas del hero, el `requestAnimationFrame` se detiene solo al converger o al salir (`0` frames ociosos), y el CLS permanece `< 0.001`.
 
 ## SVG y animación
 

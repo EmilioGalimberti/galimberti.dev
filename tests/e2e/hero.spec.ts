@@ -129,8 +129,8 @@ test('el degradado no oscurece el rostro', async ({ page }) => {
     `el scrim cambia el rostro ${diff.toFixed(2)}/255 (${variant}, región ${clip.x},${clip.y} ${clip.width}x${clip.height})`,
   ).toBeLessThan(6)
 
-  // Y el grado monocromático (blanco y negro) conserva la luminosidad del rostro
-  // sin actuar como velo oscuro, mientras elimina la saturación cromática.
+  // El tratamiento monocromático conserva la luminosidad natural del rostro
+  // sin actuar como velo oscuro y mantiene la pieza en blanco y negro neutro.
   await page.addStyleTag({ content: '.hero-media { filter: none !important }' })
   const untreated = await stablePixels(page, clip)
   let luminanceDiff = 0
@@ -152,12 +152,12 @@ test('el degradado no oscurece el rostro', async ({ page }) => {
   const meanChroma = chroma / pixelCount
   expect(
     meanLumDiff,
-    `el grado B&N oscurece/altera la luminosidad del rostro ${meanLumDiff.toFixed(2)}/255 (${variant})`,
+    `el tratamiento oscurece/altera la luminosidad del rostro ${meanLumDiff.toFixed(2)}/255 (${variant})`,
   ).toBeLessThan(14)
   expect(
     meanChroma,
-    `la fotografía no está en blanco y negro (croma ${meanChroma.toFixed(2)}/255)`,
-  ).toBeLessThan(3)
+    `el tramado LED dot-matrix B&N debe quedar monocromático neutro (croma ${meanChroma.toFixed(2)}/255)`,
+  ).toBeLessThan(2)
 })
 
 test('el texto cumple AA contra los píxeles reales que tiene detrás', async ({ page }) => {

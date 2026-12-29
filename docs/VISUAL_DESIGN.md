@@ -143,15 +143,13 @@ Concentra contacto, no duplica navegación:
 
 ## Hero
 
-### Implementado en F007
+### Implementado en F007 y actualizado en F044 (D023)
 
-Fotografía de borde a borde en el primer viewport, con nombre y rol abajo y a la izquierda del
-encuadre pero **alineados hacia el sujeto** (D020). Composición y medidas en `HERO.md`.
+Ilustración LED dot-matrix blanco y negro (`2688×1512`, [D023](./decisions/D023-hero-led-dot-matrix.md)) de borde a borde en el primer viewport, con nombre y rol abajo a la izquierda **alineados hacia el sujeto** ([D020](./decisions/D020-hero-composition.md)). Composición, variantes y medidas en [HERO.md](./HERO.md).
 
 - Sección `min-h: calc(100dvh - var(--shell-header))`, contenido anclado abajo, `overflow-hidden`.
-  El header sigue en flujo: no hay `z-index` ni foto debajo de la marca.
-- Grado de la foto y scrim en `src/styles/hero.css` (D002: Tailwind para lo común, CSS propio para
-  el efecto). Sin color literal; todo sale de `tokens.css`.
+  El header sigue en flujo: no hay `z-index` ni imagen debajo de la marca ([D012](./decisions/D012-static-header.md)).
+- Grado monocromático neutro, fundidos hacia `--color-canvas` e interacción azul al puntero fino en `src/styles/hero.css` ([D002](./decisions/D002-styling.md)). Sin color literal; todo sale de `tokens.css`.
 - Nombre `text-display` (56 → 36 px) en `--color-ink`, rol en `--color-ink-muted`; el contraste se
   verifica sobre los píxeles reales detrás del texto, no sobre `--color-canvas`.
 - Un solo `<h1>` en la página (regla 2 de `ACCESSIBILITY.md`).

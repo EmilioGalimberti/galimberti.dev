@@ -17,7 +17,7 @@
  * - Descarta cualquier evento con `pointerType === 'touch'`, incluso en
  *   equipos híbridos con pantalla táctil y mouse.
  * - Al desmontar o al activarse `prefers-reduced-motion`, cancela el frame,
- *   remueve todos los listeners y devuelve las capas al estado estático F008.
+ *   remueve todos los listeners y devuelve las capas al estado en reposo (D023).
  */
 
 export const HERO_CURSOR_MEDIA =

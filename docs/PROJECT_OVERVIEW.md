@@ -77,13 +77,10 @@ Si una nota antigua externa contradice estos documentos, prevalece esta document
 
 ## Recurso del hero
 
-Original preservado en:
+- Master activo de alta resolución ([D023](./decisions/D023-hero-led-dot-matrix.md)): `assets/hero/led dot-matrix black and white.jpeg` (`2688×1512`).
+- Original histórico preservado intacto ([D014](./decisions/D014-hero-asset.md)): `assets/hero/hero-original.jpg` (`1600×1200`).
 
-```text
-assets/hero/hero-original.jpg
-```
-
-La optimización y generación de variantes pertenece a su feature; no editar ni sobrescribir el original.
+Las 21 variantes optimizadas se generan con `npm run images:hero` en `public/images/hero/`; ninguno de los dos archivos fuente debe editarse ni sobrescribirse.
 
 ## Documentos principales
 

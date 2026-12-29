@@ -2,13 +2,13 @@ import { heroSubjectBoxes } from '../data/hero'
 import { heroBuckets, heroObjectPosition, heroVariant, type HeroBucket } from './hero'
 
 /**
- * Halftone estático del hero (F008).
+ * Geometría del campo interactivo y máscara de protección del hero (F008 + F009 + F044, D023).
  *
- * Acá vive la **geometría** del patrón (pitch, radio del punto, hueco sobre el
- * rostro, banda tonal). El aspecto —opacidad, mezcla de color, el degradado de
- * textura— vive en `src/styles/hero.css`, y los test comparan las dos mitades:
- * el navegador lee estos números como variables CSS y `tests/unit/hero.test.ts`
- * verifica que la máscara generada coincida con las cajas medidas del original.
+ * Acá vive la **geometría** de la matriz reactiva al cursor (`fieldPitch`,
+ * `cursorRadius`, hueco sobre el rostro y máscara SVG). El aspecto —opacidad,
+ * mezcla de color y gradientes— vive en `src/styles/hero.css`, y los tests
+ * auditan que ambas mitades permanezcan sincronizadas con las cajas medidas del
+ * master activo `2688×1512`.
  *
  * Por qué una máscara SVG generada y no un degradado suelto: la cara vive en
  * coordenadas de la *fotografía*, no del elemento. Con `object-fit: cover` esa
@@ -20,78 +20,39 @@ import { heroBuckets, heroObjectPosition, heroVariant, type HeroBucket } from '.
  * Sin Canvas ni WebGL (D007): el output es un SVG inline como `data:` URI.
  */
 
-/** Geometría del lattice por bucket. */
+/** Geometría del campo interactivo por bucket. */
 export type HeroHalftoneGeometry = {
-  /** Lado de la celda del lattice estático (F008), en px CSS. */
-  pitch: number
-  /** Radio del punto estático (F008), en px CSS. */
-  radius: number
-  /** Lado de la celda del campo interactivo de puntos variables (F009), en px CSS. */
+  /** Lado de la celda de la matriz ortogonal reactiva al cursor, en px CSS. */
   fieldPitch: number
-  /** Radio de influencia del cursor sobre el campo de semitono (F009), en px CSS. */
+  /** Radio de influencia del cursor sobre la escena, en px CSS. */
   cursorRadius: number
-  /** Cuánto se expande el hueco sobre la caja medida del rostro. */
+  /** Cuánto se expande el hueco de protección sobre la caja medida del rostro. */
   faceGuard: number
-  /** Opacidad de la capa con puntero fino. */
-  opacity: number
-  /** Opacidad con puntero grueso: en pantallas chicas la trama aliasea más. */
-  opacityCoarse: number
 }
 
 /**
- * Pitch creciente con el tamaño de pantalla: en 320 px una retícula de 9 px da
- * ~35 puntos de ancho, que lee como trama fina; en desktop se abre para que el
- * patrón se perciba como semitono y no como textura de fondo.
+ * Pitch y radio crecientes con el tamaño de pantalla para la matriz ortogonal
+ * azul reactiva al cursor (`.hero-cursor-field` + `.hero-cursor-chroma`).
  */
 export const heroHalftone: Record<HeroBucket['id'], HeroHalftoneGeometry> = {
   phone: {
-    pitch: 7.5,
-    radius: 1.55,
-    fieldPitch: 12,
-    cursorRadius: 125,
-    faceGuard: 1.6,
-    opacity: 0.6,
-    opacityCoarse: 0.46,
+    fieldPitch: 8,
+    cursorRadius: 120,
+    faceGuard: 1.5,
   },
   tall: {
-    pitch: 9,
-    radius: 1.8,
-    fieldPitch: 14,
-    cursorRadius: 165,
-    faceGuard: 1.5,
-    opacity: 0.6,
-    opacityCoarse: 0.46,
+    fieldPitch: 9,
+    cursorRadius: 155,
+    faceGuard: 1.45,
   },
   wide: {
-    pitch: 10,
-    radius: 1.95,
-    fieldPitch: 16,
-    cursorRadius: 190,
-    faceGuard: 1.45,
-    opacity: 0.6,
-    opacityCoarse: 0.46,
+    fieldPitch: 10,
+    cursorRadius: 185,
+    faceGuard: 1.4,
   },
 }
 
-/**
- * Densidad del punto a lo largo del alto del recorte, en `y` normalizada.
- *
- * Los altos son los del original (0 = techo del recorte, 1 = piso). Sigue la
- * estructura de la foto: cielo y ciudad arriba (donde la tinta tiene sentido),
- * sillón y falda abajo (donde vive el nombre, y donde el semitono competiría con
- * la lectura). En el tramo del texto la densidad es 0 a propósito: la legibilidad
- * no depende de que el usuario no note el patrón.
- */
-export const heroHalftoneBand: ReadonlyArray<readonly [position: number, alpha: number]> = [
-  [0, 0.44],
-  [0.34, 0.5],
-  [0.52, 0.3],
-  [0.7, 0.09],
-  [0.84, 0],
-  [1, 0],
-]
-
-/** Desvío estándar de la plumas del hueco, como fracción del radio menor. */
+/** Desvío estándar de las plumas del hueco, como fracción del radio menor. */
 const holeFeather = 0.22
 
 /** El hueco sobre el rostro, en coordenadas del recorte. */
@@ -124,45 +85,12 @@ function round(value: number): number {
 }
 
 /**
- * Máscara del semitono para un bucket: SVG en coordenadas del recorte con la
- * banda tonal y el hueco del rostro. Se usa con `mask-size: cover` y la misma
- * `mask-position` que el `<img>`.
- */
-export function heroHalftoneMask(bucket: HeroBucket): string {
-  const reference = heroVariant(bucket.variants.at(-1)!, 'avif')
-  const { width, height } = { width: reference.crop.width, height: reference.crop.height }
-  const hole = heroHalftoneHole(bucket)
-  const stops = heroHalftoneBand
-    .map(
-      ([position, alpha]) =>
-        `<stop offset="${position}" stop-color="#fff" stop-opacity="${alpha}"/>`,
-    )
-    .join('')
-
-  const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
-    `<defs>` +
-    `<linearGradient id="band" x1="0" y1="0" x2="0" y2="1">${stops}</linearGradient>` +
-    `<filter id="feather" x="-40%" y="-40%" width="180%" height="180%">` +
-    `<feGaussianBlur stdDeviation="${hole.feather}"/></filter>` +
-    `<mask id="face" maskUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="${height}">` +
-    `<rect width="${width}" height="${height}" fill="#fff"/>` +
-    `<ellipse cx="${hole.cx}" cy="${hole.cy}" rx="${hole.rx}" ry="${hole.ry}" fill="#000" filter="url(#feather)"/>` +
-    `</mask>` +
-    `</defs>` +
-    `<rect width="${width}" height="${height}" fill="url(#band)" mask="url(#face)"/>` +
-    `</svg>`
-
-  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
-}
-
-/**
- * Máscara de protección de rostro y franja tipográfica para el campo
- * interactivo del cursor (F009). Permite que los puntos variables reaccionen
- * con igual intensidad en toda la escena (pared izquierda, ventana, cielo,
- * pared derecha y sillón), manteniendo el hueco emplumado sobre el rostro y
- * atenuando suavemente el borde inferior donde vive el título/rol para
- * garantizar contraste AA incluso con el cursor encima del texto.
+ * Máscara de protección de rostro y franja tipográfica para las capas
+ * interactivas del cursor (F009 + F044). Permite que el efecto azul reaccione
+ * en toda la escena (pared izquierda, ventana, cielo, pared derecha y sillón),
+ * manteniendo el hueco emplumado sobre el rostro y atenuando suavemente el
+ * borde inferior donde vive el título/rol para garantizar contraste AA incluso
+ * con el cursor encima del texto.
  */
 export function heroCursorFaceMask(bucket: HeroBucket): string {
   const reference = heroVariant(bucket.variants.at(-1)!, 'avif')

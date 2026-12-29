@@ -15,6 +15,8 @@ La experiencia es 2D; estas opciones reducen peso, consumo y complejidad.
 Canvas solo se evalúa en una feature posterior explícita si la aproximación no alcanza. GSAP se
 reserva para secuencias; CSS resuelve microinteracciones.
 
-→ Confirmado en F008: el semitono del hero salió completo con CSS/SVG —dos subretículas de
-`radial-gradient` más una máscara SVG generada por `src/lib/halftone.ts`, aplicada como `data:`
-URI—. No hizo falta Canvas ni WebGL, y no se sumó ninguna dependencia.
+→ Confirmado en F008/F009 y actualizado en F044 ([D023](./D023-hero-led-dot-matrix.md)): el hero
+usa la trama LED dot-matrix nativa en el master B&N `2688×1512` (sin doble trama oscura en reposo)
+y resuelve la interacción azul al cursor únicamente con CSS/SVG (`.hero-cursor-chroma`,
+`.hero-cursor-field` y máscara SVG `heroCursorFaceMask` como `data:` URI), sin Canvas, sin WebGL y
+sin dependencias adicionales.
