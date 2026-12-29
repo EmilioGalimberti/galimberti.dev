@@ -156,7 +156,7 @@ test('el degradado no oscurece el rostro', async ({ page }) => {
   ).toBeLessThan(14)
   expect(
     meanChroma,
-    `el mosaico pixel-art B&N debe quedar monocromático neutro (croma ${meanChroma.toFixed(2)}/255)`,
+    `el tramado LED dot-matrix B&N debe quedar monocromático neutro (croma ${meanChroma.toFixed(2)}/255)`,
   ).toBeLessThan(2)
 })
 

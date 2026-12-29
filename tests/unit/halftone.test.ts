@@ -20,8 +20,8 @@ const css = readFileSync(path.join(root, 'src/styles/hero.css'), 'utf8')
 /**
  * Geometría del campo interactivo y máscaras de protección del hero (F008 + F044, D023).
  *
- * La pieza definitiva del hero incorpora su propia trama pixel-art en mosaico
- * B&N en el master 2688×1512, por lo que en reposo no se superpone una segunda
+ * La pieza definitiva del hero incorpora su propia trama LED dot-matrix B&N
+ * en el master 2688×1512, por lo que en reposo no se superpone una segunda
  * retícula oscura (evita moiré). Acá se verifica que la geometría del campo
  * interactivo, el hueco de protección del rostro y las máscaras SVG sigan
  * sincronizados con las cajas medidas del master y las reglas de `hero.css`.
@@ -138,7 +138,7 @@ describe('hero.css pinta la matriz ortogonal sin colores literales ni animacione
     }
   })
 
-  it('usa variables de geometría y matriz ortogonal cuadrada alineada al mosaico', () => {
+  it('usa variables de geometría y matriz ortogonal cuadrada alineada al LED dot-matrix', () => {
     expect(css).toContain('var(--hero-field-pitch)')
     expect(css).toContain('var(--hero-cursor-face-mask)')
     expect(css).toContain('var(--hero-halftone-mask-position)')

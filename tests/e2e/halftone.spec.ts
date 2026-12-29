@@ -18,15 +18,15 @@ import { heroCoveredFraction, heroVariantBySrc } from '../../src/lib/hero'
 import { contrastRatio } from '../../src/lib/contrast'
 
 /**
- * Patrón pixel-art en mosaico del hero (F008 + F044, D023) contra `dist/`.
+ * Patrón LED dot-matrix del hero (F008 + F044, D023) contra `dist/`.
  *
- * Con el master pixel-art B&N 2688×1512, el tramado en mosaico forma parte
+ * Con el master LED dot-matrix B&N 2688×1512, el tramado de puntos forma parte
  * nativa de la ilustración (sin doble trama oscura en `multiply` que genere
  * moiré). Acá se verifica sobre píxeles reales:
  *
  * 1. La escena exhibe el tramado periódico nativo proyectado desde el master
- *    (período de mosaico ~9.5 px, medido por fila para no cancelar la fase del
- *    tablero de ajedrez), con pico espectral claro y sin capas extra en reposo.
+ *    (retícula ortogonal exacta de 7.0 px, 384×216 puntos), con pico espectral
+ *    claro y sin capas extra en reposo.
  * 2. Cero `<canvas>` en el DOM y cero WebGL en el bundle.
  * 3. Contraste AA ≥ 4.5:1 del nombre y rol en todos los viewports.
  * 4. Composición idéntica y sin animaciones en reposo ni bajo `prefers-reduced-motion`.
@@ -35,8 +35,8 @@ import { contrastRatio } from '../../src/lib/contrast'
 
 const root = path.resolve(import.meta.dirname, '../..')
 
-/** Período nativo medido del mosaico pixel-art (ciclo 2×2) en el master 2688×1512. */
-const MASTER_MOSAIC_PITCH_PX = 9.5
+/** Período nativo medido de la retícula LED dot-matrix (384×216) en el master 2688×1512. */
+const MASTER_LED_PITCH_PX = 7.0
 
 function clipFrom(rect: Rect): Rect {
   return {
@@ -107,8 +107,8 @@ function rowSpectrumPeak(
   }
 }
 
-/** Franja del cielo/pared con mosaico y pitch proyectado en píxeles CSS del viewport. */
-async function mosaicTextureRegion(page: Page): Promise<{ clip: Rect; expectedPitch: number }> {
+/** Franja del cielo/pared con trama LED y pitch proyectado en píxeles CSS del viewport. */
+async function ledMatrixRegion(page: Page): Promise<{ clip: Rect; expectedPitch: number }> {
   const viewport = page.viewportSize()
   if (!viewport) throw new Error('el proyecto no define viewport')
   const image = await page.locator('.hero-media').boundingBox()
@@ -122,11 +122,11 @@ async function mosaicTextureRegion(page: Page): Promise<{ clip: Rect; expectedPi
 
   const scale = Math.max(image.width / variant.width, image.height / variant.height)
   const masterToCss = (variant.width / variant.crop.width) * scale
-  const expectedPitch = MASTER_MOSAIC_PITCH_PX * masterToCss
+  const expectedPitch = MASTER_LED_PITCH_PX * masterToCss
 
   const bucket = bucketFor(viewport.width, viewport.height)
-  // En wide la pared derecha tiene mosaico continuo y uniforme (x 84%..96%);
-  // en tall/phone el borde derecho del cuadro o las nubes de la ventana (x 8%..56%).
+  // En wide la pared derecha tiene retícula LED continua y uniforme (x 84%..96%);
+  // en tall/phone las nubes de la ventana superior (x 8%..56%).
   const xStart = bucket.id === 'wide' ? viewport.width * 0.84 : viewport.width * 0.08
   const width = bucket.id === 'wide' ? viewport.width * 0.12 : viewport.width * 0.48
   const yStart =
@@ -145,7 +145,7 @@ async function mosaicTextureRegion(page: Page): Promise<{ clip: Rect; expectedPi
   return { clip: clipFrom(region), expectedPitch }
 }
 
-test('en reposo no se superponen capas interactivas y la escena exhibe el mosaico pixel-art nativo', async ({
+test('en reposo no se superponen capas interactivas y la escena exhibe la retícula LED dot-matrix nativa', async ({
   page,
 }) => {
   await page.goto('/')
@@ -162,30 +162,28 @@ test('en reposo no se superponen capas interactivas y la escena exhibe el mosaic
   )
   expect(visibleCursorLayers).toBe(0)
 
-  const { clip, expectedPitch } = await mosaicTextureRegion(page)
-  expect(clip.width * clip.height, 'la franja del mosaico quedó fuera de pantalla').toBeGreaterThan(
-    2_000,
-  )
+  const { clip, expectedPitch } = await ledMatrixRegion(page)
+  expect(clip.width * clip.height, 'la franja LED quedó fuera de pantalla').toBeGreaterThan(2_000)
 
   const data = await stablePixels(page, clip)
   const peak = rowSpectrumPeak(
     data,
     clip.width,
     clip.height,
-    Math.max(2, expectedPitch - 2),
-    expectedPitch + 2.5,
+    Math.max(2, expectedPitch - 1.5),
+    Math.min(expectedPitch + 2, expectedPitch * 1.6),
   )
   expect(
     Math.abs(peak.period - expectedPitch),
-    `pico del mosaico en ${peak.period}px, esperado ~${expectedPitch.toFixed(2)}px`,
-  ).toBeLessThanOrEqual(1.25)
+    `pico de la retícula LED en ${peak.period}px, esperado ~${expectedPitch.toFixed(2)}px`,
+  ).toBeLessThanOrEqual(1.0)
   expect(
     peak.amplitude,
-    `el mosaico pixel-art no presenta un pico periódico claro: ${JSON.stringify(peak)}`,
-  ).toBeGreaterThan(Math.max(4, peak.baseline * 2.5))
+    `la retícula LED dot-matrix no presenta un pico periódico claro: ${JSON.stringify(peak)}`,
+  ).toBeGreaterThan(Math.max(3, peak.baseline * 2.5))
 })
 
-test('nombre y rol mantienen contraste AA ≥ 4.5:1 sobre el hero pixel-art B&N', async ({
+test('nombre y rol mantienen contraste AA ≥ 4.5:1 sobre el hero LED dot-matrix B&N', async ({
   page,
 }) => {
   await page.goto('/')
@@ -261,7 +259,7 @@ test('reduced motion mantiene la misma composición estática sin animaciones', 
   expect(after).toEqual(before)
 })
 
-test('el hero pixel-art no agrega requests extra ni mueve el layout', async ({ page }) => {
+test('el hero LED dot-matrix no agrega requests extra ni mueve el layout', async ({ page }) => {
   const heroRequests: string[] = []
   const dataRequests: string[] = []
   page.on('request', (request) => {
