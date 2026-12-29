@@ -74,6 +74,13 @@ Validaciones:
 - Sin resúmenes que repitan solamente el título.
 - Las posiciones iniciales pueden ser manuales; un layout automático no es requisito.
 
+### Implementado en F015
+
+- **Esquema e integridad (`src/lib/tree-schema.ts`):** `treeDatasetSchema`, `treeNodeDefinitionSchema`, `treeViewBoxSchema` y `validateTreeData()` / `resolveTreeData()` validan el contrato `TreeNode` (`id`, `title`, `summary`, `slug`, `section`, `position`, más `href` canónico vía `paths.article(slug)`, `order` e `isPlaceholder`), unicidad de `id`, `slug` y coordenadas exactas, pertenencia al `viewBox`, existencia y publicación (`published: true`) de cada artículo destino, coincidencia de sección nodo ↔ artículo, ausencia de artículos publicados huérfanos y resúmenes distintos del título.
+- **Fuente única de estructura (`src/data/tree.ts`):** define `TREE_VIEWBOX` (`0 0 1000 900`) y los 10 nodos del prototipo (`raiz=3`, `tronco=4`, `fruto=3`) sin duplicar el texto editorial de los MDX; `title`, `summary` e `isPlaceholder` se resuelven desde cada artículo y admiten overrides validados solo si se necesitan.
+- **Loader compartido (`src/lib/tree.ts`):** `getTree()`, `getTreeNodes()`, `getTreeSections()`, `getTreeNodesBySection()`, `getTreeNodeById()` y `getTreeNodeBySlug()` exponen los mismos objetos `TreeNode` y grupos ordenados (`raiz` → `tronco` → `fruto`) con metadatos de `prototypeHomeContent.bands`, listos para ser consumidos tanto por el árbol SVG desktop (F016/F017) como por la lista mobile equivalente (F018).
+- **Validación en CLI y build (`scripts/validate-content.mjs`, `vite.config.ts`):** `npm run validate:content` y `npm run build` validan conjuntamente artículos MDX y relaciones del árbol; el CLI acepta `--tree <ruta>` para validar fixtures alternativos en pruebas.
+
 ## Datos de contacto
 
 Centralizar GitHub, LinkedIn, email y CV en configuración. Los valores desconocidos se omiten o quedan explícitamente pendientes; nunca se rellenan con URLs que parezcan reales.

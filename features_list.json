@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "galimberti.dev",
   "updatedAt": "2026-12-29",
-  "currentFeatureId": null,
+  "currentFeatureId": "F015",
   "policy": {
     "userSelectsFeature": true,
     "oneFeatureAtATime": true,
@@ -348,7 +348,7 @@
       "title": "Datos e integridad del árbol",
       "phase": "tree",
       "mvp": true,
-      "status": "pending",
+      "status": "review",
       "dependsOn": ["F010", "F011"],
       "description": "Modelar nodos, secciones, posiciones y relaciones con artículos mediante una única fuente de datos validada.",
       "acceptanceCriteria": [
