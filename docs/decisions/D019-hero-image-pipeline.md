@@ -46,3 +46,9 @@ instancia por breakpoint, y sin él F007 tendría que especializar la variante d
   cambia `VARIANTS` y regenera.
 - Las variantes viven en `public/`, así que Cloudflare las sirve como assets estáticos con su
   Content-Type (verificado en el build local; el `wrangler dev` de F031 sirve `dist/` sin transformar).
+- **Actualización en F044 ([D023](./D023-hero-led-dot-matrix.md)):** se conserva exactamente esta
+  arquitectura de pipeline con `sharp` y variantes commiteadas, cambiando la fuente activa a
+  `assets/hero/led dot-matrix black and white.jpeg` (`2688×1512`), ampliando el ladder a **7
+  variantes** (se suma `hero-desktop-1920` `1920×1080`, eliminando el techo de 1600 px) normalizadas
+  con `.grayscale()` (`AVIF q48`, `WebP q60`, `JPEG q82`) y manteniendo intacto y verificado por
+  SHA-256 tanto el master activo como `assets/hero/hero-original.jpg`.

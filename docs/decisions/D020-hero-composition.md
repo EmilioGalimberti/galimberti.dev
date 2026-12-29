@@ -51,5 +51,9 @@ velo opaco sobre su cara, que es exactamente lo que `HERO.md` prohíbe.
   (`npm run images:hero`); la geometría del texto se revalida sola porque deriva
   de esos números.
 - Una foto futura con el sujeto a la izquierda permitiría invertir la columna sin
-  tocar el resto del sistema: la decisión es sobre esta imagen (D014), no sobre
+  tocar el resto del sistema: la decisión es sobre esta composición de retrato, no sobre
   un layout universal.
+- **Actualización en F044 ([D023](./D023-hero-led-dot-matrix.md)):** esta composición full-bleed
+  (columna izquierda alineada hacia el sujeto, ancla `bottom` en teléfonos y alto
+  `100dvh - --shell-header`) se conserva íntegra sobre el nuevo master B&N `2688×1512` con sus
+  cajas medidas (`rostro [1625, 570, 1865, 915]`).
