@@ -348,7 +348,7 @@
       "title": "Datos e integridad del árbol",
       "phase": "tree",
       "mvp": true,
-      "status": "pending",
+      "status": "done",
       "dependsOn": ["F010", "F011"],
       "description": "Modelar nodos, secciones, posiciones y relaciones con artículos mediante una única fuente de datos validada.",
       "acceptanceCriteria": [
@@ -362,7 +362,11 @@
         "npm run validate:content pasa con el fixture del árbol."
       ],
       "docs": ["docs/CONTENT.md", "docs/TREE.md", "docs/decisions/D005-svg-tree.md"],
-      "approval": null
+      "approval": {
+        "by": "user",
+        "date": "2026-12-19",
+        "confirmation": "F015 aprobada"
+      }
     },
     {
       "id": "F016",

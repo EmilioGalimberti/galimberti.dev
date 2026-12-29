@@ -35,7 +35,8 @@ function isValidIsoCalendarDate(value: string): boolean {
   )
 }
 
-function normalizeComparisonText(value: string): string {
+/** Normaliza texto para comparar duplicación exacta ignorando tildes, puntuación y mayúsculas. */
+export function normalizeComparisonText(value: string): string {
   return value
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')

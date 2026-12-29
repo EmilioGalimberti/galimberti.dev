@@ -2,12 +2,17 @@
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parse as parseYaml } from 'yaml'
+import { treeDataset as defaultTreeDataset } from '../src/data/tree.ts'
 import {
   formatContentIssues,
   validateArticleCollection,
 } from '../src/lib/content-schema.ts'
+import {
+  articleFrontmatterToTreeReference,
+  validateTreeData,
+} from '../src/lib/tree-schema.ts'
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(scriptDir, '..')
@@ -146,21 +151,136 @@ export function validateArticlesDirectory({
   }
 }
 
+/**
+ * Carga un dataset del árbol desde un archivo `.json` o módulo `.ts`/`.js`/`.mjs`
+ * para validar fixtures externos desde el CLI.
+ */
+async function loadTreeDatasetFile(treePath, baseDir = rootDir) {
+  const relativePath = path.relative(baseDir, treePath).replace(/\\/g, '/')
+  const sourcePath = relativePath.startsWith('..') ? path.basename(treePath) : relativePath
+
+  if (!existsSync(treePath)) {
+    return {
+      dataset: null,
+      sourcePath,
+      issues: [
+        {
+          source: sourcePath,
+          field: 'tree',
+          message: 'No existe el archivo de datos del árbol indicado.',
+        },
+      ],
+    }
+  }
+
+  try {
+    if (treePath.endsWith('.json')) {
+      const raw = readFileSync(treePath, 'utf8')
+      return { dataset: JSON.parse(raw), sourcePath, issues: [] }
+    }
+
+    const mod = await import(`${pathToFileURL(treePath).href}?t=${Date.now()}`)
+    const dataset = mod.treeDataset ?? mod.default
+    return { dataset, sourcePath, issues: [] }
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error)
+    return {
+      dataset: null,
+      sourcePath,
+      issues: [
+        {
+          source: sourcePath,
+          field: 'tree',
+          message: `No se pudo leer el archivo del árbol: ${detail}`,
+        },
+      ],
+    }
+  }
+}
+
+/**
+ * Valida artículos MDX y, cuando corresponde, la integridad del árbol frente a
+ * esos artículos (`src/data/tree.ts` o `--tree <ruta>`).
+ */
+export async function validateContentProject({
+  articlesDir = path.join(rootDir, 'src/content/articles'),
+  publicDir = path.join(rootDir, 'public'),
+  baseDir = rootDir,
+  treePath = null,
+  includeTree = true,
+  requireAllSections = false,
+} = {}) {
+  const articleResult = validateArticlesDirectory({ articlesDir, publicDir, baseDir })
+
+  if (!includeTree) {
+    return {
+      articles: articleResult.articles,
+      tree: null,
+      issues: articleResult.issues,
+    }
+  }
+
+  let rawTreeDataset = defaultTreeDataset
+  let treeSourcePath = 'src/data/tree.ts'
+
+  if (treePath !== null) {
+    const loaded = await loadTreeDatasetFile(treePath, baseDir)
+    if (loaded.issues.length > 0) {
+      return {
+        articles: articleResult.articles,
+        tree: null,
+        issues: [...articleResult.issues, ...loaded.issues],
+      }
+    }
+    rawTreeDataset = loaded.dataset
+    treeSourcePath = loaded.sourcePath
+  }
+
+  const articleRefs = articleResult.articles.map((item) =>
+    articleFrontmatterToTreeReference(item.frontmatter, item.sourcePath),
+  )
+
+  const treeResult = validateTreeData(rawTreeDataset, articleRefs, {
+    sourcePath: treeSourcePath,
+    requireAllPublishedArticlesLinked: true,
+    requireAllSections,
+    skipArticleRelationChecks: articleResult.issues.length > 0,
+  })
+
+  return {
+    articles: articleResult.articles,
+    tree: treeResult.tree,
+    issues: [...articleResult.issues, ...treeResult.issues],
+  }
+}
+
 function parseCliArgs(argv) {
   let articlesDir = path.join(rootDir, 'src/content/articles')
   let publicDir = path.join(rootDir, 'public')
+  let treePath = null
+  let hasCustomDir = false
+  let disableTree = false
 
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === '--dir' && argv[i + 1]) {
       articlesDir = path.resolve(argv[i + 1])
+      hasCustomDir = true
       i += 1
     } else if (argv[i] === '--public-dir' && argv[i + 1]) {
       publicDir = path.resolve(argv[i + 1])
       i += 1
+    } else if (argv[i] === '--tree' && argv[i + 1]) {
+      treePath = path.resolve(argv[i + 1])
+      i += 1
+    } else if (argv[i] === '--no-tree') {
+      disableTree = true
     }
   }
 
-  return { articlesDir, publicDir }
+  const includeTree = disableTree ? false : treePath !== null ? true : !hasCustomDir
+  const requireAllSections = !hasCustomDir && treePath === null
+
+  return { articlesDir, publicDir, treePath, includeTree, requireAllSections }
 }
 
 const isDirectRun =
@@ -168,8 +288,16 @@ const isDirectRun =
   path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))
 
 if (isDirectRun) {
-  const { articlesDir, publicDir } = parseCliArgs(process.argv.slice(2))
-  const { articles, issues } = validateArticlesDirectory({ articlesDir, publicDir })
+  const { articlesDir, publicDir, treePath, includeTree, requireAllSections } = parseCliArgs(
+    process.argv.slice(2),
+  )
+  const { articles, tree, issues } = await validateContentProject({
+    articlesDir,
+    publicDir,
+    treePath,
+    includeTree,
+    requireAllSections,
+  })
 
   if (issues.length > 0) {
     console.error(formatContentIssues(issues))
@@ -184,7 +312,18 @@ if (isDirectRun) {
     fruto: articles.filter((item) => item.frontmatter.section === 'fruto').length,
   }
 
-  console.log(
-    `validate:content OK: ${articles.length} artículos (${published} publicados, ${placeholders} placeholders; raiz=${counts.raiz}, tronco=${counts.tronco}, fruto=${counts.fruto}).`,
-  )
+  const articleSummary = `${articles.length} artículos (${published} publicados, ${placeholders} placeholders; raiz=${counts.raiz}, tronco=${counts.tronco}, fruto=${counts.fruto})`
+
+  if (tree) {
+    const nodeCounts = {
+      raiz: tree.nodes.filter((node) => node.section === 'raiz').length,
+      tronco: tree.nodes.filter((node) => node.section === 'tronco').length,
+      fruto: tree.nodes.filter((node) => node.section === 'fruto').length,
+    }
+    console.log(
+      `validate:content OK: ${articleSummary}; árbol: ${tree.nodes.length} nodos (raiz=${nodeCounts.raiz}, tronco=${nodeCounts.tronco}, fruto=${nodeCounts.fruto}, viewBox ${tree.viewBoxAttr}).`,
+    )
+  } else {
+    console.log(`validate:content OK: ${articleSummary}.`)
+  }
 }
