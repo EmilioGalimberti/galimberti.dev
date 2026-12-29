@@ -7,6 +7,7 @@ import remarkFrontmatter from 'remark-frontmatter'
 import remarkMdxFrontmatter from 'remark-mdx-frontmatter'
 import { defineConfig, type Plugin } from 'vite'
 import { parse as parseYaml } from 'yaml'
+import { treeDataset } from './src/data/tree.ts'
 import {
   ContentValidationError,
   validateArticleCollection,
@@ -14,12 +15,13 @@ import {
   type ContentValidationIssue,
 } from './src/lib/content-schema.ts'
 import { rehypeAsciiHeadingIds } from './src/lib/rehype-heading-ids.ts'
+import { articleFrontmatterToTreeReference, validateTreeData } from './src/lib/tree-schema.ts'
 
 const ARTICLES_DIR = path.resolve(import.meta.dirname, 'src/content/articles')
 const PUBLIC_DIR = path.resolve(import.meta.dirname, 'public')
 const DIST_DIR = path.resolve(import.meta.dirname, 'dist')
 
-function readAndValidateArticlesOnDisk(): void {
+function readAndValidateContentOnDisk(): void {
   if (!existsSync(ARTICLES_DIR)) return
 
   const files = readdirSync(ARTICLES_DIR)
@@ -66,25 +68,37 @@ function readAndValidateArticlesOnDisk(): void {
       existsSync(path.join(PUBLIC_DIR, assetPublicPath.replace(/^\/+/, ''))),
   })
 
-  const allIssues = [...issues, ...result.issues]
+  const articleIssues = [...issues, ...result.issues]
+  const articleRefs = result.articles.map((item) =>
+    articleFrontmatterToTreeReference(item.frontmatter, item.sourcePath),
+  )
+  const treeResult = validateTreeData(treeDataset, articleRefs, {
+    sourcePath: 'src/data/tree.ts',
+    requireAllPublishedArticlesLinked: true,
+    requireAllSections: true,
+    skipArticleRelationChecks: articleIssues.length > 0,
+  })
+
+  const allIssues = [...articleIssues, ...treeResult.issues]
   if (allIssues.length > 0) {
     throw new ContentValidationError(allIssues)
   }
 }
 
 /**
- * Valida todos los artículos MDX al iniciar el build y cuando cambian en dev,
- * usando el mismo esquema único de `src/lib/content-schema.ts`.
+ * Valida todos los artículos MDX y la integridad referencial del árbol al
+ * iniciar el build y cuando cambian artículos en dev, usando los esquemas
+ * canónicos de `src/lib/content-schema.ts` y `src/lib/tree-schema.ts`.
  */
 function contentValidationPlugin(): Plugin {
   return {
     name: 'galimberti-content-validation',
     buildStart() {
-      readAndValidateArticlesOnDisk()
+      readAndValidateContentOnDisk()
     },
     handleHotUpdate({ file }) {
       if (path.resolve(file).startsWith(ARTICLES_DIR) && file.endsWith('.mdx')) {
-        readAndValidateArticlesOnDisk()
+        readAndValidateContentOnDisk()
       }
     },
     configurePreviewServer(server) {
