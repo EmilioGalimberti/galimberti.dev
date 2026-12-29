@@ -40,7 +40,7 @@ menos que WebP y WebP menos que JPEG, están en `tests/unit/hero-assets.test.ts`
 decodificación en el navegador, en `tests/e2e/hero-assets.spec.ts`.
 
 Falta en su feature: `fetchpriority="high"` / `preload` y la medición de LCP real del hero (F007 y
-F030), lazy loading de las imágenes laterales de artículos (F014, F024).
+F030), además de la optimización de medios en artículos (F024, F030).
 
 ### Hero conectado (F007)
 
