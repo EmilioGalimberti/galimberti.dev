@@ -44,6 +44,7 @@ ${body}`
 function runValidatorInSandbox(
   files: Record<string, string>,
   publicFiles: Record<string, string> = {},
+  treeJson?: unknown,
 ): { status: number | null; output: string } {
   const dir = mkdtempSync(path.join(tmpdir(), 'galimberti-content-'))
   sandboxes.push(dir)
@@ -62,11 +63,14 @@ function runValidatorInSandbox(
     writeFileSync(fullPath, content, 'utf8')
   }
 
-  const result = spawnSync(
-    process.execPath,
-    [validatorPath, '--dir', articlesDir, '--public-dir', publicDir],
-    { encoding: 'utf8' },
-  )
+  const args = [validatorPath, '--dir', articlesDir, '--public-dir', publicDir]
+  if (treeJson !== undefined) {
+    const treePath = path.join(dir, 'tree.json')
+    writeFileSync(treePath, JSON.stringify(treeJson, null, 2), 'utf8')
+    args.push('--tree', treePath)
+  }
+
+  const result = spawnSync(process.execPath, args, { encoding: 'utf8' })
 
   return {
     status: result.status,
@@ -81,12 +85,14 @@ afterAll(() => {
 })
 
 describe('validador CLI de contenido (npm run validate:content)', () => {
-  it('valida los artículos reales del repositorio sin errores', () => {
+  it('valida los artículos reales y el fixture del árbol del repositorio sin errores', () => {
     const result = spawnSync(process.execPath, [validatorPath], { encoding: 'utf8' })
     const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
 
     expect(result.status).toBe(0)
     expect(output).toContain('validate:content OK: 10 artículos')
+    expect(output).toContain('árbol: 10 nodos')
+    expect(output).toContain('viewBox 0 0 1000 900')
   })
 
   it('acepta un artículo válido en sandbox y verifica assets existentes en public/', () => {
@@ -132,5 +138,60 @@ describe('validador CLI de contenido (npm run validate:content)', () => {
 
     expect(status).toBe(1)
     expect(output).toContain('YAML inválido en frontmatter')
+  })
+
+  it('valida un fixture de árbol coherente con los artículos mediante --tree', () => {
+    const { status, output } = runValidatorInSandbox(
+      { 'articulo-valido-demo.mdx': validArticleMdx({ slug: 'articulo-valido-demo' }) },
+      {},
+      {
+        viewBox: { minX: 0, minY: 0, width: 1000, height: 900 },
+        nodes: [
+          {
+            id: 'raiz-demo',
+            slug: 'articulo-valido-demo',
+            section: 'raiz',
+            position: { x: 300, y: 740 },
+          },
+        ],
+      },
+    )
+
+    expect(status).toBe(0)
+    expect(output).toContain('validate:content OK: 1 artículos')
+    expect(output).toContain('árbol: 1 nodos')
+  })
+
+  it('falla si el fixture del árbol tiene destinos inexistentes, duplicados, huérfanos o coordenadas fuera del viewBox', () => {
+    const { status, output } = runValidatorInSandbox(
+      {
+        'articulo-valido-demo.mdx': validArticleMdx({ slug: 'articulo-valido-demo' }),
+        'articulo-huerfano.mdx': validArticleMdx({ slug: 'articulo-huerfano' }),
+      },
+      {},
+      {
+        viewBox: { minX: 0, minY: 0, width: 1000, height: 900 },
+        nodes: [
+          {
+            id: 'nodo-repetido',
+            slug: 'articulo-valido-demo',
+            section: 'raiz',
+            position: { x: -50, y: 740 },
+          },
+          {
+            id: 'nodo-repetido',
+            slug: 'destino-inexistente',
+            section: 'raiz',
+            position: { x: 300, y: 950 },
+          },
+        ],
+      },
+    )
+
+    expect(status).toBe(1)
+    expect(output).toContain('id duplicado')
+    expect(output).toContain('fuera del viewBox')
+    expect(output).toContain('artículo inexistente')
+    expect(output).toContain('es huérfano')
   })
 })
