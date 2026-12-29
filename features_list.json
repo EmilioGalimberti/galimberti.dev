@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "galimberti.dev",
   "updatedAt": "2026-12-29",
-  "currentFeatureId": "F044",
+  "currentFeatureId": null,
   "policy": {
     "userSelectsFeature": true,
     "oneFeatureAtATime": true,
@@ -970,7 +970,7 @@
       "title": "Hero con asset LED dot-matrix B&N de alta resolución y cursor azul",
       "phase": "experience",
       "mvp": true,
-      "status": "review",
+      "status": "done",
       "dependsOn": ["F005", "F007", "F008", "F009"],
       "description": "Actualizar el hero con la pieza LED dot-matrix blanco y negro de alta resolución (2688×1512) hasta Full HD 1920×1080 en proporciones full-bleed integradas al fondo carbón y colorización azul reactiva al cursor sin doble trama.",
       "acceptanceCriteria": [
@@ -984,7 +984,11 @@
         "Se inspeccionan capturas reales en 1920px, 1440px (reposo y cursor), 1024px, 768px, 390px y 320px."
       ],
       "docs": ["docs/HERO.md", "docs/decisions/D023-hero-led-dot-matrix.md"],
-      "approval": null
+      "approval": {
+        "by": "user",
+        "date": "2026-12-29",
+        "confirmation": "F044 aprobada como done; se deja por ahora en blanco y negro para avanzar con el resto, pero más adelante se debe rever si dejarla en blanco y negro o pasarla a color porque en color le daba más vida."
+      }
     }
   ]
 }
