@@ -9,9 +9,7 @@ import {
   heroCursorFaceMask,
   heroHalftone,
   heroHalftoneAnchor,
-  heroHalftoneBand,
   heroHalftoneHole,
-  heroHalftoneMask,
 } from '../../src/lib/halftone'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
@@ -34,24 +32,17 @@ function decode(uri: string): string {
 }
 
 describe('geometría del campo interactivo (F008 + F044)', () => {
-  it('existe para los tres buckets con pitch creciente y radio consistente', () => {
+  it('existe para los tres buckets con pitch y radio crecientes y guardia de rostro', () => {
     for (const bucket of heroBuckets) {
-      const { pitch, radius, fieldPitch } = heroHalftone[bucket.id]
-      expect(pitch).toBeGreaterThan(0)
+      const { fieldPitch, cursorRadius, faceGuard } = heroHalftone[bucket.id]
       expect(fieldPitch).toBeGreaterThanOrEqual(8)
-      expect(radius * 2).toBeLessThan(pitch / Math.SQRT2)
+      expect(cursorRadius).toBeGreaterThanOrEqual(120)
+      expect(faceGuard).toBeGreaterThan(1)
     }
     expect(heroHalftone.phone.fieldPitch).toBeLessThan(heroHalftone.tall.fieldPitch)
     expect(heroHalftone.tall.fieldPitch).toBeLessThan(heroHalftone.wide.fieldPitch)
-  })
-
-  it('la banda tonal deja libre de tinta la franja inferior del texto', () => {
-    expect(heroHalftoneBand[0]?.[0]).toBe(0)
-    expect(heroHalftoneBand.at(-1)?.[0]).toBe(1)
-
-    const lower = heroHalftoneBand.filter(([position]) => position >= 0.8)
-    expect(lower.length).toBeGreaterThan(0)
-    for (const [, alpha] of lower) expect(alpha).toBe(0)
+    expect(heroHalftone.phone.cursorRadius).toBeLessThan(heroHalftone.tall.cursorRadius)
+    expect(heroHalftone.tall.cursorRadius).toBeLessThan(heroHalftone.wide.cursorRadius)
   })
 })
 
@@ -84,25 +75,21 @@ describe('hueco sobre el rostro', () => {
   })
 })
 
-describe('máscaras SVG generadas', () => {
+describe('máscara SVG generada para el cursor', () => {
   const faceMaskUri = heroCursorFaceMask(heroBuckets[2]!)
   const faceMaskSvg = decode(faceMaskUri)
-  const halftoneSvg = decode(heroHalftoneMask(heroBuckets[2]!))
 
-  it('son URI-seguras: sin `#`, `<` o comillas sin escapar', () => {
-    for (const uri of [faceMaskUri, heroHalftoneMask(heroBuckets[2]!)]) {
-      expect(uri.match(/#/g)).toBeNull()
-      expect(uri).not.toContain('<')
-      expect(uri).not.toContain('data:image/svg+xml,data:')
-    }
+  it('es URI-segura: sin `#`, `<` o comillas sin escapar', () => {
+    expect(faceMaskUri.match(/#/g)).toBeNull()
+    expect(faceMaskUri).not.toContain('<')
+    expect(faceMaskUri).not.toContain('data:image/svg+xml,data:')
   })
 
-  it('declaran el viewBox del recorte del master, no el del elemento', () => {
+  it('declara el viewBox del recorte del master, no el del elemento', () => {
     const crop = heroVariant('hero-desktop-1920', 'avif').crop
     expect(faceMaskSvg).toContain(`viewBox="0 0 ${crop.width} ${crop.height}"`)
     expect(faceMaskSvg).toContain(`width="${crop.width}"`)
     expect(faceMaskSvg).toContain(`height="${crop.height}"`)
-    expect(halftoneSvg).toContain(`viewBox="0 0 ${crop.width} ${crop.height}"`)
   })
 
   it('protegen el rostro con hueco emplumado y desvanecen el borde inferior del texto', () => {

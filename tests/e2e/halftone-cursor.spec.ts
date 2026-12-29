@@ -17,7 +17,7 @@ import { contrastRatio } from '../../src/lib/contrast'
  *
  * Los criterios se prueban sobre el navegador real y sobre píxeles:
  * 1. Puntero fino activa puntos variables en zonas oscuras Y revela el cielo; click dispara onda.
- * 2. Al salir del hero/viewport vuelve limpiamente al estado estático F008.
+ * 2. Al salir del hero/viewport vuelve limpiamente al estado en reposo (D023).
  * 3. Touch nunca simula cursor ni activa el campo reactivo.
  * 4. Reduced motion desactiva el seguimiento desde el inicio y en caliente.
  * 5. Rostro y contraste AA del nombre/rol quedan protegidos incluso con el cursor encima.
@@ -126,7 +126,7 @@ test('con puntero fino el campo de puntos sigue al cursor en toda la escena, res
     .poll(async () => (await activeHalftoneState(page))?.rippleStrength ?? 1, { timeout: 2_000 })
     .toBe(0)
 
-  // Salir del hero (hacia el header): se desvanece y restaura exactamente F008.
+  // Salir del hero (hacia el header): se desvanece y restaura el estado en reposo (D023).
   await page.mouse.move(heroBox.x + 120, Math.max(4, heroBox.y - 24))
   await expect.poll(async () => (await activeHalftoneState(page))?.cursor).toBeNull()
 
@@ -138,7 +138,7 @@ test('con puntero fino el campo de puntos sigue al cursor en toda la escena, res
   const afterLeaveA = await stablePixels(page, clipA)
   expect(
     meanDifference(restingA, afterLeaveA),
-    'al salir el cursor no volvió al semitono estático',
+    'al salir el cursor no volvió al estado en reposo',
   ).toBeLessThan(1)
 })
 
