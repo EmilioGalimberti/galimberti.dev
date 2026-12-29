@@ -11,18 +11,19 @@ import { heroBuckets, heroImgAttrs, heroSrcset } from '../lib/hero'
 /**
  * Hero del primer viewport (F007 + F008 + F009 + F044).
  *
- * Composición: ilustración pixel-art en mosaico blanco y negro de alta
- * resolución (2688×1512, D023) a borde completo del primer viewport, integrada
+ * Composición: ilustración LED dot-matrix blanco y negro de alta resolución
+ * (2688×1512, D023) a borde completo del primer viewport, integrada
  * orgánicamente al fondo carbón (`--color-canvas`), con nombre y rol anclados
  * abajo a la izquierda pero **alineados hacia el sujeto** (D020).
  *
- * Como la pieza definitiva ya incorpora su propia trama pixel-art en mosaico
- * de 1 bit, en reposo no se superpone una segunda retícula oscura (evita moiré).
- * Con puntero fino y sin `prefers-reduced-motion`, el campo interactivo
- * (`attachHeroCursor`, fuera del ciclo de render de React) ilumina en azul
- * tecnológico (`--color-brand`) los píxeles claros del mosaico y despierta
- * micro-puntos azules en las sombras con estela de velocidad y onda al click,
- * protegiendo el rostro y el contraste AA del texto.
+ * Como la pieza definitiva ya incorpora su propia trama LED dot-matrix
+ * ortogonal (período de 7 px en el master), en reposo no se superpone una
+ * segunda retícula oscura (evita moiré). Con puntero fino y sin
+ * `prefers-reduced-motion`, el campo interactivo (`attachHeroCursor`, fuera del
+ * ciclo de render de React) ilumina en azul tecnológico (`--color-brand`) los
+ * puntos claros de la matriz y despierta micro-puntos azules en las sombras con
+ * estela de velocidad y onda al click, protegiendo el rostro y el contraste AA
+ * del texto.
  *
  * El contenido inicial llega por HTML y CSS — sin depender de JS ni GSAP.
  */
@@ -31,7 +32,7 @@ const formats = ['avif', 'webp'] as const
 
 /** Descripción de la fotografía/ilustración real; no agrega datos que no se vean en ella. */
 const alt =
-  'Emilio, con lentes y buzo oscuro, sentado en un sillón frente a una ventana alta con la ciudad al fondo, mirando la notebook sobre sus piernas, en estilo pixel-art en mosaico blanco y negro'
+  'Emilio, con lentes y buzo oscuro, sentado en un sillón frente a una ventana alta con la ciudad al fondo, mirando la notebook sobre sus piernas, en estilo LED dot-matrix blanco y negro'
 
 export function Hero() {
   const heroRef = useRef<HTMLElement>(null)
@@ -77,13 +78,14 @@ export function Hero() {
       </picture>
 
       {/* Fundido atmosférico hacia `--color-canvas` en techo, base y columna
-          izquierda para fundir el mosaico con el lienzo del sitio y garantizar
-          contraste WCAG AA/AAA detrás del texto sin oscurecer el rostro. */}
+          izquierda para fundir la trama LED dot-matrix con el lienzo del sitio
+          y garantizar contraste WCAG AA/AAA detrás del texto sin oscurecer el
+          rostro. */}
       <div aria-hidden="true" className="hero-scrim pointer-events-none absolute inset-0" />
 
-      {/* Interacción reactiva al puntero fino (F009 + F044): sobre el mosaico
-          blanco y negro, `.hero-cursor-chroma` (`multiply`) tiñe en azul
-          tecnológico (`--color-brand`) los píxeles claros del propio mosaico y
+      {/* Interacción reactiva al puntero fino (F009 + F044): sobre la matriz
+          LED blanco y negro, `.hero-cursor-chroma` (`multiply`) tiñe en azul
+          tecnológico (`--color-brand`) los puntos claros de la propia trama y
           `.hero-cursor-field` (`screen`) enciende una matriz ortogonal sutil en
           las sombras profundas, sin Canvas ni WebGL. La máscara SVG protege el
           rostro y desvanece la franja inferior detrás de la tipografía. En

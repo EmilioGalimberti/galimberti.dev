@@ -1,5 +1,5 @@
 /*
- * Tratamiento del hero (F007), integración pixel-art en mosaico B&N (F044, D023)
+ * Tratamiento del hero (F007), integración LED dot-matrix B&N (F044, D023)
  * y campo azul reactivo al cursor (F009 + F044).
  *
  * D002 concentra acá el grado monocromático, los degradados que integran la
@@ -14,9 +14,9 @@
  */
 @layer components {
   /*
-   * Mosaico pixel-art en blanco y negro: conserva los negros profundos y baja
-   * apenas el blanco puro hacia la luminosidad de `--color-ink` para armonizar
-   * con `--color-canvas` sin apagar el rostro ni empastar el tramado de 1 bit.
+   * Matriz LED dot-matrix en blanco y negro: conserva los negros profundos y
+   * baja apenas el blanco puro hacia la luminosidad de `--color-ink` para
+   * armonizar con `--color-canvas` sin apagar el rostro ni empastar los puntos.
    */
   .hero-media {
     object-position: center;
@@ -50,9 +50,9 @@
   }
 
   /*
-   * Capa cromática en `multiply` sobre el mosaico B&N: cada píxel blanco del
-   * mosaico bajo el cursor, su estela y la onda de click se ilumina directamente
-   * en azul tecnológico (`--color-brand`) mientras los píxeles negros permanecen
+   * Capa cromática en `multiply` sobre la matriz LED B&N: los puntos claros
+   * bajo el cursor, su estela y la onda de click se iluminan directamente en
+   * azul tecnológico (`--color-brand`) mientras los vacíos oscuros permanecen
    * oscuros. Fuera del radio es transparente (0 cambio) y respeta la máscara de
    * rostro y franja tipográfica.
    */
@@ -160,7 +160,7 @@
       );
   }
 
-  /* Matriz ortogonal cuadrada alineada a la grilla del pixel-art en mosaico. */
+  /* Matriz ortogonal cuadrada alineada a la retícula LED dot-matrix. */
   .hero-cursor-dots {
     --hero-cone: radial-gradient(circle closest-side, rgb(255 255 255) 0%, transparent 72%);
 
