@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "galimberti.dev",
   "updatedAt": "2026-12-29",
-  "currentFeatureId": null,
+  "currentFeatureId": "F016",
   "policy": {
     "userSelectsFeature": true,
     "oneFeatureAtATime": true,
@@ -373,7 +373,7 @@
       "title": "Árbol SVG estático por capas",
       "phase": "tree",
       "mvp": true,
-      "status": "pending",
+      "status": "review",
       "dependsOn": ["F003", "F015"],
       "description": "Diseñar e implementar raíces, tronco, ramas, frutos y anclajes con arte SVG limpio y responsive, sin animación todavía.",
       "acceptanceCriteria": [

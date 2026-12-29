@@ -37,6 +37,12 @@ Raíces / tronco / ramas / frutos / anclajes de nodos
 - SVG limpio, sin miles de paths innecesarios.
 - No PNG con hotspots, Canvas o Three.js.
 
+### Implementado en F016
+
+- **Geometría elevada (`src/data/tree-artwork.ts`):** 32 paths vectoriales puros en `viewBox="0 0 1000 900"` separados por capa (`strata`, `raices`, `tronco`, `ramas`), con continuidad tangente C¹ en el cuello y la horquilla del tronco y orientación ascendente (puntas de raíces → cuello → tronco → copa) lista para `stroke-dasharray`/`stroke-dashoffset` en F019. Cada trazo principal coincide exactamente con las coordenadas de su nodo en `src/data/tree.ts` (verificado en test unitario).
+- **Componentes estáticos (`src/components/tree/TreeSvg.tsx`, `src/components/tree/NarrativeTree.tsx`):** renderizan las 6 capas con `id="tree-layer-*"` y `data-tree-layer`, `data-tree-path`, `data-tree-fruit` y `data-tree-anchor` directamente desde `getTree()` sin depender de GSAP ni JavaScript; el árbol completo ya llega en el HTML prerenderizado de `dist/index.html` (~12.5 KB sin comprimir, 68 primitivas, 0 imágenes raster/filtros). `TreeSvg` expone `renderAnchor` para que F017 envuelva cada anclaje con enlaces y previews sin tocar el arte base.
+- **Estilos sobre tokens (`src/styles/tree.css`):** usa exclusivamente tokens de `src/styles/tokens.css` y formas geométricas distintas por sección (rombo en raíces, doble anillo en tronco, halo orbital en frutos) más leyenda HTML accesible para no depender solo del color.
+
 ## Nodos
 
 Cada nodo tiene título, sección, resumen, slug y posición.
