@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "project": "galimberti.dev",
-  "updatedAt": "2026-12-29",
-  "currentFeatureId": "F016",
+  "updatedAt": "2026-12-30",
+  "currentFeatureId": "F017",
   "policy": {
     "userSelectsFeature": true,
     "oneFeatureAtATime": true,
@@ -398,7 +398,7 @@
       "title": "Nodos, previews y navegación a artículos",
       "phase": "tree",
       "mvp": true,
-      "status": "pending",
+      "status": "review",
       "dependsOn": ["F012", "F016"],
       "description": "Implementar nodos accesibles con resumen al hover/focus y navegación por click, Enter y touch.",
       "acceptanceCriteria": [

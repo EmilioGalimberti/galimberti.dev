@@ -1,9 +1,9 @@
 /*
- * Estilos específicos del árbol SVG estático por capas (F016, D005).
+ * Estilos específicos del árbol SVG por capas y sus nodos interactivos (F016 + F017, D005).
  *
  * Todo color, tipografía y radio proviene de los tokens de `tokens.css` (F003).
- * Sin animaciones ni dependencias de GSAP: el árbol se presenta completo desde
- * el primer render HTML y expone clases y atributos estables para F017/F019.
+ * Sin colores literales ni dependencias de GSAP: los enlaces y previews funcionan
+ * sobre el árbol estático desde el primer render HTML.
  */
 
 .tree-stage {
@@ -147,16 +147,19 @@
   stroke: var(--color-line-strong);
   stroke-width: 1.9;
   stroke-linejoin: round;
+  transition: stroke var(--duration-fast) var(--ease-out);
 }
 
 .tree-anchor-raiz-core {
   fill: var(--color-ink-muted);
+  transition: fill var(--duration-fast) var(--ease-out);
 }
 
 .tree-anchor-tronco-outer {
   fill: var(--color-surface);
   stroke: var(--color-line-strong);
   stroke-width: 1.9;
+  transition: stroke var(--duration-fast) var(--ease-out);
 }
 
 .tree-anchor-tronco-inner {
@@ -173,8 +176,220 @@
   fill: var(--color-surface);
   stroke: var(--color-brand);
   stroke-width: 2;
+  transition: stroke var(--duration-fast) var(--ease-out);
 }
 
 .tree-anchor-fruto-core {
   fill: var(--color-brand);
+}
+
+/* Enlaces interactivos de nodos (F017) */
+.tree-node-link {
+  cursor: pointer;
+  text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Reemplazo explícito de foco en SVG: el anillo circular `.tree-anchor-focus-ring`
+   evita contornos rectangulares recortados alrededor del texto o del área táctil. */
+.tree-node-link:focus,
+.tree-node-link:focus-visible {
+  outline: none;
+}
+
+.tree-anchor-hit {
+  fill: transparent;
+  stroke: none;
+  pointer-events: all;
+}
+
+@media (pointer: coarse), (max-width: 639px) {
+  .tree-anchor-hit {
+    r: 58px;
+  }
+}
+
+.tree-anchor-focus-ring {
+  fill: color-mix(in oklab, var(--color-brand) 14%, transparent);
+  stroke: var(--color-brand);
+  stroke-width: 2.25;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.tree-node-marker {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.tree-node-link:active .tree-node-marker {
+  transform: scale(0.95);
+}
+
+.tree-node-caption {
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 500;
+  fill: var(--color-ink-muted);
+  paint-order: stroke;
+  stroke: var(--color-canvas);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  transition: fill var(--duration-fast) var(--ease-out);
+}
+
+/* Estados hover restringidos a puntero fino para evitar hover pegajoso en touch */
+@media (hover: hover) and (pointer: fine) {
+  .tree-node-link:hover .tree-node-marker {
+    transform: scale(1.12);
+  }
+
+  .tree-node-link:hover .tree-anchor-focus-ring {
+    opacity: 0.5;
+  }
+
+  .tree-node-link:hover .tree-node-caption {
+    fill: var(--color-ink);
+  }
+
+  .tree-node-link:hover .tree-anchor-raiz-frame,
+  .tree-node-link:hover .tree-anchor-tronco-outer,
+  .tree-node-link:hover .tree-anchor-fruto-outer {
+    stroke: var(--color-brand-hover);
+  }
+
+  .tree-node-link:hover .tree-anchor-raiz-core {
+    fill: var(--color-ink);
+  }
+}
+
+/* Estados de foco de teclado y nodo activo visibles en tema oscuro */
+.tree-node-link:focus-visible .tree-anchor-focus-ring {
+  opacity: 1;
+}
+
+.tree-node-link[data-active='true'] .tree-anchor-focus-ring {
+  opacity: 0.85;
+}
+
+.tree-node-link:focus-visible .tree-node-caption,
+.tree-node-link[data-active='true'] .tree-node-caption {
+  fill: var(--color-ink);
+}
+
+.tree-node-link:focus-visible .tree-anchor-raiz-frame,
+.tree-node-link:focus-visible .tree-anchor-tronco-outer,
+.tree-node-link:focus-visible .tree-anchor-fruto-outer,
+.tree-node-link[data-active='true'] .tree-anchor-raiz-frame,
+.tree-node-link[data-active='true'] .tree-anchor-tronco-outer,
+.tree-node-link[data-active='true'] .tree-anchor-fruto-outer {
+  stroke: var(--color-brand-hover);
+}
+
+.tree-node-link:focus-visible .tree-anchor-raiz-core,
+.tree-node-link[data-active='true'] .tree-anchor-raiz-core {
+  fill: var(--color-ink);
+}
+
+/* Preview HTML asociado al SVG (sin tapar el target ni recortarse) */
+.tree-preview {
+  position: absolute;
+  z-index: 20;
+  pointer-events: none;
+  width: min(20rem, calc(100vw - 1.5rem));
+  padding: 0.875rem 1rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-raised);
+  border: 1px solid var(--color-line-strong);
+  box-shadow: 0 14px 32px color-mix(in oklab, var(--color-canvas) 82%, transparent);
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity 150ms var(--ease-out),
+    transform 150ms var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+.tree-preview[data-positioned='false'] {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.tree-preview[data-instant='true'] {
+  transition-duration: 0ms;
+}
+
+.tree-preview__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.375rem;
+}
+
+.tree-preview__section {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  letter-spacing: var(--tracking-label);
+  color: var(--color-brand);
+}
+
+.tree-preview__badge {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.3;
+  letter-spacing: var(--tracking-label);
+  color: var(--color-ink-faint);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-xs);
+  padding: 0.125rem 0.375rem;
+}
+
+.tree-preview__title {
+  margin: 0 0 0.375rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+
+.tree-preview__summary {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.55;
+  color: var(--color-ink-muted);
+}
+
+.tree-preview__cta {
+  margin: 0.625rem 0 0;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.3;
+  letter-spacing: var(--tracking-label);
+  color: var(--color-brand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tree-preview,
+  .tree-node-marker,
+  .tree-anchor-focus-ring,
+  .tree-node-caption {
+    transition-duration: 0ms;
+  }
+
+  .tree-preview {
+    transform: none;
+  }
 }

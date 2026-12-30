@@ -56,6 +56,12 @@ Cada nodo tiene título, sección, resumen, slug y posición.
 
 El preview puede ser HTML asociado al SVG. Debe evitar recortes en bordes y no tapar el target activo.
 
+### Implementado en F017
+
+- **Enlaces reales por nodo (`src/components/tree/TreeNodeLink.tsx`):** envuelve cada anclaje de `TreeSvg` mediante `renderAnchor` en un `<a>` nativo con `href` canónico (`/articulos/:slug`), nombre accesible completo (`aria-label`), anillo de foco de alto contraste (`:focus-visible`) y área de impacto ampliada en puntero grueso/mobile. Intercepta únicamente el click primario sin modificadores cuando hay contexto de React Router (navegación SPA con manejo de foco del shell) y conserva navegación nativa en HTML prerenderizado sin JS, `Enter`, click medio y `Ctrl`/`Cmd`+click.
+- **Preview HTML equivalente sin recortes (`src/components/tree/TreeNodePreview.tsx`, `src/lib/tree-preview-position.ts`, `src/components/tree/NarrativeTree.tsx`):** hover con puntero fino y foco de teclado muestran el mismo preview (`role="tooltip"` enlazado con `aria-describedby` al resumen, sección, título completo, etiqueta `Prototipo` cuando corresponde y guía de apertura). El posicionamiento puro elige la primera dirección libre dentro del viewport que no solapa el nodo ni su rótulo visible, aplica `transform-origin` hacia el trigger, cierra con `Escape` sin perder foco y actualiza/limpia listeners pasivos de `scroll`/`resize` al desmontar.
+- **Descubribilidad y touch directo:** cada nodo muestra una etiqueta breve derivada de `node.title` en desktop/tablet (`sm+`) para que el preview no sea la única vía de información esencial; en dispositivos táctiles `touch-action: manipulation` y la exclusión de hover en `pointerType === 'touch'` garantizan navegación en el primer tap sin doble tap obligatorio.
+
 ## Densidad inicial
 
 - 3–4 raíces.

@@ -104,18 +104,24 @@ test('el texto del footer mantiene contraste AA y el enlace su anillo', async ({
   // 6.36:1 contra el carbón, por encima del mínimo de texto.
   expect(contrastRatio(faint, canvas)).toBeGreaterThanOrEqual(4.5)
 
-  await page.keyboard.press('Tab')
-  await page.keyboard.press('Tab')
-  const focused = await page.evaluate(() => {
-    const element = document.activeElement as HTMLAnchorElement
-    const computed = getComputedStyle(element)
-    return {
-      text: element.textContent?.trim() ?? '',
-      focusVisible: element.matches(':focus-visible'),
-      outline: `${computed.outlineWidth} ${computed.outlineStyle} ${computed.outlineColor}`,
-      offset: computed.outlineOffset,
-    }
-  })
+  // Recorre los tab stops reales de la página (incluidos los nodos del árbol) hasta
+  // llegar al enlace del footer, verificando que no hay trampas de foco.
+  let focused = { text: '', focusVisible: false, outline: '', offset: '' }
+  for (let step = 0; step < 30; step += 1) {
+    await page.keyboard.press('Tab')
+    focused = await page.evaluate(() => {
+      const element = document.activeElement as HTMLElement | null
+      if (!element) return { text: '', focusVisible: false, outline: '', offset: '' }
+      const computed = getComputedStyle(element)
+      return {
+        text: element.textContent?.trim() ?? '',
+        focusVisible: element.matches(':focus-visible'),
+        outline: `${computed.outlineWidth} ${computed.outlineStyle} ${computed.outlineColor}`,
+        offset: computed.outlineOffset,
+      }
+    })
+    if (focused.text === 'GitHub') break
+  }
   expect(focused.text).toBe('GitHub')
   expect(focused.focusVisible).toBe(true)
   expect(focused.outline).toBe(`2px solid ${rgbOf(brand)}`)

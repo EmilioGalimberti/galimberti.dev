@@ -75,7 +75,8 @@ test.describe('árbol SVG estático por capas (F016)', () => {
     expect(metrics.fruits).toBe(3)
     expect(metrics.paths).toBeGreaterThanOrEqual(20)
     expect(metrics.primitives).toBeLessThanOrEqual(95)
-    expect(metrics.svgBytes).toBeLessThan(14_000)
+    // Incluye los 10 enlaces semánticos `<a>`, etiquetas visibles y anillos de foco (F017).
+    expect(metrics.svgBytes).toBeLessThan(24_000)
     expect(metrics.width).toBeGreaterThan(220)
     expect(metrics.height).toBeGreaterThan(190)
     expect(metrics.position).not.toBe('fixed')
