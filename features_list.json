@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "galimberti.dev",
   "updatedAt": "2026-12-30",
-  "currentFeatureId": null,
+  "currentFeatureId": "F018",
   "policy": {
     "userSelectsFeature": true,
     "oneFeatureAtATime": true,
@@ -423,7 +423,7 @@
       "title": "Árbol mobile y lista equivalente",
       "phase": "tree",
       "mvp": true,
-      "status": "pending",
+      "status": "review",
       "dependsOn": ["F017"],
       "description": "Crear una representación mobile simplificada y lista de los mismos artículos agrupados por raíces, tronco y frutos.",
       "acceptanceCriteria": [
