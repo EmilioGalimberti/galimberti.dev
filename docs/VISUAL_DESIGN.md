@@ -123,26 +123,25 @@ Concentra contacto, no duplica navegación:
 - Copyright.
 - Omitir campos desconocidos; no usar URLs ficticias como si fueran reales.
 
-### Implementado en F006 y elevado como cierre `#contacto` en F021
+### Implementado en F006 y enlazado como `#contacto` en F021
 
 `components/layout/SiteFooter.tsx`, montado en `RootLayout` **después** de `<main>` (landmark
 `contentinfo` con `id="contacto"` y `scroll-mt-8 sm:scroll-mt-10`, no una barra anclada:
 `position: static`, sube con el scroll como el header de D012).
 
-- Concentra el cierre de contacto del sitio entero sin duplicar una sección `#contacto` aparte al
-  pie de la home ni duplicar enlaces de navegación del header (F022).
-- Retícula de 12 columnas alineada con `#proyectos` y `#sobre-mi`: rótulo `Contacto` en el carril
-  izquierdo (`font-mono text-xs tracking-label text-ink-faint`) y banda derecha con encabezado
-  `Canales directos`, una línea breve de contexto y `<nav aria-label="Contacto">` con controles
-  táctiles claros (`min-h-11`, `bg-surface`, `border-line-strong`, texto `--color-ink` con 15.99:1
-  sobre superficie, icono `↗` en `--color-brand` y hover a `--color-raised`/`--color-brand-hover`
-  sin `transition-colors` para que el anillo `:focus-visible` de 2 px sea inmediato).
-- Separador inferior discreto (`border-t border-line/60`) y copyright `© <año> Emilio Andrés Galimberti`
-  en `font-mono text-xs tracking-label text-ink-faint` (6.36:1 contra el carbón).
-- Si no existen canales válidos, se omite el bloque y `<nav aria-label="Contacto">` sin dejar
-  enlaces vacíos. Con la configuración actual muestra GitHub, LinkedIn y CV (email pendiente de
-  F034). Un campo mal escrito no desaparece en silencio: `describeContactIssues` lo reporta y
-  `npm run check` falla.
+- Separador: `border-t border-line` (línea decorativa de 1.5:1, no funcional).
+- Copyright `© <año> Emilio Andrés Galimberti` y los enlaces, en `font-mono text-xs tracking-label
+  text-ink-faint`: etiqueta técnica, 6.36:1 contra el carbón (verificado recalculando desde
+  `tokens.css`, no copiado).
+- Cada enlace mide 44×44 px (`min-h-11`) para touch, con `hover:text-brand` y anillo de foco de 2 px
+  del azul de acento **sin animar**: `transition-colors` de Tailwind v4 incluye `outline-color` y
+  retrasaba la confirmación de foco 120 ms; se retiró del enlace de la marca en el mismo cambio.
+- Fila con `flex-wrap` y `justify-between`: en 320 px el copyright y los enlaces quiebran en dos
+  líneas sin desbordar.
+- Con la configuración actual el pie muestra GitHub, LinkedIn y CV (email pendiente de F034),
+  concentrando `#contacto` sin duplicar una sección aparte en la home ni links a secciones del
+  header (F022). Un campo mal escrito no desaparece en silencio: `describeContactIssues` lo reporta
+  y `npm run check` falla.
 
 ## Hero
 
