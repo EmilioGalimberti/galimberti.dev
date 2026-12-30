@@ -44,8 +44,7 @@ describe('secciones de home y presentación para RR. HH. (F021, D024)', () => {
 
       if (id === 'contacto') {
         expect(targetEl.tagName).toBe('FOOTER')
-        const heading = targetEl.querySelector('h2')
-        expect(heading?.textContent?.trim()).toBe('Canales directos')
+        expect(targetEl.querySelector('nav[aria-label="Contacto"]')).not.toBeNull()
       } else {
         expect(targetEl.tagName).toBe('SECTION')
         const labelledBy = targetEl.getAttribute('aria-labelledby')
@@ -190,10 +189,10 @@ describe('secciones de home y presentación para RR. HH. (F021, D024)', () => {
     expect(emailLink?.getAttribute('href')).toBe('mailto:hola@galimberti.dev')
     expect(emailLink).toHaveTextContent('Email')
 
-    // Configuración vacía: omite la banda de canales sin dejar enlaces rotos.
+    // Configuración vacía: omite la navegación de contacto sin dejar enlaces rotos.
     rerender(<SiteFooter source={{}} />)
     expect(container.querySelectorAll('footer#contacto a[data-contact]')).toHaveLength(0)
-    expect(container.querySelector('footer#contacto h2')).toBeNull()
+    expect(container.querySelector('footer#contacto nav[aria-label="Contacto"]')).toBeNull()
   })
 
   it('cubre utilidades de datos y etiquetas legibles de la home', () => {

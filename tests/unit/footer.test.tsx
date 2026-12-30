@@ -98,7 +98,6 @@ describe('SiteFooter (F006)', () => {
     expect(screen.getAllByRole('contentinfo')).toHaveLength(1)
     expect(footer).toHaveAttribute('id', 'contacto')
     expect(footer.className).toContain('scroll-mt-')
-    expect(screen.getByRole('heading', { level: 2, name: 'Canales directos' })).toBeVisible()
     expect(contactSource.github).toBe('https://github.com/EmilioGalimberti')
   })
 })

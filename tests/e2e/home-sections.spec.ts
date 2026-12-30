@@ -59,6 +59,7 @@ test.describe('secciones de home y presentación para RR. HH. (F021)', () => {
             tag: el?.tagName ?? '',
             scrollMarginTop: styles ? parseFloat(styles.scrollMarginTop) : 0,
             hasHeading: Boolean(el?.querySelector('h2')),
+            hasContactNav: Boolean(el?.querySelector('nav[aria-label="Contacto"]')),
           }
         })
 
@@ -119,7 +120,11 @@ test.describe('secciones de home y presentación para RR. HH. (F021)', () => {
       expect(target.exists, `falta #${target.id}`).toBe(true)
       expect(target.tag).toBe(target.id === 'contacto' ? 'FOOTER' : 'SECTION')
       expect(target.scrollMarginTop).toBeGreaterThanOrEqual(24)
-      expect(target.hasHeading).toBe(true)
+      if (target.id === 'contacto') {
+        expect(target.hasContactNav).toBe(true)
+      } else {
+        expect(target.hasHeading).toBe(true)
+      }
     }
 
     // Jerarquía sin saltos y un único H1.
@@ -141,12 +146,21 @@ test.describe('secciones de home y presentación para RR. HH. (F021)', () => {
     // 2. Saltos directos por hash a cada uno de los cuatro destinos.
     for (const targetId of HOME_SECTION_IDS) {
       await page.goto(`/#${targetId}`)
-      const top = await page.locator(`#${targetId}`).evaluate((el) => {
-        return Math.round(el.getBoundingClientRect().top)
+      const box = await page.locator(`#${targetId}`).evaluate((el) => {
+        const rect = el.getBoundingClientRect()
+        return {
+          top: Math.round(rect.top),
+          bottom: Math.round(rect.bottom),
+          viewportHeight: window.innerHeight,
+        }
       })
-      // El destino queda visible en pantalla al navegar por hash (cerca del tope o al final del documento).
-      expect(top, `#${targetId} debe quedar visible al saltar por hash`).toBeGreaterThanOrEqual(-8)
-      expect(top, `#${targetId} no debe quedar debajo del viewport`).toBeLessThan(700)
+      // El destino queda visible dentro del viewport al navegar por hash.
+      expect(box.top, `#${targetId} debe quedar visible al saltar por hash`).toBeGreaterThanOrEqual(
+        -8,
+      )
+      expect(box.top, `#${targetId} no debe quedar debajo del viewport`).toBeLessThan(
+        box.viewportHeight - 40,
+      )
     }
 
     // 3. Capturas de la home completa en desktop 1440px (con árbol ya asentado) y tablet 768px.
@@ -365,7 +379,11 @@ test.describe('secciones de home y presentación para RR. HH. (F021)', () => {
       await expect(page.getByRole('main')).not.toContainText(/prototipo|proyecto demo|mvp/i)
       for (const id of HOME_SECTION_IDS) {
         await expect(page.locator(`#${id}`)).toBeVisible()
-        await expect(page.locator(`#${id} h2`)).toBeVisible()
+        if (id === 'contacto') {
+          await expect(page.locator('footer#contacto nav[aria-label="Contacto"]')).toBeVisible()
+        } else {
+          await expect(page.locator(`#${id} h2`)).toBeVisible()
+        }
       }
 
       const firstProject = treeDataset.nodes.find((node) => node.section === 'fruto')

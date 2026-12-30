@@ -32,8 +32,6 @@ function rgbOf(hex: string): string {
 }
 
 const canvas = tokenHex('color-canvas')
-const surface = tokenHex('color-surface')
-const ink = tokenHex('color-ink')
 const faint = tokenHex('color-ink-faint')
 const brand = tokenHex('color-brand')
 
@@ -102,16 +100,10 @@ test('el texto del footer mantiene contraste AA y el enlace su anillo', async ({
   await expect(footer).toHaveAttribute('id', 'contacto')
   const styles = await footer.getByRole('link', { name: 'GitHub' }).evaluate((element) => {
     const computed = getComputedStyle(element)
-    return {
-      color: computed.color,
-      backgroundColor: computed.backgroundColor,
-      outline: `${computed.outlineWidth} ${computed.outlineStyle}`,
-    }
+    return { color: computed.color, outline: `${computed.outlineWidth} ${computed.outlineStyle}` }
   })
-  expect(styles.color).toBe(rgbOf(ink))
-  expect(styles.backgroundColor).toBe(rgbOf(surface))
-  // 15.99:1 sobre superficie y 6.36:1 en el copyright sobre carbón, por encima del mínimo AA.
-  expect(contrastRatio(ink, surface)).toBeGreaterThanOrEqual(4.5)
+  expect(styles.color).toBe(rgbOf(faint))
+  // 6.36:1 contra el carbón, por encima del mínimo de texto.
   expect(contrastRatio(faint, canvas)).toBeGreaterThanOrEqual(4.5)
 
   // Recorre los tab stops reales de la página (incluidos árbol y secciones de la home)
