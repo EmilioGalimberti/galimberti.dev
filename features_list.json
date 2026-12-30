@@ -473,7 +473,7 @@
       "title": "Resiliencia y reduced motion del árbol",
       "phase": "tree",
       "mvp": true,
-      "status": "review",
+      "status": "done",
       "dependsOn": ["F017", "F018", "F019"],
       "description": "Garantizar árbol completo con movimiento reducido y navegación funcional si la animación falla o se desmonta.",
       "acceptanceCriteria": [
@@ -487,7 +487,11 @@
         "Se inspeccionan foco, consola y contenido completo."
       ],
       "docs": ["docs/TREE.md", "docs/ACCESSIBILITY.md"],
-      "approval": null
+       "approval": {
+        "by": "user",
+        "date": "2026-12-30",
+        "confirmation": "perfecto f020 aprobado"
+      }
     },
     {
       "id": "F021",
