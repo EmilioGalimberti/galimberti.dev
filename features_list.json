@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "galimberti.dev",
   "updatedAt": "2026-12-30",
-  "currentFeatureId": "F017",
+  "currentFeatureId": null,
   "policy": {
     "userSelectsFeature": true,
     "oneFeatureAtATime": true,
@@ -398,7 +398,7 @@
       "title": "Nodos, previews y navegación a artículos",
       "phase": "tree",
       "mvp": true,
-      "status": "review",
+      "status": "done",
       "dependsOn": ["F012", "F016"],
       "description": "Implementar nodos accesibles con resumen al hover/focus y navegación por click, Enter y touch.",
       "acceptanceCriteria": [
@@ -412,7 +412,11 @@
         "Se prueban bordes del viewport, touch y errores de consola."
       ],
       "docs": ["docs/TREE.md", "docs/ACCESSIBILITY.md"],
-      "approval": null
+      "approval": {
+        "by": "user",
+        "date": "2026-12-30",
+        "confirmation": "perfecto f017 aprobado"
+      }
     },
     {
       "id": "F018",
