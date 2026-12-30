@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { getTree } from '../../lib/tree'
+import { attachTreeAnimation } from '../../lib/tree-animation'
 import { computeTreePreviewPosition, getNodeCaptionLayout } from '../../lib/tree-preview-position'
 import type { ResolvedTree, TreeNode } from '../../lib/tree-schema'
 import { TreeBandGlyph } from './TreeBandGlyph'
@@ -12,17 +13,21 @@ import { TreeSvg } from './TreeSvg'
 
 /**
  * Sección contenedora del árbol narrativo en sus vistas desktop y mobile
- * (F016 + F017 + F018).
+ * (F016 + F017 + F018 + F019).
  *
  * - En desktop y tablet (`sm+`): envuelve cada anclaje del SVG en un enlace
  *   real `<a>` mediante `renderAnchor`, con preview HTML equivalente al hacer
  *   hover (puntero fino) o enfocar con teclado, sin depender de GSAP.
+ * - Al entrar ~25% de la sección en pantalla en desktop (y sin
+ *   `prefers-reduced-motion`), `attachTreeAnimation` ejecuta una única timeline
+ *   GSAP (~2,58 s) en orden raíces → tronco → ramas → frutos → nodos, sin scrub
+ *   ni pinning y limpiando observer, listeners y timeline al desmontar.
  * - En mobile (`< sm`): ofrece una representación SVG simplificada y estática
  *   junto con la lista equivalente agrupada por raíces, tronco y frutos,
  *   consumiendo exactamente el mismo objeto `ResolvedTree` sin duplicar texto
  *   editorial ni exigir hover.
- * - La animación GSAP (F019) y resiliencia/reduced motion (F020) se conectarán
- *   sobre esta misma estructura y datos.
+ * - La batería integral de resiliencia y reduced motion (F020) amplía esta
+ *   misma base.
  */
 
 export type NarrativeTreeProps = {
@@ -45,6 +50,7 @@ export function NarrativeTree({ tree = getTree() }: NarrativeTreeProps) {
 
   const [activeState, setActiveState] = useState<ActivePreviewState | null>(null)
 
+  const sectionRef = useRef<HTMLElement | null>(null)
   const stageRef = useRef<HTMLDivElement | null>(null)
   const previewRef = useRef<HTMLDivElement | null>(null)
   const visualRefs = useRef<Map<string, SVGGElement>>(new Map())
@@ -225,6 +231,19 @@ export function NarrativeTree({ tree = getTree() }: NarrativeTreeProps) {
     }
   }, [activeNode, dismissPreview, syncPreviewDomPosition])
 
+  useEffect(() => {
+    const sectionEl = sectionRef.current
+    const stageEl = stageRef.current
+    const svgEl = stageEl?.querySelector<SVGSVGElement>('svg[data-tree-svg]') ?? null
+    if (!sectionEl || !stageEl || !svgEl) return
+
+    return attachTreeAnimation({
+      section: sectionEl,
+      stage: stageEl,
+      svg: svgEl,
+    })
+  }, [tree])
+
   const renderAnchor = useCallback(
     (node: TreeNode, defaultMarker: ReactNode) => (
       <TreeNodeLink
@@ -260,6 +279,7 @@ export function NarrativeTree({ tree = getTree() }: NarrativeTreeProps) {
 
   return (
     <section
+      ref={sectionRef}
       data-narrative-tree
       aria-labelledby="tree-section-heading"
       className="flex flex-col gap-8 sm:gap-10"
