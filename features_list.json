@@ -423,7 +423,7 @@
       "title": "Árbol mobile y lista equivalente",
       "phase": "tree",
       "mvp": true,
-      "status": "review",
+      "status": "done",
       "dependsOn": ["F017"],
       "description": "Crear una representación mobile simplificada y lista de los mismos artículos agrupados por raíces, tronco y frutos.",
       "acceptanceCriteria": [
@@ -437,7 +437,11 @@
         "Se comparan automáticamente destinos de lista y árbol."
       ],
       "docs": ["docs/TREE.md", "docs/ACCESSIBILITY.md"],
-      "approval": null
+         "approval": {
+        "by": "user",
+        "date": "2026-12-30",
+        "confirmation": "perfecto f018 aprobado"
+      }
     },
     {
       "id": "F019",
