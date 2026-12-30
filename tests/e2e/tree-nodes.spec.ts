@@ -80,6 +80,10 @@ test.describe('nodos interactivos, previews y navegación (F017)', () => {
   test('cada nodo es un enlace real válido y hover/foco muestran el mismo preview sin recortes ni solapar el target', async ({
     page,
   }, testInfo) => {
+    test.skip(
+      testInfo.project.name !== 'desktop-1440',
+      'los nodos del árbol SVG completo aplican en desktop/tablet (>= 640px); mobile usa tree-mobile.spec.ts (F018)',
+    )
     const consoleMessages: string[] = []
     const failedRequests: string[] = []
 
@@ -242,13 +246,16 @@ test.describe('nodos interactivos, previews y navegación (F017)', () => {
     }
   })
 
-  test('en dispositivo táctil un único tap abre el artículo sin exigir hover ni doble tap', async ({
+  test('en dispositivo táctil tablet un único tap abre el artículo desde el SVG sin exigir hover ni doble tap', async ({
     browser,
   }, testInfo) => {
-    test.skip(testInfo.project.name !== 'mobile-390', 'se valida una vez con contexto táctil 390px')
+    test.skip(
+      testInfo.project.name !== 'desktop-1440',
+      'se valida una vez con contexto táctil tablet 768px (mobile 390px usa tree-mobile.spec.ts)',
+    )
 
     const context = await browser.newContext({
-      viewport: { width: 390, height: 844 },
+      viewport: { width: 768, height: 1024 },
       hasTouch: true,
       isMobile: true,
     })
@@ -281,7 +288,11 @@ test.describe('nodos interactivos, previews y navegación (F017)', () => {
 
     test('los 10 nodos son enlaces navegables directamente desde el HTML estático', async ({
       page,
-    }) => {
+    }, testInfo) => {
+      test.skip(
+        testInfo.project.name !== 'desktop-1440',
+        'el árbol SVG completo aplica en desktop/tablet (>= 640px); mobile usa tree-mobile.spec.ts (F018)',
+      )
       await page.goto('/')
 
       const links = page.locator('section[data-narrative-tree] a[data-tree-node-link]')

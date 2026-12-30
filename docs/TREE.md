@@ -80,6 +80,12 @@ Agrupar materias relacionadas. No llenar el SVG con nodos ficticios solo para al
 
 La lista representa los mismos datos y enlaces, no una segunda fuente de contenido.
 
+### Implementado en F018
+
+- **Partición responsive sin duplicar datos ni focos (`src/components/tree/NarrativeTree.tsx`):** por debajo del breakpoint `sm` (`< 640px`, cubriendo `390px` y `320px`), se oculta por CSS el árbol SVG completo (`[data-tree-desktop]`) y se presenta la vista mobile (`[data-tree-mobile]`) ya renderizada en el HTML estático sin depender de JavaScript ni generar previews flotantes recortados. Al redimensionar desde desktop a mobile con un preview abierto, el estado del tooltip se descarta automáticamente.
+- **Esquema simplificado e índice por nivel (`src/lib/tree-mobile.ts`, `src/components/tree/TreeMobileDiagram.tsx`):** genera dinámicamente los marcadores y trazos de un SVG estático liviano (`viewBox="0 0 160 176"`) a partir de `tree.sections` y lo acompaña con un `<nav aria-label="Niveles del árbol">` de tres accesos directos (`#arbol-fruto`, `#arbol-tronco`, `#arbol-raiz`) con altura táctil `>= 44px`, sin pinning ni texto ilegible en 320px.
+- **Lista equivalente agrupada (`src/components/tree/TreeMobileList.tsx`, `src/components/tree/TreeBandGlyph.tsx`, `src/styles/tree.css`):** consume directamente `tree.sections` en orden narrativo (`Raíces` → `Tronco` → `Frutos`) mostrando título completo, resumen visible sin hover, etiqueta `Prototipo` cuando corresponde y forma geométrica por nivel. Cada fila es un enlace real (`<Link>` en SPA / `<a href>` sin JS) con `touch-action: manipulation`, feedback táctil en `:active` y hover restringido a `(hover: hover) and (pointer: fine)`; su paridad 1:1 de destinos respecto al árbol desktop se verifica automáticamente en unit y E2E (`tests/unit/tree-mobile.test.tsx`, `tests/e2e/tree-mobile.spec.ts`).
+
 ## Reduced motion y fallos
 
 - `prefers-reduced-motion: reduce`: árbol completo inmediatamente.

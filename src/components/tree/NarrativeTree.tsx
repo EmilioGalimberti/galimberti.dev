@@ -2,21 +2,26 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import type { ReactNode } from 'react'
 import { getTree } from '../../lib/tree'
 import { computeTreePreviewPosition, getNodeCaptionLayout } from '../../lib/tree-preview-position'
-import type { ResolvedTree, TreeNode, TreeSection } from '../../lib/tree-schema'
+import type { ResolvedTree, TreeNode } from '../../lib/tree-schema'
+import { TreeBandGlyph } from './TreeBandGlyph'
+import { TreeMobileDiagram } from './TreeMobileDiagram'
+import { TreeMobileList } from './TreeMobileList'
 import { TreeNodeLink } from './TreeNodeLink'
 import { TreeNodePreview } from './TreeNodePreview'
 import { TreeSvg } from './TreeSvg'
 
 /**
- * Sección contenedora del árbol SVG interactivo (F016 + F017).
+ * Sección contenedora del árbol narrativo en sus vistas desktop y mobile
+ * (F016 + F017 + F018).
  *
- * - Envuelve cada anclaje del SVG en un enlace real `<a>` mediante `renderAnchor`,
- *   sin duplicar el arte vectorial ni depender de GSAP.
- * - Hover (puntero fino) y foco de teclado muestran exactamente el mismo
- *   preview HTML sin recortes y sin cubrir el target activo; `Escape` lo cierra
- *   sin perder ni atrapar foco.
- * - Touch navega directamente en el primer tap sin exigir hover ni doble tap.
- * - La lista equivalente mobile (F018) y la animación GSAP (F019) se conectarán
+ * - En desktop y tablet (`sm+`): envuelve cada anclaje del SVG en un enlace
+ *   real `<a>` mediante `renderAnchor`, con preview HTML equivalente al hacer
+ *   hover (puntero fino) o enfocar con teclado, sin depender de GSAP.
+ * - En mobile (`< sm`): ofrece una representación SVG simplificada y estática
+ *   junto con la lista equivalente agrupada por raíces, tronco y frutos,
+ *   consumiendo exactamente el mismo objeto `ResolvedTree` sin duplicar texto
+ *   editorial ni exigir hover.
+ * - La animación GSAP (F019) y resiliencia/reduced motion (F020) se conectarán
  *   sobre esta misma estructura y datos.
  */
 
@@ -32,39 +37,6 @@ type ActivePreviewState = {
 
 const HOVER_WARM_WINDOW_MS = 300
 const TOUCH_FOCUS_SUPPRESS_MS = 500
-
-function BandGlyph({ section }: { section: TreeSection }) {
-  if (section === 'raiz') {
-    return (
-      <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" aria-hidden="true">
-        <path
-          d="M 12 3 L 21 12 L 12 21 L 3 12 Z"
-          className="tree-anchor-raiz-frame"
-          strokeWidth={1.8}
-        />
-        <circle cx={12} cy={12} r={2.5} className="tree-anchor-raiz-core" />
-      </svg>
-    )
-  }
-
-  if (section === 'tronco') {
-    return (
-      <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" aria-hidden="true">
-        <circle cx={12} cy={12} r={9} className="tree-anchor-tronco-outer" strokeWidth={1.8} />
-        <circle cx={12} cy={12} r={5} className="tree-anchor-tronco-inner" strokeWidth={1.2} />
-        <circle cx={12} cy={12} r={2} className="tree-anchor-tronco-core" />
-      </svg>
-    )
-  }
-
-  return (
-    <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" aria-hidden="true">
-      <circle cx={12} cy={12} r={9.5} className="tree-fruit-ring" strokeWidth={1.4} />
-      <circle cx={12} cy={12} r={5} className="tree-anchor-fruto-outer" strokeWidth={1.6} />
-      <circle cx={12} cy={12} r={2.2} className="tree-anchor-fruto-core" />
-    </svg>
-  )
-}
 
 export function NarrativeTree({ tree = getTree() }: NarrativeTreeProps) {
   const instanceId = useId()
@@ -171,6 +143,10 @@ export function NarrativeTree({ tree = getTree() }: NarrativeTreeProps) {
     if (!stageEl || !previewEl || !visualEl) return true
 
     const stageRect = stageEl.getBoundingClientRect()
+    if (stageRect.width === 0 || stageRect.height === 0) {
+      return false
+    }
+
     const targetRect = visualEl.getBoundingClientRect()
     const viewportWidth = document.documentElement.clientWidth || window.innerWidth
     const viewportHeight = window.innerHeight
@@ -295,51 +271,62 @@ export function NarrativeTree({ tree = getTree() }: NarrativeTreeProps) {
         >
           Raíces, tronco y frutos
         </h2>
-        <p className="text-sm text-ink-muted sm:text-base">
-          Recorrido interactivo por raíces, formación en sistemas y proyectos: cada nodo muestra un
-          resumen al pasar el cursor o enfocarlo con teclado y abre el artículo completo.
+        <p className="hidden text-base text-ink-muted sm:block">
+          Recorrido por raíces, formación en sistemas y proyectos: cada nodo muestra un resumen al
+          pasar el cursor o enfocarlo con teclado y abre el artículo completo.
+        </p>
+        <p className="text-sm text-ink-muted sm:hidden">
+          Recorrido por raíces, formación en sistemas y proyectos: elegí un nivel del árbol o tocá
+          cualquier artículo para abrirlo.
         </p>
       </div>
 
-      <div ref={stageRef} className="tree-stage">
-        <TreeSvg tree={tree} renderAnchor={renderAnchor} />
+      <div data-tree-desktop className="hidden sm:flex sm:flex-col sm:gap-10">
+        <div ref={stageRef} className="tree-stage">
+          <TreeSvg tree={tree} renderAnchor={renderAnchor} />
 
-        {activeNode ? (
-          <TreeNodePreview
-            key={activeNode.id}
-            node={activeNode}
-            sectionLabel={activeSectionLabel}
-            previewId={previewId}
-            summaryId={previewSummaryId}
-            instant={activeState?.instant ?? true}
-            previewRef={previewRef}
-          />
-        ) : null}
+          {activeNode ? (
+            <TreeNodePreview
+              key={activeNode.id}
+              node={activeNode}
+              sectionLabel={activeSectionLabel}
+              previewId={previewId}
+              summaryId={previewSummaryId}
+              instant={activeState?.instant ?? true}
+              previewRef={previewRef}
+            />
+          ) : null}
+        </div>
+
+        <dl
+          data-tree-legend
+          className="grid grid-cols-1 gap-4 border-t border-line pt-6 sm:grid-cols-3 sm:gap-6"
+        >
+          {tree.sections.map((group) => (
+            <div
+              key={group.section}
+              data-tree-legend-section={group.section}
+              className="flex flex-col gap-1.5"
+            >
+              <dt className="flex items-center justify-between gap-3">
+                <span className="flex items-center gap-2 text-sm font-medium text-ink">
+                  <TreeBandGlyph section={group.section} />
+                  {group.label}
+                </span>
+                <span className="font-mono text-xs tracking-label text-ink-faint tabular-nums">
+                  {group.nodes.length} {group.nodes.length === 1 ? 'nodo' : 'nodos'}
+                </span>
+              </dt>
+              <dd className="m-0 text-sm text-ink-muted">{group.headline}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
 
-      <dl
-        data-tree-legend
-        className="grid grid-cols-1 gap-4 border-t border-line pt-6 sm:grid-cols-3 sm:gap-6"
-      >
-        {tree.sections.map((group) => (
-          <div
-            key={group.section}
-            data-tree-legend-section={group.section}
-            className="flex flex-col gap-1.5"
-          >
-            <dt className="flex items-center justify-between gap-3">
-              <span className="flex items-center gap-2 text-sm font-medium text-ink">
-                <BandGlyph section={group.section} />
-                {group.label}
-              </span>
-              <span className="font-mono text-xs tracking-label text-ink-faint">
-                {group.nodes.length} {group.nodes.length === 1 ? 'nodo' : 'nodos'}
-              </span>
-            </dt>
-            <dd className="m-0 text-sm text-ink-muted">{group.headline}</dd>
-          </div>
-        ))}
-      </dl>
+      <div data-tree-mobile className="flex flex-col gap-6 sm:hidden">
+        <TreeMobileDiagram tree={tree} />
+        <TreeMobileList tree={tree} />
+      </div>
     </section>
   )
 }
