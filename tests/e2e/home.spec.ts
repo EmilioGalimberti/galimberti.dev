@@ -58,7 +58,8 @@ test('el contenido existe sin JavaScript de animación', async ({ page }) => {
   // texto esencial y las cuatro secciones llegan renderizados desde el primer paint.
   await page.goto('/')
 
-  await expect(page.getByRole('main')).toContainText('Contenido de prototipo')
+  await expect(page.getByRole('main')).toContainText('Un recorrido leído como árbol')
+  await expect(page.getByRole('main')).not.toContainText(/prototipo|sitio en construcción/i)
   for (const id of ['trayectoria', 'proyectos', 'sobre-mi', 'contacto']) {
     await expect(page.locator(`section#${id}`)).toBeVisible()
   }

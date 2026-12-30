@@ -59,7 +59,7 @@ describe('nodos interactivos, previews y navegación del árbol (F017)', () => {
     expect(hoverTooltip).toHaveAttribute('data-tree-preview-node', firstNode.id)
     expect(hoverTooltip).toHaveTextContent(firstNode.title)
     expect(hoverTooltip).toHaveTextContent(firstNode.summary)
-    expect(hoverTooltip).toHaveTextContent('Prototipo')
+    expect(hoverTooltip).not.toHaveTextContent(/prototipo/i)
     expect(firstLink.getAttribute('aria-describedby')).toBeTruthy()
     const hoverSnapshot = hoverTooltip.textContent
 

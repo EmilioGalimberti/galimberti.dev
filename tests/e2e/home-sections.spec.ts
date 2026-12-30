@@ -40,14 +40,15 @@ test.describe('secciones de home y presentación para RR. HH. (F021)', () => {
     await page.goto('/')
     await page.evaluate(() => document.fonts.ready)
 
-    // 1. Aviso de prototipo y las 4 secciones de navegación existen con IDs únicos.
-    await expect(page.locator('[data-prototype-notice]')).toBeVisible()
-    await expect(page.locator('[data-prototype-notice]')).toContainText('Contenido de prototipo')
+    // 1. Las 4 secciones de navegación existen con IDs únicos y cero avisos de prototipo (D024).
+    await expect(page.locator('[data-prototype-notice]')).toHaveCount(0)
+    await expect(page.locator('[data-placeholder-badge]')).toHaveCount(0)
 
     const structure = await page.evaluate(
       (expectedIds) => {
         const ids = Array.from(document.querySelectorAll('[id]')).map((el) => el.id)
         const duplicateIds = ids.filter((id, idx) => ids.indexOf(id) !== idx)
+        const mainText = document.querySelector('main')?.textContent ?? ''
 
         const sections = expectedIds.map((id) => {
           const el = document.getElementById(id)
@@ -58,7 +59,6 @@ test.describe('secciones de home y presentación para RR. HH. (F021)', () => {
             tag: el?.tagName ?? '',
             scrollMarginTop: styles ? parseFloat(styles.scrollMarginTop) : 0,
             hasHeading: Boolean(el?.querySelector('h2')),
-            hasPlaceholderBadge: Boolean(el?.querySelector('[data-placeholder-badge]')),
           }
         })
 
@@ -90,6 +90,7 @@ test.describe('secciones de home y presentación para RR. HH. (F021)', () => {
 
         return {
           duplicateIds,
+          mainText,
           sections,
           headings,
           paragraphWidths,
@@ -102,6 +103,9 @@ test.describe('secciones de home y presentación para RR. HH. (F021)', () => {
     )
 
     expect(structure.duplicateIds).toEqual([])
+    expect(structure.mainText).not.toMatch(
+      /\b(?:prototipo|mvp|proyecto demo|ejemplo ficticio|texto de muestra|fixture|sitio en construcción)\b/i,
+    )
     expect(structure.hasForm).toBe(false)
     expect(structure.scrollWidth).toBe(structure.clientWidth)
 
@@ -110,7 +114,6 @@ test.describe('secciones de home y presentación para RR. HH. (F021)', () => {
       expect(section.tag).toBe('SECTION')
       expect(section.scrollMarginTop).toBeGreaterThanOrEqual(24)
       expect(section.hasHeading).toBe(true)
-      expect(section.hasPlaceholderBadge).toBe(true)
     }
 
     // Jerarquía sin saltos y un único H1.
@@ -341,7 +344,7 @@ test.describe('secciones de home y presentación para RR. HH. (F021)', () => {
   test.describe('sin JavaScript (HTML prerenderizado)', () => {
     test.use({ javaScriptEnabled: false })
 
-    test('expone las cuatro secciones, el aviso de prototipo y los enlaces reales sin ejecutar JS', async ({
+    test('expone las cuatro secciones y los enlaces reales sin ejecutar JS ni textos de prototipo', async ({
       page,
     }, testInfo) => {
       test.skip(
@@ -351,7 +354,8 @@ test.describe('secciones de home y presentación para RR. HH. (F021)', () => {
 
       await page.goto('/')
 
-      await expect(page.locator('[data-prototype-notice]')).toBeVisible()
+      await expect(page.locator('[data-prototype-notice]')).toHaveCount(0)
+      await expect(page.getByRole('main')).not.toContainText(/prototipo|proyecto demo|mvp/i)
       for (const id of HOME_SECTION_IDS) {
         await expect(page.locator(`section#${id}`)).toBeVisible()
         await expect(page.locator(`section#${id} h2`)).toBeVisible()

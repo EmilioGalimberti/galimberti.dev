@@ -14,11 +14,9 @@ import {
   getHomeContactChannels,
   getHomeSection,
   getHomeSectionsMap,
-  hasPrototypeContent,
   HOME_SECTION_IDS,
   HOME_SECTION_NAV_LABELS,
 } from '../../src/lib/home-sections'
-import type { PrototypeHomeContent } from '../../src/lib/prototype-content'
 import { getTree } from '../../src/lib/tree'
 import { Home } from '../../src/pages/Home'
 
@@ -28,7 +26,7 @@ function renderHomeWithRouter() {
   return { router, ...view }
 }
 
-describe('secciones de home y presentación para RR. HH. (F021)', () => {
+describe('secciones de home y presentación para RR. HH. (F021, D024)', () => {
   it('renderiza las cuatro secciones de navegación con IDs únicos, landmarks y jerarquía de headings sin saltos', () => {
     const { container } = render(<Home />)
 
@@ -71,6 +69,16 @@ describe('secciones de home y presentación para RR. HH. (F021)', () => {
     }
   })
 
+  it('no muestra carteles, badges ni textos de prototipo o MVP en la interfaz visible (D024)', () => {
+    const { container } = render(<Home />)
+
+    expect(container.querySelector('[data-prototype-notice]')).toBeNull()
+    expect(container.querySelector('[data-placeholder-badge]')).toBeNull()
+    expect(container.textContent).not.toMatch(
+      /\b(?:prototipo|mvp|proyecto demo|ejemplo ficticio|texto de muestra|fixture|sitio en construcción)\b/i,
+    )
+  })
+
   it('expone en #proyectos exactamente los casos de estudio de la banda fruto sin duplicar contenido ni hardcodear slugs', () => {
     const tree = getTree()
     const frutoNodes = tree.sections.find((group) => group.section === 'fruto')?.nodes ?? []
@@ -99,10 +107,7 @@ describe('secciones de home y presentación para RR. HH. (F021)', () => {
       expect(link.getAttribute('href')).toBe(node.href)
       expect(within(link).getByRole('heading', { level: 3, name: node.title })).toBeVisible()
       expect(within(link).getByText(node.summary)).toBeVisible()
-      expect(within(link).getByText('Ejemplo de prototipo')).toBeVisible()
-      // Las etiquetas técnicas internas de prototipo no contaminan los chips visibles.
-      expect(within(link).queryByText(/^proyecto-demo$/i)).toBeNull()
-      expect(within(link).queryByText(/^prototipo$/i)).toBeNull()
+      expect(within(link).queryByText(/prototipo|proyecto-demo/i)).toBeNull()
     }
   })
 
@@ -125,13 +130,8 @@ describe('secciones de home y presentación para RR. HH. (F021)', () => {
     })
   })
 
-  it('separa los datos confirmados del texto de prototipo en #sobre-mi y oculta avisos cuando deja de ser prototipo', () => {
-    const { container, rerender } = render(<Home />)
-
-    expect(container.querySelector('[data-prototype-notice]')).not.toBeNull()
-    expect(container.querySelectorAll('[data-placeholder-badge]')).toHaveLength(
-      HOME_SECTION_IDS.length,
-    )
+  it('presenta en #sobre-mi la ficha de datos confirmados sin afirmaciones inventadas ni avisos de prototipo', () => {
+    const { container } = render(<Home />)
 
     const aboutSection = container.querySelector<HTMLElement>('section#sobre-mi')
     expect(aboutSection).not.toBeNull()
@@ -141,26 +141,11 @@ describe('secciones de home y presentación para RR. HH. (F021)', () => {
     expect(factsList).not.toBeNull()
     if (!factsList) return
 
-    for (const fact of getConfirmedProfileFacts(true)) {
+    for (const fact of getConfirmedProfileFacts()) {
       expect(within(factsList).getByText(fact.label)).toBeVisible()
       expect(within(factsList).getByText(fact.value)).toBeVisible()
     }
-    expect(within(aboutSection).getByText(/Nota de prototipo/i)).toBeVisible()
-
-    // Si en el release se reemplazan los placeholders por contenido confirmado,
-    // los marcadores de prototipo desaparecen sin editar componentes visuales.
-    const confirmedContent: PrototypeHomeContent = {
-      placeholderBanner: { ...prototypeHomeContent.placeholderBanner, isPlaceholder: false },
-      bands: prototypeHomeContent.bands.map((band) => ({ ...band, isPlaceholder: false })),
-      sections: prototypeHomeContent.sections.map((section) => ({
-        ...section,
-        isPlaceholder: false,
-      })),
-    }
-
-    rerender(<Home content={confirmedContent} />)
-    expect(container.querySelector('[data-prototype-notice]')).toBeNull()
-    expect(container.querySelectorAll('[data-placeholder-badge]')).toHaveLength(0)
+    expect(aboutSection.textContent).not.toMatch(/prototipo|mvp|antes del lanzamiento/i)
   })
 
   it('muestra en #contacto solo canales confirmados (sin formularios ni enlaces inventados) y soporta configuraciones completas y vacías', () => {
@@ -169,7 +154,7 @@ describe('secciones de home y presentación para RR. HH. (F021)', () => {
     expect(contactSection).not.toBeNull()
     if (!contactSection) return
 
-    // Sin formulario de contacto (fuera del MVP según docs/PROJECT_OVERVIEW.md).
+    // Sin formulario de contacto (fuera del alcance actual según D009).
     expect(contactSection.querySelectorAll('form, input, textarea')).toHaveLength(0)
 
     const expected = resolveContact(contactSource)
@@ -234,7 +219,6 @@ describe('secciones de home y presentación para RR. HH. (F021)', () => {
       }),
     ).toBe('/cv/emilio.pdf')
 
-    expect(hasPrototypeContent()).toBe(true)
     expect(() =>
       getHomeSection('contacto', {
         ...prototypeHomeContent,

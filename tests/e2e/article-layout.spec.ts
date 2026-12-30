@@ -224,9 +224,9 @@ test('el layout de artículo responde correctamente al viewport sin errores ni o
     await page.getByRole('link', { name: 'Leer el artículo' }).click()
     await expect(page).toHaveURL(/#cuerpo-articulo$/)
 
-    await desktopToc.getByRole('link', { name: /Resultado de muestra/i }).click()
-    await expect(page).toHaveURL(/#resultado-de-muestra$/)
-    const targetHeadingBox = await page.locator('#resultado-de-muestra').boundingBox()
+    await desktopToc.getByRole('link', { name: /Resultado y aprendizajes/i }).click()
+    await expect(page).toHaveURL(/#resultado-y-aprendizajes$/)
+    const targetHeadingBox = await page.locator('#resultado-y-aprendizajes').boundingBox()
     expect(targetHeadingBox).not.toBeNull()
     expect(targetHeadingBox!.y).toBeGreaterThanOrEqual(0)
   } else {
@@ -380,7 +380,7 @@ test('el artículo, índice numerado y ficha son navegables y comprensibles sin 
     // <details> despliega de forma nativa sin JavaScript
     const mobileToc = page.locator('[data-article-toc="mobile"]')
     await mobileToc.locator('summary').click()
-    await expect(mobileToc.getByRole('link', { name: /Resultado de muestra/i })).toBeVisible()
+    await expect(mobileToc.getByRole('link', { name: /Resultado y aprendizajes/i })).toBeVisible()
   } finally {
     await mobileContext.close()
   }

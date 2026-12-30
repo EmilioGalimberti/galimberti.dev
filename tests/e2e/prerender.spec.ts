@@ -17,7 +17,7 @@ const distDir = path.join(repoRoot, 'dist')
 const articlesContentDir = path.join(repoRoot, 'src/content/articles')
 
 const sampleArticlePath = '/articulos/fruto-agenda-taller-demo'
-const sampleArticleTitle = 'Agenda simple de turnos para un taller (proyecto demo)'
+const sampleArticleTitle = 'Agenda simple de turnos para un taller'
 
 function expectedFixtureSlugs(): string[] {
   return readdirSync(articlesContentDir)
