@@ -13,7 +13,7 @@ import { TreeSvg } from './TreeSvg'
 
 /**
  * Sección contenedora del árbol narrativo en sus vistas desktop y mobile
- * (F016 + F017 + F018 + F019).
+ * (F016 + F017 + F018 + F019 + F020).
  *
  * - En desktop y tablet (`sm+`): envuelve cada anclaje del SVG en un enlace
  *   real `<a>` mediante `renderAnchor`, con preview HTML equivalente al hacer
@@ -21,13 +21,12 @@ import { TreeSvg } from './TreeSvg'
  * - Al entrar ~25% de la sección en pantalla en desktop (y sin
  *   `prefers-reduced-motion`), `attachTreeAnimation` ejecuta una única timeline
  *   GSAP (~2,58 s) en orden raíces → tronco → ramas → frutos → nodos, sin scrub
- *   ni pinning y limpiando observer, listeners y timeline al desmontar.
+ *   ni pinning, con degradación segura ante fallos y limpieza estricta al
+ *   desmontar.
  * - En mobile (`< sm`): ofrece una representación SVG simplificada y estática
  *   junto con la lista equivalente agrupada por raíces, tronco y frutos,
  *   consumiendo exactamente el mismo objeto `ResolvedTree` sin duplicar texto
  *   editorial ni exigir hover.
- * - La batería integral de resiliencia y reduced motion (F020) amplía esta
- *   misma base.
  */
 
 export type NarrativeTreeProps = {
@@ -237,11 +236,19 @@ export function NarrativeTree({ tree = getTree() }: NarrativeTreeProps) {
     const svgEl = stageEl?.querySelector<SVGSVGElement>('svg[data-tree-svg]') ?? null
     if (!sectionEl || !stageEl || !svgEl) return
 
-    return attachTreeAnimation({
-      section: sectionEl,
-      stage: stageEl,
-      svg: svgEl,
-    })
+    try {
+      return attachTreeAnimation({
+        section: sectionEl,
+        stage: stageEl,
+        svg: svgEl,
+      })
+    } catch {
+      stageEl.dataset.treeAnimation = 'static'
+      return () => {
+        delete stageEl.dataset.treeAnimation
+        delete stageEl.dataset.treeAnimationPlays
+      }
+    }
   }, [tree])
 
   const renderAnchor = useCallback(

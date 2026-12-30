@@ -2,19 +2,21 @@ import type { gsap as GsapType } from 'gsap'
 
 /**
  * Controlador de la animación GSAP automática de una sola vez del árbol narrativo
- * (F019, D004, `docs/TREE.md`).
+ * (F019 + F020, D004, `docs/TREE.md`, `docs/ACCESSIBILITY.md`).
  *
  * Responsabilidades estrictamente separadas del contenido editorial y del arte SVG:
  * - Solo se activa en desktop/tablet (`>= 640px`), cuando no hay
  *   `prefers-reduced-motion: reduce` y `IntersectionObserver` está disponible.
- * - Carga el núcleo de `gsap` de forma diferida (`import('gsap')`) para no
- *   bloquear el Hero/LCP ni descargar animación en mobile, artículos o reduced motion.
+ * - Carga el núcleo de `gsap` de forma diferida (`import('gsap')`) con tiempo
+ *   límite acotado para no bloquear el Hero/LCP ni dejar el árbol oculto si el
+ *   chunk falla o se cuelga en red.
  * - Observa la sección del árbol (~25% visible) y dispara una única timeline de
- *   ~2,55 s en orden narrativo: raíces → tronco → ramas → frutos → nodos.
+ *   ~2,58 s en orden narrativo: raíces → tronco → ramas → frutos → nodos.
  * - No usa ScrollTrigger, scrub ni pinning: el scroll permanece 100% libre y la
  *   secuencia no se repite al subir o bajar.
- * - Al completar o desmontar, desconecta el observer, remueve listeners y revierte
- *   el `gsap.context()` para dejar el SVG idéntico a su estado estático y sin fugas.
+ * - Al completar, activar reduced motion en vivo, fallar GSAP o desmontar,
+ *   desconecta el observer, cancela temporizadores, remueve listeners y limpia
+ *   estilos inline residuales sin lanzar errores ni dejar fugas.
  */
 
 export type GsapInstance = typeof GsapType
@@ -25,6 +27,7 @@ export const TREE_ANIMATION_DESKTOP_MEDIA = '(min-width: 640px)'
 export const TREE_ANIMATION_REDUCED_MOTION_MEDIA = '(prefers-reduced-motion: reduce)'
 export const TREE_ANIMATION_VISIBILITY_THRESHOLD = 0.25
 export const TREE_ANIMATION_OBSERVER_THRESHOLDS = [0, 0.1, 0.25, 0.5] as const
+export const TREE_ANIMATION_LOAD_TIMEOUT_MS = 4_000
 
 export type TreeAnimationState = 'waiting' | 'playing' | 'completed' | 'reduced' | 'static'
 
@@ -111,6 +114,7 @@ export type AttachTreeAnimationOptions = {
   readonly stage: HTMLElement
   readonly svg: SVGSVGElement
   readonly threshold?: number
+  readonly loadTimeoutMs?: number
   readonly loadGsap?: () => Promise<GsapInstance>
   readonly onStateChange?: (state: TreeAnimationState) => void
 }
@@ -505,6 +509,42 @@ export function buildTreeAnimationTimeline(
 
 const defaultLoadGsap = (): Promise<GsapInstance> => import('gsap').then((module) => module.gsap)
 
+type MediaChangeListener = (event: MediaQueryListEvent) => void
+
+function isValidGsapInstance(candidate: unknown): candidate is GsapInstance {
+  if (!candidate || typeof candidate !== 'object') return false
+  const maybe = candidate as Partial<GsapInstance>
+  return (
+    typeof maybe.timeline === 'function' &&
+    typeof maybe.context === 'function' &&
+    typeof maybe.set === 'function'
+  )
+}
+
+function addMediaQueryListener(media: MediaQueryList, listener: MediaChangeListener): void {
+  try {
+    if (typeof media.addEventListener === 'function') {
+      media.addEventListener('change', listener)
+    } else if (typeof media.addListener === 'function') {
+      media.addListener(listener)
+    }
+  } catch {
+    // Entornos con polyfills parciales siguen funcionando con el valor inicial de `matches`.
+  }
+}
+
+function removeMediaQueryListener(media: MediaQueryList, listener: MediaChangeListener): void {
+  try {
+    if (typeof media.removeEventListener === 'function') {
+      media.removeEventListener('change', listener)
+    } else if (typeof media.removeListener === 'function') {
+      media.removeListener(listener)
+    }
+  } catch {
+    // Ignorar errores de limpieza en entornos con polyfills parciales.
+  }
+}
+
 /**
  * Conecta la observación por `IntersectionObserver` y la timeline GSAP de una
  * sola ejecución sobre el árbol narrativo. Devuelve una función de limpieza
@@ -515,6 +555,7 @@ export function attachTreeAnimation({
   stage,
   svg,
   threshold = TREE_ANIMATION_VISIBILITY_THRESHOLD,
+  loadTimeoutMs = TREE_ANIMATION_LOAD_TIMEOUT_MS,
   loadGsap = defaultLoadGsap,
   onStateChange,
 }: AttachTreeAnimationOptions): () => void {
@@ -527,17 +568,37 @@ export function attachTreeAnimation({
     }
   }
 
-  const reducedMotionMedia = window.matchMedia(TREE_ANIMATION_REDUCED_MOTION_MEDIA)
-  const desktopMedia = window.matchMedia(TREE_ANIMATION_DESKTOP_MEDIA)
+  let reducedMotionMedia: MediaQueryList
+  let desktopMedia: MediaQueryList
+  try {
+    reducedMotionMedia = window.matchMedia(TREE_ANIMATION_REDUCED_MOTION_MEDIA)
+    desktopMedia = window.matchMedia(TREE_ANIMATION_DESKTOP_MEDIA)
+  } catch {
+    stage.dataset.treeAnimation = 'static'
+    onStateChange?.('static')
+    return () => {
+      delete stage.dataset.treeAnimation
+      delete stage.dataset.treeAnimationPlays
+    }
+  }
 
   let disposed = false
   let hasPlayed = false
+  let hasMutatedSvg = false
   let playCount = 0
   let observer: IntersectionObserver | null = null
   let gsapContext: GsapContext | null = null
   let activeTimeline: GsapTimeline | null = null
   let loadedGsap: GsapInstance | null = null
   let loadingPromise: Promise<GsapInstance | null> | null = null
+  let loadTimer: number | null = null
+
+  const clearLoadTimeout = () => {
+    if (loadTimer !== null) {
+      window.clearTimeout(loadTimer)
+      loadTimer = null
+    }
+  }
 
   const setState = (next: TreeAnimationState) => {
     if (disposed) return
@@ -547,31 +608,86 @@ export function attachTreeAnimation({
 
   const disconnectObserver = () => {
     if (observer) {
-      observer.disconnect()
+      try {
+        observer.disconnect()
+      } catch {
+        // Ignorar errores de limpieza de observer al desmontar.
+      }
       observer = null
     }
   }
 
   const killAnimation = (revert: boolean) => {
-    if (activeTimeline) {
-      activeTimeline.kill()
-      activeTimeline = null
-    }
-    if (gsapContext) {
-      if (revert) {
-        gsapContext.revert()
-        clearAnimatedSvgInlineStyles(svg)
-      } else {
-        gsapContext.kill()
+    const timeline = activeTimeline
+    const context = gsapContext
+    const shouldClearStyles = revert && (hasMutatedSvg || timeline !== null || context !== null)
+
+    activeTimeline = null
+    gsapContext = null
+
+    if (timeline) {
+      try {
+        timeline.kill()
+      } catch {
+        // Ignorar errores al detener timeline durante desmontaje o recuperación.
       }
-      gsapContext = null
+    }
+    if (context) {
+      try {
+        if (revert) {
+          context.revert()
+        } else {
+          context.kill()
+        }
+      } catch {
+        // Ignorar errores al revertir contexto; limpiamos estilos inline a continuación.
+      }
+    }
+    if (shouldClearStyles) {
+      hasMutatedSvg = false
+      clearAnimatedSvgInlineStyles(svg)
     }
   }
 
   const settleStatic = (state: 'completed' | 'reduced' | 'static') => {
+    clearLoadTimeout()
     disconnectObserver()
     killAnimation(true)
     setState(state)
+  }
+
+  const ensureGsap = (): Promise<GsapInstance | null> => {
+    if (loadedGsap) return Promise.resolve(loadedGsap)
+    if (!loadingPromise) {
+      loadingPromise = new Promise<GsapInstance | null>((resolve) => {
+        let settled = false
+        const finish = (instance: GsapInstance | null) => {
+          if (settled) return
+          settled = true
+          clearLoadTimeout()
+          if (instance) {
+            loadedGsap = instance
+          }
+          resolve(instance)
+        }
+
+        if (Number.isFinite(loadTimeoutMs) && loadTimeoutMs > 0) {
+          loadTimer = window.setTimeout(() => {
+            finish(null)
+          }, loadTimeoutMs)
+        }
+
+        try {
+          Promise.resolve(loadGsap()).then(
+            (instance) => finish(isValidGsapInstance(instance) ? instance : null),
+            () => finish(null),
+          )
+        } catch {
+          finish(null)
+        }
+      })
+    }
+    return loadingPromise
   }
 
   const triggerOnce = () => {
@@ -597,42 +713,60 @@ export function attachTreeAnimation({
         return
       }
 
-      playCount += 1
-      stage.dataset.treeAnimationPlays = String(playCount)
+      let completedSync = false
+      let createdTimeline: GsapTimeline | null = null
+      hasMutatedSvg = true
 
       try {
         gsapContext = gsapInstance.context(() => {
-          activeTimeline = buildTreeAnimationTimeline(gsapInstance, svg, () => {
+          createdTimeline = buildTreeAnimationTimeline(gsapInstance, svg, () => {
+            completedSync = true
             if (disposed) return
             activeTimeline = null
+            hasMutatedSvg = false
             if (gsapContext) {
               // Cada tween ya limpió sus estilos inline con `clearProps`; `kill()` libera
               // referencias sin rebobinar la timeline al estado inicial.
-              gsapContext.kill()
+              try {
+                gsapContext.kill()
+              } catch {
+                // Ignorar errores al liberar referencias tras completar.
+              }
               gsapContext = null
             }
             setState('completed')
           })
         }, stage)
 
+        if (!createdTimeline) {
+          settleStatic('static')
+          return
+        }
+
+        playCount += 1
+        stage.dataset.treeAnimationPlays = String(playCount)
+
+        if (completedSync) {
+          activeTimeline = null
+          hasMutatedSvg = false
+          if (gsapContext) {
+            try {
+              gsapContext.kill()
+            } catch {
+              // Ignorar errores al liberar referencias tras completar.
+            }
+            gsapContext = null
+          }
+          setState('completed')
+          return
+        }
+
+        activeTimeline = createdTimeline
         setState('playing')
       } catch {
         settleStatic('static')
       }
     })
-  }
-
-  const ensureGsap = (): Promise<GsapInstance | null> => {
-    if (loadedGsap) return Promise.resolve(loadedGsap)
-    if (!loadingPromise) {
-      loadingPromise = loadGsap()
-        .then((instance) => {
-          loadedGsap = instance
-          return instance
-        })
-        .catch(() => null)
-    }
-    return loadingPromise
   }
 
   const armDesktopObserver = () => {
@@ -665,18 +799,22 @@ export function attachTreeAnimation({
       (a, b) => a - b,
     )
 
-    observer = new window.IntersectionObserver(
-      (entries) => {
-        if (disposed || hasPlayed) return
-        const match = entries.find((entry) => entry.target === section) ?? entries[0]
-        if (!match) return
-        if (shouldTriggerTreeAnimation(match, window.innerHeight, threshold)) {
-          triggerOnce()
-        }
-      },
-      { threshold: thresholds },
-    )
-    observer.observe(section)
+    try {
+      observer = new window.IntersectionObserver(
+        (entries) => {
+          if (disposed || hasPlayed) return
+          const match = entries.find((entry) => entry.target === section) ?? entries[0]
+          if (!match) return
+          if (shouldTriggerTreeAnimation(match, window.innerHeight, threshold)) {
+            triggerOnce()
+          }
+        },
+        { threshold: thresholds },
+      )
+      observer.observe(section)
+    } catch {
+      settleStatic('static')
+    }
   }
 
   const onReducedMotionChange = (event: MediaQueryListEvent) => {
@@ -710,16 +848,17 @@ export function attachTreeAnimation({
     }
   }
 
-  reducedMotionMedia.addEventListener('change', onReducedMotionChange)
-  desktopMedia.addEventListener('change', onDesktopChange)
+  addMediaQueryListener(reducedMotionMedia, onReducedMotionChange)
+  addMediaQueryListener(desktopMedia, onDesktopChange)
 
   armDesktopObserver()
 
   return () => {
     if (disposed) return
     disposed = true
-    reducedMotionMedia.removeEventListener('change', onReducedMotionChange)
-    desktopMedia.removeEventListener('change', onDesktopChange)
+    clearLoadTimeout()
+    removeMediaQueryListener(reducedMotionMedia, onReducedMotionChange)
+    removeMediaQueryListener(desktopMedia, onDesktopChange)
     disconnectObserver()
     killAnimation(true)
     delete stage.dataset.treeAnimation

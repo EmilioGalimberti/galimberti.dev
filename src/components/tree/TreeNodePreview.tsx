@@ -1,5 +1,6 @@
 import type { RefObject } from 'react'
 import type { TreeNode } from '../../lib/tree-schema'
+import { TreeBandGlyph } from './TreeBandGlyph'
 
 /**
  * Preview HTML accesible asociado al nodo activo del árbol (F017, D005).
@@ -43,7 +44,10 @@ export function TreeNodePreview({
       className="tree-preview"
     >
       <div className="tree-preview__meta">
-        <span className="tree-preview__section">{sectionLabel}</span>
+        <span className="tree-preview__section">
+          <TreeBandGlyph section={node.section} className="h-4 w-4 shrink-0" />
+          <span>{sectionLabel}</span>
+        </span>
         {node.isPlaceholder ? <span className="tree-preview__badge">Prototipo</span> : null}
       </div>
 
