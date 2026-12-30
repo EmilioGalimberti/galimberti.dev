@@ -100,6 +100,13 @@ La lista representa los mismos datos y enlaces, no una segunda fuente de conteni
 - Sin errores de consola al desmontar la página o navegar.
 - Limpiar observers, timelines y listeners.
 
+### Implementado en F020
+
+- **Degradación segura ante fallos de GSAP y entorno (`src/lib/tree-animation.ts`, `src/components/tree/NarrativeTree.tsx`):** protege la carga diferida de `gsap` frente a excepciones síncronas, rechazos de red, módulos incompletos y respuestas colgadas (`TREE_ANIMATION_LOAD_TIMEOUT_MS = 4000`), encapsula `IntersectionObserver` y `matchMedia` (con respaldo legacy `addListener`/`removeListener`) y hace tolerante a fallos la limpieza de timeline, contexto y estilos inline al desmontar o abortar. Un fallo en inicialización asienta el árbol en estado `static` visible y mantiene los 10 enlaces operativos antes, durante y después.
+- **Movimiento reducido inmediato y en vivo (`src/styles/tree.css`, `src/lib/tree-animation.ts`):** bajo `prefers-reduced-motion: reduce` nunca se descarga `gsap`, se desactivan todas las transiciones (`transition: none !important` sobre `.tree-svg *`, preview y controles mobile) y transformaciones decorativas de hover/active para que tanto la carga inicial como la activación en caliente a mitad de una secuencia asienten el árbol completo al instante sin flash ni estilos residuales.
+- **Comprensión sin depender de color ni animación (`src/components/tree/TreeSvg.tsx`, `src/components/tree/TreeNodePreview.tsx`, `src/styles/tree.css`):** agrupa los anclajes SVG en tres `<g role="group">` semánticos (`Raíces`, `Tronco`, `Frutos`) con nombre y descripción, acompaña el nombre de sección en `TreeNodePreview` con el mismo `TreeBandGlyph` geométrico que la leyenda desktop y la vista mobile, preserva la visibilidad del nodo enfocado aun tras cerrar el preview con `Escape` durante `waiting`/`playing`, y agrega soporte dedicado para `@media (forced-colors: active)`.
+- **Cobertura automatizada (`tests/unit/tree-resilience.test.tsx`, `tests/e2e/tree-resilience.spec.ts`):** valida movimiento reducido inicial y en vivo en `1440px`, `768px`, `390px` y `320px`, aborto real del chunk de GSAP en red, enlaces y foco antes/durante/después de la animación, navegación repetida Home ↔ Artículos (`Link`, `Enter`, `Back`/`Forward`) con instrumentación de `IntersectionObserver` activos (`0` fugas en artículos), y claridad visual en escala de grises y alto contraste.
+
 ## Evidencia necesaria
 
 - Video o secuencia de capturas de la animación si la herramienta lo permite.

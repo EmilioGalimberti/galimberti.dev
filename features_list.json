@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "galimberti.dev",
   "updatedAt": "2026-12-30",
-  "currentFeatureId": "F019",
+  "currentFeatureId": "F020",
   "policy": {
     "userSelectsFeature": true,
     "oneFeatureAtATime": true,
@@ -473,7 +473,7 @@
       "title": "Resiliencia y reduced motion del árbol",
       "phase": "tree",
       "mvp": true,
-      "status": "pending",
+      "status": "review",
       "dependsOn": ["F017", "F018", "F019"],
       "description": "Garantizar árbol completo con movimiento reducido y navegación funcional si la animación falla o se desmonta.",
       "acceptanceCriteria": [
