@@ -373,7 +373,7 @@
       "title": "Árbol SVG estático por capas",
       "phase": "tree",
       "mvp": true,
-      "status": "review",
+      "status": "done",
       "dependsOn": ["F003", "F015"],
       "description": "Diseñar e implementar raíces, tronco, ramas, frutos y anclajes con arte SVG limpio y responsive, sin animación todavía.",
       "acceptanceCriteria": [
@@ -387,7 +387,11 @@
         "Se comprueba que el contenido y los nodos no dependen de animación."
       ],
       "docs": ["docs/TREE.md", "docs/decisions/D005-svg-tree.md"],
-      "approval": null
+      "approval": {
+        "by": "user",
+        "date": "2026-12-19",
+        "confirmation": "F016 aprobada, pero esta sujeto a reveer el estilo del arbol, se esperara a completar hasta F020 para reveer el estilo y animaciones"
+      }
     },
     {
       "id": "F017",
