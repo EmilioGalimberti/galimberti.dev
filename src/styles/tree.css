@@ -1,0 +1,180 @@
+/*
+ * Estilos específicos del árbol SVG estático por capas (F016, D005).
+ *
+ * Todo color, tipografía y radio proviene de los tokens de `tokens.css` (F003).
+ * Sin animaciones ni dependencias de GSAP: el árbol se presenta completo desde
+ * el primer render HTML y expone clases y atributos estables para F017/F019.
+ */
+
+.tree-stage {
+  position: relative;
+  width: 100%;
+  max-width: 54rem;
+  margin-inline: auto;
+}
+
+.tree-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(76vh, 48rem);
+  overflow: visible;
+}
+
+/* Capas base de trazos: curvas suaves, sin relleno, preparadas para dasharray */
+.tree-path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tree-path--strata-horizon {
+  stroke: var(--color-line);
+  stroke-width: 1.25;
+  stroke-dasharray: 4 6;
+}
+
+.tree-path--strata-guide {
+  stroke: var(--color-line);
+  stroke-width: 1;
+}
+
+.tree-path--strata-axis {
+  stroke: var(--color-line);
+  stroke-width: 1;
+}
+
+.tree-path--raiz-primary {
+  stroke: var(--color-line-strong);
+  stroke-width: 2.1;
+}
+
+.tree-path--raiz-spine {
+  stroke: var(--color-brand);
+  stroke-width: 2;
+  stroke-opacity: 0.62;
+}
+
+.tree-path--raiz-secondary {
+  stroke: var(--color-line-strong);
+  stroke-width: 1.3;
+  stroke-opacity: 0.5;
+}
+
+.tree-path--tronco-contour {
+  stroke: var(--color-line-strong);
+  stroke-width: 2.1;
+}
+
+.tree-path--tronco-spine {
+  stroke: var(--color-brand);
+  stroke-width: 2.25;
+  stroke-opacity: 0.72;
+}
+
+.tree-path--tronco-spur {
+  stroke: var(--color-line-strong);
+  stroke-width: 1.75;
+}
+
+.tree-path--rama-canopy {
+  stroke: var(--color-line-strong);
+  stroke-width: 1;
+  stroke-dasharray: 3 7;
+  stroke-opacity: 0.38;
+}
+
+.tree-path--rama-primary {
+  stroke: var(--color-line-strong);
+  stroke-width: 2.1;
+}
+
+.tree-path--rama-spine {
+  stroke: var(--color-brand);
+  stroke-width: 2;
+  stroke-opacity: 0.68;
+}
+
+.tree-path--rama-secondary {
+  stroke: var(--color-line-strong);
+  stroke-width: 1.3;
+  stroke-opacity: 0.55;
+}
+
+/* Etiquetas discretas del plano arquitectónico (solo >= 640px) */
+.tree-diagram-label {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  fill: var(--color-ink-faint);
+}
+
+.tree-diagram-label--fruto {
+  fill: var(--color-brand);
+}
+
+/* Capa de frutos: halo botánico distintivo en forma y escala */
+.tree-fruit-disc {
+  fill: var(--color-tint);
+  fill-opacity: 0.85;
+}
+
+.tree-fruit-orbit {
+  fill: none;
+  stroke: var(--color-brand);
+  stroke-width: 1.25;
+  stroke-opacity: 0.52;
+  stroke-dasharray: 3 5;
+}
+
+.tree-fruit-ring {
+  fill: none;
+  stroke: var(--color-brand);
+  stroke-width: 1.7;
+}
+
+.tree-fruit-calyx {
+  fill: none;
+  stroke: var(--color-brand);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-opacity: 0.75;
+}
+
+/* Anclajes de nodos: formas distintas por sección (no dependen solo del color) */
+.tree-anchor-raiz-frame {
+  fill: var(--color-surface);
+  stroke: var(--color-line-strong);
+  stroke-width: 1.9;
+  stroke-linejoin: round;
+}
+
+.tree-anchor-raiz-core {
+  fill: var(--color-ink-muted);
+}
+
+.tree-anchor-tronco-outer {
+  fill: var(--color-surface);
+  stroke: var(--color-line-strong);
+  stroke-width: 1.9;
+}
+
+.tree-anchor-tronco-inner {
+  fill: var(--color-tint);
+  stroke: var(--color-brand);
+  stroke-width: 1.3;
+}
+
+.tree-anchor-tronco-core {
+  fill: var(--color-ink);
+}
+
+.tree-anchor-fruto-outer {
+  fill: var(--color-surface);
+  stroke: var(--color-brand);
+  stroke-width: 2;
+}
+
+.tree-anchor-fruto-core {
+  fill: var(--color-brand);
+}
