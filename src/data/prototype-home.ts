@@ -60,16 +60,15 @@ export const prototypeHomeContent: PrototypeHomeContent = {
     {
       id: 'trayectoria',
       eyebrow: 'Trayectoria',
-      title: 'Un recorrido leído como árbol, de la base a los proyectos',
+      title: 'El árbol de mi trayectoria',
       summary:
-        'El árbol organiza mi perfil en tres niveles para que puedas explorar rápidamente mi base personal, mi formación en sistemas y los proyectos desarrollados.',
+        'Recorrido visual por mis raíces personales, la formación en Ingeniería en Sistemas y los proyectos desarrollados.',
       paragraphs: [
-        'En lugar de una lista aislada de tecnologías, el recorrido conecta de dónde vengo con lo que estoy construyendo: raíces para los hábitos y valores, tronco para la formación universitaria y frutos para las aplicaciones realizadas.',
-        'Cada nodo muestra un resumen breve al pasar el cursor o navegar con teclado y abre un artículo pensado para leerse en pocos minutos, con contexto claro y sin asumir conocimientos técnicos profundos.',
+        'La sección de trayectoria presenta únicamente el título y el árbol interactivo para que la metáfora visual hable por sí misma.',
       ],
       isPlaceholder: true,
       placeholderNote:
-        'Copy editable de la sección Trayectoria (F021); actualizable libremente por Emilio desde este archivo.',
+        'Título editable de la sección Trayectoria (F021); los párrafos no se renderizan sobre el árbol para evitar sobre-explicar la metáfora.',
     },
     {
       id: 'proyectos',
@@ -101,15 +100,15 @@ export const prototypeHomeContent: PrototypeHomeContent = {
     {
       id: 'contacto',
       eyebrow: 'Contacto',
-      title: 'Canales directos para conversar sobre oportunidades y proyectos',
+      title: 'Canales directos',
       summary:
-        'Si querés conversar sobre oportunidades laborales, proyectos o conocer más sobre mi recorrido, podés escribirme o revisar mis perfiles directamente.',
+        'Para oportunidades laborales, proyectos o consultas sobre mi perfil directamente desde el pie del sitio.',
       paragraphs: [
-        'Sin formularios intermedios: elegí el canal que te resulte más cómodo para ver código publicado, revisar mi perfil profesional o acceder al currículum.',
+        'Los canales confirmados viven concentrados en el footer (#contacto) para evitar duplicaciones al cierre de la página.',
       ],
       isPlaceholder: true,
       placeholderNote:
-        'Copy editable de la sección Contacto (F021); actualizable con el mensaje final que elija Emilio.',
+        'Metadato editorial de Contacto (F021); el bloque visible vive integrado en SiteFooter (#contacto).',
     },
   ],
 }

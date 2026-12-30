@@ -1,7 +1,6 @@
-import { contactSource, siteOwner } from '../data/contact'
+import { siteOwner } from '../data/contact'
 import { prototypeHomeContent } from '../data/prototype-home'
 import { getArticleBySlug } from './articles'
-import { resolveContact, type ContactEntry, type ContactKey, type ContactSource } from './contact'
 import {
   HOME_SECTION_IDS,
   type HomeSectionFixture,
@@ -14,10 +13,9 @@ import type { ResolvedTree } from './tree-schema'
 /**
  * Capa de datos y presentación para las secciones de la home (F021, D024).
  *
- * Mantiene desacoplados los textos de la home (`src/data/prototype-home.ts`),
- * los artículos del árbol (`src/lib/tree.ts` + `src/lib/articles.ts`) y los
- * canales de contacto confirmados (`src/data/contact.ts`) respecto de los
- * componentes visuales de `src/components/home/`.
+ * Mantiene desacoplados los textos de la home (`src/data/prototype-home.ts`)
+ * y los artículos del árbol (`src/lib/tree.ts` + `src/lib/articles.ts`)
+ * respecto de los componentes visuales de `src/components/home/`.
  */
 
 export const HOME_SECTION_NAV_LABELS: Record<HomeSectionId, string> = {
@@ -35,12 +33,6 @@ export type FeaturedProjectItem = {
   readonly href: string
   readonly tags: readonly string[]
   readonly order: number
-}
-
-export type HomeContactChannel = ContactEntry & {
-  readonly subtitle: string
-  readonly description: string
-  readonly displayTarget: string
 }
 
 export type ConfirmedProfileFact = {
@@ -66,28 +58,6 @@ const TOPIC_TAG_LABELS: Record<string, string> = {
   pruebas: 'Pruebas',
   sistemas: 'Sistemas',
   web: 'Web',
-}
-
-const CONTACT_CHANNEL_COPY: Record<
-  ContactKey,
-  { readonly subtitle: string; readonly description: string }
-> = {
-  email: {
-    subtitle: 'Correo directo',
-    description: 'Canal principal para consultas de selección, entrevistas o propuestas.',
-  },
-  github: {
-    subtitle: 'Código y proyectos',
-    description: 'Repositorios públicos, historial de commits y documentación técnica.',
-  },
-  linkedin: {
-    subtitle: 'Perfil profesional',
-    description: 'Recorrido académico, contexto profesional y mensajería directa.',
-  },
-  cv: {
-    subtitle: 'Currículum vitae',
-    description: 'Resumen del perfil en formato PDF listo para leer o compartir.',
-  },
 }
 
 /** Formatea una etiqueta técnica de frontmatter en texto claro para RR. HH. */
@@ -152,44 +122,6 @@ export function getFeaturedProjects(
       href: node.href,
       tags: visibleTags,
       order: node.order,
-    }
-  })
-}
-
-/** Texto compacto y verificable del destino de cada canal de contacto. */
-export function formatContactDisplayTarget(entry: ContactEntry): string {
-  if (entry.kind === 'mail') {
-    return entry.href.replace(/^mailto:/i, '')
-  }
-
-  if (entry.href.startsWith('/')) {
-    return entry.href
-  }
-
-  try {
-    const url = new URL(entry.href)
-    if (entry.key === 'cv' && url.hostname === 'drive.google.com') {
-      return 'PDF en Google Drive'
-    }
-    const cleanHost = url.hostname.replace(/^www\./, '')
-    const cleanPath = url.pathname.replace(/\/+$/, '')
-    return cleanPath && cleanPath !== '/' ? `${cleanHost}${cleanPath}` : cleanHost
-  } catch {
-    return entry.href
-  }
-}
-
-/** Canales reales de `#contacto`, filtrados y validados desde `resolveContact()`. */
-export function getHomeContactChannels(
-  source: ContactSource = contactSource,
-): readonly HomeContactChannel[] {
-  return resolveContact(source).map((entry) => {
-    const copy = CONTACT_CHANNEL_COPY[entry.key]
-    return {
-      ...entry,
-      subtitle: copy.subtitle,
-      description: copy.description,
-      displayTarget: formatContactDisplayTarget(entry),
     }
   })
 }

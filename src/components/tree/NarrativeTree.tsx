@@ -31,10 +31,13 @@ import { TreeSvg } from './TreeSvg'
 
 export type NarrativeTreeProps = {
   tree?: ResolvedTree
+  /** ID de anchor opcional (ej. `trayectoria` en la home para F021/F022). */
+  id?: string
+  /** Título visible sobre el árbol; por defecto mantiene el recorrido sin sobre-explicarlo. */
+  title?: string
   /**
-   * Nivel semántico del encabezado del árbol (`2` cuando se usa de forma
-   * independiente; `3` cuando vive dentro de `#trayectoria` en la home para
-   * mantener una jerarquía de headings sin saltos).
+   * Nivel semántico del encabezado del árbol (`2` cuando es sección principal
+   * de la home; `3` si se anida bajo otro `<h2>`).
    */
   headingLevel?: 2 | 3
 }
@@ -47,8 +50,14 @@ type ActivePreviewState = {
 
 const HOVER_WARM_WINDOW_MS = 300
 const TOUCH_FOCUS_SUPPRESS_MS = 500
+const DEFAULT_TREE_TITLE = 'El árbol de mi trayectoria'
 
-export function NarrativeTree({ tree = getTree(), headingLevel = 2 }: NarrativeTreeProps) {
+export function NarrativeTree({
+  tree = getTree(),
+  id,
+  title = DEFAULT_TREE_TITLE,
+  headingLevel = 2,
+}: NarrativeTreeProps) {
   const instanceId = useId()
   const previewId = `${instanceId}-tree-preview`
   const previewSummaryId = `${instanceId}-tree-preview-summary`
@@ -293,30 +302,21 @@ export function NarrativeTree({ tree = getTree(), headingLevel = 2 }: NarrativeT
   const TreeHeadingTag = headingLevel === 3 ? 'h3' : 'h2'
   const treeHeadingClass =
     headingLevel === 3
-      ? 'text-xl font-medium tracking-tight text-balance text-ink sm:text-2xl'
-      : 'text-2xl font-medium tracking-tight text-balance text-ink sm:text-3xl'
+      ? 'm-0 max-w-(--measure-prose) break-words text-xl font-medium tracking-tight text-balance text-ink sm:text-2xl'
+      : 'm-0 max-w-(--measure-prose) break-words text-2xl font-medium tracking-tight text-balance text-ink sm:text-3xl'
   const mobileGroupHeadingLevel = headingLevel === 3 ? 4 : 3
 
   return (
     <section
       ref={sectionRef}
+      id={id}
       data-narrative-tree
       aria-labelledby="tree-section-heading"
-      className="flex flex-col gap-8 sm:gap-10"
+      className="flex min-w-0 flex-col gap-8 scroll-mt-8 sm:gap-10 sm:scroll-mt-10"
     >
-      <div className="flex max-w-(--measure-prose) flex-col gap-3">
-        <TreeHeadingTag id="tree-section-heading" className={treeHeadingClass}>
-          Raíces, tronco y frutos
-        </TreeHeadingTag>
-        <p className="hidden text-base text-ink-muted sm:block">
-          Recorrido por raíces, formación en sistemas y proyectos: cada nodo muestra un resumen al
-          pasar el cursor o enfocarlo con teclado y abre el artículo completo.
-        </p>
-        <p className="text-sm text-ink-muted sm:hidden">
-          Recorrido por raíces, formación en sistemas y proyectos: elegí un nivel del árbol o tocá
-          cualquier artículo para abrirlo.
-        </p>
-      </div>
+      <TreeHeadingTag id="tree-section-heading" className={treeHeadingClass}>
+        {title}
+      </TreeHeadingTag>
 
       <div data-tree-desktop className="hidden sm:flex sm:flex-col sm:gap-10">
         <div ref={stageRef} className="tree-stage">

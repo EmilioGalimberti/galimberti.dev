@@ -3,10 +3,10 @@ import { HOME_SECTION_NAV_LABELS } from '../../lib/home-sections'
 import type { HomeSectionFixture } from '../../lib/prototype-content'
 
 /**
- * Retícula editorial compartida para las secciones principales de la home (F021, D024).
+ * Retícula editorial compartida para las secciones editoriales de la home (F021, D024).
  *
- * - Asigna el `id` canónico (`trayectoria`, `proyectos`, `sobre-mi`, `contacto`)
- *   con `scroll-margin-top` para que el salto por anchor aterrice con aire.
+ * - Asigna el `id` canónico (`proyectos`, `sobre-mi`) con `scroll-margin-top`
+ *   para que el salto por anchor aterrice con aire.
  * - Separa cada sección con una línea hairline (`border-line`) y espacio
  *   negativo generoso sobre `--color-canvas`, sin cajas ni sombras decorativas.
  * - Nunca muestra badges ni aclaraciones de prototipo en la interfaz visible.

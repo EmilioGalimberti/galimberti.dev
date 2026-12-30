@@ -1,17 +1,12 @@
-import { Hero } from '../components/Hero'
 import { HomeAboutSection } from '../components/home/HomeAboutSection'
-import { HomeContactSection } from '../components/home/HomeContactSection'
 import { HomeProjectsSection } from '../components/home/HomeProjectsSection'
-import { HomeSectionShell } from '../components/home/HomeSectionShell'
+import { Hero } from '../components/Hero'
 import { Page } from '../components/layout/Page'
 import { NarrativeTree } from '../components/tree/NarrativeTree'
-import { contactSource } from '../data/contact'
 import { prototypeHomeContent } from '../data/prototype-home'
-import type { ContactSource } from '../lib/contact'
 import {
   getConfirmedProfileFacts,
   getFeaturedProjects,
-  getHomeContactChannels,
   getHomeSectionsMap,
 } from '../lib/home-sections'
 import type { PrototypeHomeContent } from '../lib/prototype-content'
@@ -22,33 +17,27 @@ import { useDocumentTitle } from '../lib/use-document-title'
 /**
  * Home del portafolio (F007–F009, F016–F021, D024).
  *
- * Recorrido editorial completo orientado a RR. HH. y equipos:
+ * Recorrido editorial orientado a RR. HH. y equipos:
  * 1. Hero de primer viewport con fotografía LED dot-matrix y campo azul reactivo.
- * 2. `#trayectoria`: introducción al perfil en formato árbol + `NarrativeTree`
- *    (SVG interactivo con GSAP en desktop/tablet y diagrama + lista en mobile).
+ * 2. `#trayectoria`: el árbol interactivo directamente con su título, dejando que
+ *    la metáfora visual hable por sí misma sin sobre-explicaciones.
  * 3. `#proyectos`: acceso directo a los casos de estudio (`fruto`) sin duplicar
  *    contenido editorial.
  * 4. `#sobre-mi`: presentación clara para RR. HH. junto a ficha de datos
  *    confirmados del perfil.
- * 5. `#contacto`: canales directos validados desde `src/data/contact.ts`, sin
- *    formularios ni enlaces inventados.
+ * 5. `#contacto`: vive directamente en `SiteFooter` (`<footer id="contacto">`),
+ *    concentrando los canales confirmados sin duplicar enlaces al final de la home.
  */
 export type HomeProps = {
   content?: PrototypeHomeContent
   tree?: ResolvedTree
-  contact?: ContactSource
 }
 
-export function Home({
-  content = prototypeHomeContent,
-  tree = getTree(),
-  contact = contactSource,
-}: HomeProps) {
+export function Home({ content = prototypeHomeContent, tree = getTree() }: HomeProps) {
   useDocumentTitle()
 
   const sections = getHomeSectionsMap(content)
   const featuredProjects = getFeaturedProjects(tree)
-  const contactChannels = getHomeContactChannels(contact)
   const confirmedFacts = getConfirmedProfileFacts()
 
   return (
@@ -56,16 +45,16 @@ export function Home({
       <Hero />
 
       <Page padding="section" className="gap-(--section-gap)">
-        <HomeSectionShell
-          section={sections.trayectoria}
-          below={<NarrativeTree tree={tree} headingLevel={3} />}
+        <NarrativeTree
+          id="trayectoria"
+          title={sections.trayectoria.title}
+          tree={tree}
+          headingLevel={2}
         />
 
         <HomeProjectsSection section={sections.proyectos} projects={featuredProjects} />
 
         <HomeAboutSection section={sections['sobre-mi']} facts={confirmedFacts} />
-
-        <HomeContactSection section={sections.contacto} channels={contactChannels} />
       </Page>
     </>
   )
