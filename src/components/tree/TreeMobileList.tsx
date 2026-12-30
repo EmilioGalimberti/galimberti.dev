@@ -121,12 +121,6 @@ export function TreeMobileList({ tree, headingLevel = 3 }: TreeMobileListProps) 
                       <span id={summaryId} className="tree-mobile-item__summary">
                         {node.summary}
                       </span>
-
-                      {node.isPlaceholder ? (
-                        <span className="tree-mobile-item__meta">
-                          <span className="tree-mobile-item__badge">Prototipo</span>
-                        </span>
-                      ) : null}
                     </RouterAwareArticleLink>
                   </li>
                 )

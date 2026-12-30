@@ -6,12 +6,11 @@ import { TreeBandGlyph } from '../tree/TreeBandGlyph'
 import { HomeSectionShell } from './HomeSectionShell'
 
 /**
- * Sección `#proyectos` de la home (F021).
+ * Sección `#proyectos` de la home (F021, D024).
  *
  * Ofrece un acceso directo y escaneable para RR. HH. a los casos de estudio de
  * la banda `fruto`, reutilizando exactamente los mismos datos del árbol y MDX
- * sin duplicar copy ni hardcodear slugs. Usa una lista editorial separada por
- * líneas finas en lugar de tarjetas SaaS genéricas.
+ * sin duplicar copy ni hardcodear slugs.
  */
 type RouterAwareLinkProps = ComponentPropsWithoutRef<'a'> & {
   href: string
@@ -71,17 +70,9 @@ export function HomeProjectsSection({ section, projects }: HomeProjectsSectionPr
                 data-home-project-link={project.id}
                 className="group flex min-h-11 min-w-0 flex-col gap-3 rounded-(--radius-sm) px-0 py-6 text-ink no-underline touch-manipulation transition-[background-color,color] duration-(--duration-fast) ease-(--ease-out) hover:bg-surface/85 sm:-mx-3 sm:px-3"
               >
-                <div className="flex min-w-0 flex-col gap-1.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-                  <h3 className="m-0 min-w-0 flex-1 break-words text-lg font-medium tracking-tight text-balance text-ink transition-[color] duration-(--duration-fast) ease-(--ease-out) group-hover:text-brand sm:text-xl">
-                    {project.title}
-                  </h3>
-
-                  {project.isPlaceholder ? (
-                    <span className="max-w-full min-w-0 break-words font-mono text-xs tracking-label text-ink-faint sm:shrink-0">
-                      Ejemplo de prototipo
-                    </span>
-                  ) : null}
-                </div>
+                <h3 className="m-0 max-w-(--measure-prose) min-w-0 break-words text-lg font-medium tracking-tight text-balance text-ink transition-[color] duration-(--duration-fast) ease-(--ease-out) group-hover:text-brand sm:text-xl">
+                  {project.title}
+                </h3>
 
                 <p className="m-0 max-w-(--measure-prose) break-words text-sm leading-relaxed text-ink-muted sm:text-base">
                   {project.summary}

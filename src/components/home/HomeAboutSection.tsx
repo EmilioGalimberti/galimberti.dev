@@ -3,12 +3,11 @@ import type { HomeSectionFixture } from '../../lib/prototype-content'
 import { HomeSectionShell } from './HomeSectionShell'
 
 /**
- * Sección `#sobre-mi` de la home (F021).
+ * Sección `#sobre-mi` de la home (F021, D024).
  *
- * Separa de forma transparente los datos confirmados de Emilio (ficha sobria en
- * el carril izquierdo: nombre, carrera, propósito del sitio y estado editorial)
- * de los párrafos de prototipo orientados a RR. HH. (columna principal), sin
- * inventar años de cursada, experiencia laboral ni métricas.
+ * Presenta el perfil de Emilio orientado a RR. HH. y equipos junto a una ficha
+ * sobria con los datos confirmados en el carril izquierdo, sin notas de
+ * prototipo ni afirmaciones no verificadas.
  */
 export type HomeAboutSectionProps = {
   section: HomeSectionFixture
@@ -18,7 +17,7 @@ export type HomeAboutSectionProps = {
 export function HomeAboutSection({ section, facts }: HomeAboutSectionProps) {
   const aside = (
     <div className="flex flex-col gap-3 border-t border-line/70 pt-4">
-      <p className="m-0 font-mono text-xs tracking-label text-ink-faint">Datos confirmados</p>
+      <p className="m-0 font-mono text-xs tracking-label text-ink-faint">Perfil en síntesis</p>
       <dl
         data-confirmed-profile-facts
         className="m-0 flex flex-col divide-y divide-line/60 border-y border-line/60"
@@ -35,14 +34,5 @@ export function HomeAboutSection({ section, facts }: HomeAboutSectionProps) {
     </div>
   )
 
-  return (
-    <HomeSectionShell section={section} aside={aside}>
-      {section.isPlaceholder ? (
-        <p className="m-0 max-w-(--measure-prose) break-words border-l-2 border-line-strong pl-4 text-sm leading-relaxed text-ink-faint">
-          Nota de prototipo: esta presentación sirve para validar el tono y la lectura; será
-          reemplazada por la biografía definitiva confirmada por Emilio antes del lanzamiento.
-        </p>
-      ) : null}
-    </HomeSectionShell>
-  )
+  return <HomeSectionShell section={section} aside={aside} />
 }

@@ -12,9 +12,9 @@ import { getTree } from './tree'
 import type { ResolvedTree } from './tree-schema'
 
 /**
- * Capa de datos y presentación para las secciones de la home (F021).
+ * Capa de datos y presentación para las secciones de la home (F021, D024).
  *
- * Mantiene desacoplados los textos de prototipo (`src/data/prototype-home.ts`),
+ * Mantiene desacoplados los textos de la home (`src/data/prototype-home.ts`),
  * los artículos del árbol (`src/lib/tree.ts` + `src/lib/articles.ts`) y los
  * canales de contacto confirmados (`src/data/contact.ts`) respecto de los
  * componentes visuales de `src/components/home/`.
@@ -34,7 +34,6 @@ export type FeaturedProjectItem = {
   readonly summary: string
   readonly href: string
   readonly tags: readonly string[]
-  readonly isPlaceholder: boolean
   readonly order: number
 }
 
@@ -152,7 +151,6 @@ export function getFeaturedProjects(
       summary: node.summary,
       href: node.href,
       tags: visibleTags,
-      isPlaceholder: node.isPlaceholder || Boolean(article?.frontmatter.isPlaceholder),
       order: node.order,
     }
   })
@@ -197,37 +195,16 @@ export function getHomeContactChannels(
 }
 
 /**
- * Datos estrictamente confirmados para la ficha de `#sobre-mi`.
- * No agrega universidad, año de cursada, ciudad, clientes ni experiencia no
- * confirmada por Emilio (regla 6 de `AGENTS.md` y `docs/decisions/D013-demo-content.md`).
+ * Datos confirmados para la ficha de `#sobre-mi`.
+ * No inventa universidad, año de cursada, ciudad, clientes ni experiencia no
+ * confirmada por Emilio (regla 6 de `AGENTS.md` y `D024`).
  */
-export function getConfirmedProfileFacts(
-  hasPlaceholders: boolean,
-): readonly ConfirmedProfileFact[] {
+export function getConfirmedProfileFacts(): readonly ConfirmedProfileFact[] {
   return [
     { label: 'Nombre', value: siteOwner },
     { label: 'Carrera', value: 'Ingeniería en Sistemas (en curso)' },
-    { label: 'Audiencia', value: 'RR. HH. y equipos de desarrollo' },
-    {
-      label: 'Estado editorial',
-      value: hasPlaceholders
-        ? 'Prototipo con textos de ejemplo identificados'
-        : 'Contenido confirmado',
-    },
+    { label: 'Enfoque', value: 'Recorrido claro para RR. HH. y equipos' },
   ]
-}
-
-/** Indica si la home incluye actualmente algún bloque o proyecto de prototipo. */
-export function hasPrototypeContent(
-  content: PrototypeHomeContent = prototypeHomeContent,
-  projects: readonly FeaturedProjectItem[] = getFeaturedProjects(),
-): boolean {
-  return (
-    content.placeholderBanner.isPlaceholder ||
-    content.sections.some((section) => section.isPlaceholder) ||
-    content.bands.some((band) => band.isPlaceholder) ||
-    projects.some((project) => project.isPlaceholder)
-  )
 }
 
 export { HOME_SECTION_IDS }
