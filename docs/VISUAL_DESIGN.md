@@ -123,23 +123,26 @@ Concentra contacto, no duplica navegación:
 - Copyright.
 - Omitir campos desconocidos; no usar URLs ficticias como si fueran reales.
 
-### Implementado en F006
+### Implementado en F006 y elevado como cierre `#contacto` en F021
 
 `components/layout/SiteFooter.tsx`, montado en `RootLayout` **después** de `<main>` (landmark
-`contentinfo`, no una barra anclada: `position: static`, sube con el scroll como el header de D012).
+`contentinfo` con `id="contacto"` y `scroll-mt-8 sm:scroll-mt-10`, no una barra anclada:
+`position: static`, sube con el scroll como el header de D012).
 
-- Separador: `border-t border-line` (línea decorativa de 1.5:1, no funcional).
-- Copyright `© <año> Emilio Andrés Galimberti` y los enlaces, en `font-mono text-xs tracking-label
-  text-ink-faint`: etiqueta técnica, 6.36:1 contra el carbón (verificado recalculando desde
-  `tokens.css`, no copiado).
-- Cada enlace mide 44×44 px (`min-h-11`) para touch, con `hover:text-brand` y anillo de foco de 2 px
-  del azul de acento **sin animar**: `transition-colors` de Tailwind v4 incluye `outline-color` y
-  retrasaba la confirmación de foco 120 ms; se retiró del enlace de la marca en el mismo cambio.
-- Fila con `flex-wrap` y `justify-between`: en 320 px el copyright y los enlaces quiebran en dos
-  líneas sin desbordar.
-- Con la configuración actual el pie muestra GitHub, LinkedIn y CV (email pendiente de F034). Un campo
-  mal escrito no desaparece en silencio: `describeContactIssues` lo reporta y `npm run check` falla.
-  No se agregan links a secciones: esa navegación es del header (F022).
+- Concentra el cierre de contacto del sitio entero sin duplicar una sección `#contacto` aparte al
+  pie de la home ni duplicar enlaces de navegación del header (F022).
+- Retícula de 12 columnas alineada con `#proyectos` y `#sobre-mi`: rótulo `Contacto` en el carril
+  izquierdo (`font-mono text-xs tracking-label text-ink-faint`) y banda derecha con encabezado
+  `Canales directos`, una línea breve de contexto y `<nav aria-label="Contacto">` con controles
+  táctiles claros (`min-h-11`, `bg-surface`, `border-line-strong`, texto `--color-ink` con 15.99:1
+  sobre superficie, icono `↗` en `--color-brand` y hover a `--color-raised`/`--color-brand-hover`
+  sin `transition-colors` para que el anillo `:focus-visible` de 2 px sea inmediato).
+- Separador inferior discreto (`border-t border-line/60`) y copyright `© <año> Emilio Andrés Galimberti`
+  en `font-mono text-xs tracking-label text-ink-faint` (6.36:1 contra el carbón).
+- Si no existen canales válidos, se omite el bloque y `<nav aria-label="Contacto">` sin dejar
+  enlaces vacíos. Con la configuración actual muestra GitHub, LinkedIn y CV (email pendiente de
+  F034). Un campo mal escrito no desaparece en silencio: `describeContactIssues` lo reporta y
+  `npm run check` falla.
 
 ## Hero
 
@@ -161,10 +164,10 @@ Ilustración LED dot-matrix blanco y negro (`2688×1512`, [D023](./decisions/D02
 Composición editorial debajo del hero orientada a RR. HH. y equipos, sobre retícula asimétrica de 12 columnas (`4` de rótulo/ficha + `8` de lectura y listas interactivas separadas por líneas hairline `border-line` sobre `--color-canvas`, sin tarjetas con sombras, sin formularios y sin carteles ni badges de prototipo según [D024](./decisions/D024-final-portfolio-no-prototype-ui.md)):
 
 - **Anchors canónicos únicos (`scroll-mt-8 sm:scroll-mt-10`), listos para F022:**
-  - `#trayectoria`: introducción al perfil en formato árbol + `NarrativeTree` con `headingLevel={3}` (`<h3>` para el árbol y `<h4>` para las bandas mobile, manteniendo una jerarquía sin saltos desde el `<h1>` del hero y los `<h2>` de sección).
+  - `#trayectoria`: `NarrativeTree` directo con su único título (`<h2>` «El árbol de mi trayectoria» y `<h3>` para las bandas mobile), sin párrafos explicativos por encima para que la metáfora del árbol hable por sí misma.
   - `#proyectos`: lista editorial de los casos de estudio de la banda `fruto` derivados directamente desde `getTree()` y `getArticleBySlug()` (`src/lib/home-sections.ts`), sin duplicar copy ni hardcodear slugs.
   - `#sobre-mi`: texto de presentación para RR. HH. en medida controlada (`--measure-prose`) acompañado por una ficha separada de datos confirmados (`Nombre`, `Carrera`, `Enfoque`), sin inventar experiencia ni métricas.
-  - `#contacto`: canales directos validados mediante `resolveContact(contactSource)` (actualmente GitHub, LinkedIn y CV; email omitido hasta F034), con targets `≥ 44px` y foco inmediato de `2px` en `--color-brand`.
+  - `#contacto`: integrado directamente en `SiteFooter` (`<footer id="contacto">`), evitando duplicar GitHub, LinkedIn y CV al pie de la home.
 
 ## Interacción
 
