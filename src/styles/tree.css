@@ -659,19 +659,13 @@
     opacity: 1;
   }
 
+  .tree-svg *,
   .tree-preview,
-  .tree-node-marker,
-  .tree-anchor-focus-ring,
-  .tree-node-caption,
-  .tree-anchor-raiz-frame,
-  .tree-anchor-raiz-core,
-  .tree-anchor-tronco-outer,
-  .tree-anchor-fruto-outer,
   .tree-mobile-jump,
   .tree-mobile-item,
   .tree-mobile-item__title,
   .tree-mobile-item__chevron {
-    transition-duration: 0ms;
+    transition: none !important;
   }
 
   .tree-preview,
@@ -691,8 +685,15 @@
     stroke: CanvasText;
   }
 
-  .tree-diagram-label,
-  .tree-node-caption {
+  .tree-diagram-label {
+    fill: CanvasText;
+    stroke: none;
+  }
+
+  .tree-node-caption,
+  .tree-node-link:hover .tree-node-caption,
+  .tree-node-link:focus-visible .tree-node-caption,
+  .tree-node-link[data-active='true'] .tree-node-caption {
     fill: CanvasText;
     stroke: Canvas;
   }
@@ -711,14 +712,26 @@
   .tree-anchor-raiz-frame,
   .tree-anchor-tronco-outer,
   .tree-anchor-tronco-inner,
-  .tree-anchor-fruto-outer {
+  .tree-anchor-fruto-outer,
+  .tree-node-link:hover .tree-anchor-raiz-frame,
+  .tree-node-link:hover .tree-anchor-tronco-outer,
+  .tree-node-link:hover .tree-anchor-fruto-outer,
+  .tree-node-link:focus-visible .tree-anchor-raiz-frame,
+  .tree-node-link:focus-visible .tree-anchor-tronco-outer,
+  .tree-node-link:focus-visible .tree-anchor-fruto-outer,
+  .tree-node-link[data-active='true'] .tree-anchor-raiz-frame,
+  .tree-node-link[data-active='true'] .tree-anchor-tronco-outer,
+  .tree-node-link[data-active='true'] .tree-anchor-fruto-outer {
     fill: Canvas;
     stroke: LinkText;
   }
 
   .tree-anchor-raiz-core,
   .tree-anchor-tronco-core,
-  .tree-anchor-fruto-core {
+  .tree-anchor-fruto-core,
+  .tree-node-link:hover .tree-anchor-raiz-core,
+  .tree-node-link:focus-visible .tree-anchor-raiz-core,
+  .tree-node-link[data-active='true'] .tree-anchor-raiz-core {
     fill: LinkText;
   }
 
@@ -732,7 +745,21 @@
   .tree-preview {
     background-color: Canvas;
     border-color: CanvasText;
+    color: CanvasText;
     box-shadow: none;
+  }
+
+  .tree-preview__section,
+  .tree-preview__title,
+  .tree-preview__summary,
+  .tree-preview__cta {
+    color: CanvasText;
+  }
+
+  .tree-preview__badge {
+    background-color: Canvas;
+    border-color: CanvasText;
+    color: CanvasText;
   }
 
   .tree-mobile-jump:focus-visible,

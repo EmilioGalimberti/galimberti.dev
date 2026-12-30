@@ -45,7 +45,7 @@ export function TreeNodePreview({
     >
       <div className="tree-preview__meta">
         <span className="tree-preview__section">
-          <TreeBandGlyph section={node.section} className="h-3.5 w-3.5 shrink-0" />
+          <TreeBandGlyph section={node.section} className="h-4 w-4 shrink-0" />
           <span>{sectionLabel}</span>
         </span>
         {node.isPlaceholder ? <span className="tree-preview__badge">Prototipo</span> : null}
