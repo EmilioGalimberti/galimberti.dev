@@ -154,6 +154,19 @@ Ilustración LED dot-matrix blanco y negro (`2688×1512`, [D023](./decisions/D02
   verifica sobre los píxeles reales detrás del texto, no sobre `--color-canvas`.
 - Un solo `<h1>` en la página (regla 2 de `ACCESSIBILITY.md`).
 
+## Secciones de la home
+
+### Implementado en F021
+
+Composición editorial debajo del hero orientada a RR. HH. y equipos, sobre retícula asimétrica de 12 columnas (`4` de rótulo/ficha + `8` de lectura y listas interactivas separadas por líneas hairline `border-line` sobre `--color-canvas`, sin tarjetas con sombras ni formularios):
+
+- **Aviso de prototipo (`src/components/home/PrototypeNotice.tsx`):** lee `prototypeHomeContent.placeholderBanner` y desaparece automáticamente cuando el contenido deja de ser `isPlaceholder: true`.
+- **Anchors canónicos únicos (`scroll-mt-8 sm:scroll-mt-10`), listos para F022:**
+  - `#trayectoria`: introducción al perfil en formato árbol + `NarrativeTree` con `headingLevel={3}` (`<h3>` para el árbol y `<h4>` para las bandas mobile, manteniendo una jerarquía sin saltos desde el `<h1>` del hero y los `<h2>` de sección).
+  - `#proyectos`: lista editorial de los casos de estudio de la banda `fruto` derivados directamente desde `getTree()` y `getArticleBySlug()` (`src/lib/home-sections.ts`), sin duplicar copy ni hardcodear slugs y con rótulo `Ejemplo de prototipo` mientras `isPlaceholder` sea `true`.
+  - `#sobre-mi`: texto de presentación para RR. HH. en medida controlada (`--measure-prose`) acompañado por una ficha separada de datos estrictamente confirmados (`Nombre`, `Carrera`, `Audiencia`, `Estado editorial`), sin inventar experiencia ni métricas.
+  - `#contacto`: canales directos validados mediante `resolveContact(contactSource)` (actualmente GitHub, LinkedIn y CV; email omitido hasta F034), con targets `≥ 44px` y foco inmediato de `2px` en `--color-brand`.
+
 ## Interacción
 
 - Hover y focus equivalentes.

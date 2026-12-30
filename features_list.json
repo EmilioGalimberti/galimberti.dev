@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "galimberti.dev",
   "updatedAt": "2026-12-30",
-  "currentFeatureId": "F020",
+  "currentFeatureId": "F021",
   "policy": {
     "userSelectsFeature": true,
     "oneFeatureAtATime": true,
@@ -498,7 +498,7 @@
       "title": "Secciones de home y presentación para RR. HH.",
       "phase": "experience",
       "mvp": true,
-      "status": "pending",
+      "status": "review",
       "dependsOn": ["F007", "F010", "F016"],
       "description": "Componer trayectoria, proyectos, sobre mí y contacto con anchors reales y texto claro, usando fixtures solo donde estén identificados.",
       "acceptanceCriteria": [
