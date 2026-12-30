@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "galimberti.dev",
   "updatedAt": "2026-12-30",
-  "currentFeatureId": "F018",
+  "currentFeatureId": "F019",
   "policy": {
     "userSelectsFeature": true,
     "oneFeatureAtATime": true,
@@ -448,7 +448,7 @@
       "title": "Animación GSAP automática de una sola vez",
       "phase": "tree",
       "mvp": true,
-      "status": "pending",
+      "status": "review",
       "dependsOn": ["F017"],
       "description": "Animar raíces, tronco, ramas, frutos y nodos al entrar en pantalla, sin scrub ni pinning.",
       "acceptanceCriteria": [

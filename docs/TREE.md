@@ -43,6 +43,13 @@ Raíces / tronco / ramas / frutos / anclajes de nodos
 - **Componentes estáticos (`src/components/tree/TreeSvg.tsx`, `src/components/tree/NarrativeTree.tsx`):** renderizan las 6 capas con `id="tree-layer-*"` y `data-tree-layer`, `data-tree-path`, `data-tree-fruit` y `data-tree-anchor` directamente desde `getTree()` sin depender de GSAP ni JavaScript; el árbol completo ya llega en el HTML prerenderizado de `dist/index.html` (~12.5 KB sin comprimir, 68 primitivas, 0 imágenes raster/filtros). `TreeSvg` expone `renderAnchor` para que F017 envuelva cada anclaje con enlaces y previews sin tocar el arte base.
 - **Estilos sobre tokens (`src/styles/tree.css`):** usa exclusivamente tokens de `src/styles/tokens.css` y formas geométricas distintas por sección (rombo en raíces, doble anillo en tronco, halo orbital en frutos) más leyenda HTML accesible para no depender solo del color.
 
+### Implementado en F019
+
+- **Controlador separado con carga diferida (`src/lib/tree-animation.ts`):** desacoplado del arte SVG (`TreeSvg.tsx`) y de los datos del árbol (`src/lib/tree.ts`). Observa `<section data-narrative-tree>` mediante `IntersectionObserver` (`threshold: 0.25`, con resguardo para viewports muy bajos) únicamente en desktop/tablet (`>= 640px`) y cuando no hay `prefers-reduced-motion: reduce`.
+- **Cero GSAP en carga inicial del Hero, mobile o reduced motion:** `gsap` (`^3.15.1`, solo núcleo sin ScrollTrigger/scrub/pinning) se importa dinámicamente (`import('gsap')`) recién al cruzar el umbral de visibilidad; en mobile (`< 640px`), artículos o `prefers-reduced-motion: reduce` nunca se descarga ni se oculta el árbol.
+- **Timeline única ascendente (~2,58 s):** dibuja progresivamente estratos de guía → raíces (desde puntas exteriores hacia el cuello) → tronco y brotes sincronizados por altura → ramas y copa punteada → halos de frutos centrados en `(0, 0)` → nodos en orden narrativo (`raiz` → `tronco` → `fruto`). Preserva el `stroke-dasharray` CSS en horizontes/copa/órbitas, evita el punto residual de `stroke-linecap: round` y mantiene todos los enlaces `<a>`, áreas táctiles y foco activos antes, durante y después.
+- **Scroll libre, ejecución única y limpieza estricta (`src/components/tree/NarrativeTree.tsx`, `src/styles/tree.css`):** el observer se desconecta inmediatamente al disparar la secuencia (no se repite al subir/bajar ni bloquea el scroll). Al completar o desmontar se matan timeline y `gsap.context()`, se remueven listeners de `matchMedia` y se limpian los estilos inline residuales de los descendientes animados (incluyendo `transform-origin` en SVG) para dejar el DOM idéntico al árbol estático.
+
 ## Nodos
 
 Cada nodo tiene título, sección, resumen, slug y posición.
