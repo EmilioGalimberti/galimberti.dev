@@ -32,23 +32,22 @@ El esquema definitivo puede simplificarse, pero debe tener una única fuente y e
 - **Loader tipado (`src/lib/articles.ts`):** carga `src/content/articles/*.mdx` vía `import.meta.glob`, valida módulos con el mismo esquema único y expone `getAllArticles()`, `getPublishedArticles()`, `getPublishedArticleSlugs()`, `getArticleBySlug()` y `getArticlesBySection()`.
 - **Validador CLI (`scripts/validate-content.mjs`):** expuesto como `npm run validate:content` e integrado en `npm run check`. Usa `yaml` y el mismo `src/lib/content-schema.ts` directamente sobre Node 22.
 
-## Fixtures de prototipo
+## Contenido editorial y seguimiento interno (`D024`)
 
-El usuario autorizó texto inventado para mostrar la experiencia. Todo fixture:
+`galimberti.dev` es el portafolio final de Emilio, no un prototipo ni un MVP ([D024](./decisions/D024-final-portfolio-no-prototype-ui.md)):
 
-- Usa `isPlaceholder: true` o equivalente.
-- Evita clientes, métricas y logros ficticios verosímiles.
-- Es claramente reemplazable desde datos/MDX.
-- No se presenta como historia real en producción.
-- Se detecta en la validación previa al release.
+- La interfaz visible **nunca** muestra carteles, badges ni textos hablando de «prototipo», «MVP», «muestra» o «ejemplo ficticio».
+- Todo texto editorial evita inventar clientes, métricas, empleos o logros no confirmados.
+- Las fuentes editables viven separadas de los componentes visuales para actualizar cada artículo o sección sin tocar UI.
+- El campo interno `isPlaceholder` (y `placeholderNote`) en frontmatter/datos se conserva únicamente para auditoría interna y validación de publicación (`npm run validate:content`), jamás renderizado al visitante.
 
-### Implementado en F010
+### Implementado en F010 y actualizado por D024
 
 Fuentes editables separadas de los componentes visuales:
 
-- **Artículos MDX de prototipo (`src/content/articles/*.mdx`):** 10 fixtures publicados con `isPlaceholder: true`, `placeholderNote` y aviso explícito en el cuerpo — 3 de `raiz`, 4 de `tronco` y 3 de `fruto` (alineados a la densidad inicial de `docs/TREE.md`). Cada `visuals[].sectionId` coincide con un encabezado `##` del artículo y omite `cover`/`image` hasta contar con assets verificados (evitando 404).
-- **Textos de home y bandas del árbol (`src/data/prototype-home.ts`):** `prototypeHomeContent` centraliza el aviso de prototipo, las 3 descripciones de banda (`raiz`, `tronco`, `fruto`) y las 4 secciones de home (`trayectoria`, `proyectos`, `sobre-mi`, `contacto`), todas con `isPlaceholder: true` y `placeholderNote`.
-- **Validación e inventario (`src/lib/prototype-content.ts` + `tests/unit/content-fixtures.test.ts`):** `parseArticleFixtureMdx()`, `validateArticleFixtures()`, `validatePrototypeHomeContent()` y `collectPlaceholders()` verifican el marcado `isPlaceholder: true`, slugs únicos y alineados al nombre de archivo, `summary` distinto del título, correspondencia entre `visuals[].sectionId` y encabezados, ausencia de patrones de relleno/métricas/clientes ficticios y desacoplamiento respecto de `src/components/` y `src/pages/`.
+- **Artículos MDX (`src/content/articles/*.mdx`):** 10 artículos publicados — 3 de `raiz`, 4 de `tronco` y 3 de `fruto` (alineados a la densidad inicial de `docs/TREE.md`), redactados sin menciones visibles a «prototipo» ni «proyecto demo» y con `isPlaceholder: true` + `placeholderNote` exclusivamente en frontmatter interno mientras esperan el material definitivo de Emilio. Cada `visuals[].sectionId` coincide con un encabezado `##` del artículo y omite `cover`/`image` hasta contar con assets verificados (evitando 404).
+- **Textos de home y bandas del árbol (`src/data/prototype-home.ts`):** `prototypeHomeContent` centraliza las 3 descripciones de banda (`raiz`, `tronco`, `fruto`) y las 4 secciones de home (`trayectoria`, `proyectos`, `sobre-mi`, `contacto`) con redacción final para RR. HH., manteniendo `isPlaceholder` solo como metadato interno de auditoría.
+- **Validación e inventario (`src/lib/prototype-content.ts` + `tests/unit/content-fixtures.test.ts`):** `parseArticleFixtureMdx()`, `validateArticleFixtures()`, `validatePrototypeHomeContent()` y `collectPlaceholders()` verifican metadatos internos, slugs únicos y alineados al nombre de archivo, `summary` distinto del título, correspondencia entre `visuals[].sectionId` y encabezados, ausencia de patrones de relleno/métricas/clientes ficticios, ausencia de lenguaje de prototipo visible y desacoplamiento respecto de `src/components/` y `src/pages/`.
 
 La validación estructural de frontmatter y visuales delega desde F011 en `src/lib/content-schema.ts`.
 
@@ -77,7 +76,7 @@ Validaciones:
 ### Implementado en F015
 
 - **Esquema e integridad (`src/lib/tree-schema.ts`):** `treeDatasetSchema`, `treeNodeDefinitionSchema`, `treeViewBoxSchema` y `validateTreeData()` / `resolveTreeData()` validan el contrato `TreeNode` (`id`, `title`, `summary`, `slug`, `section`, `position`, más `href` canónico vía `paths.article(slug)`, `order` e `isPlaceholder`), unicidad de `id`, `slug` y coordenadas exactas, pertenencia al `viewBox`, existencia y publicación (`published: true`) de cada artículo destino, coincidencia de sección nodo ↔ artículo, ausencia de artículos publicados huérfanos y resúmenes distintos del título.
-- **Fuente única de estructura (`src/data/tree.ts`):** define `TREE_VIEWBOX` (`0 0 1000 900`) y los 10 nodos del prototipo (`raiz=3`, `tronco=4`, `fruto=3`) sin duplicar el texto editorial de los MDX; `title`, `summary` e `isPlaceholder` se resuelven desde cada artículo y admiten overrides validados solo si se necesitan.
+- **Fuente única de estructura (`src/data/tree.ts`):** define `TREE_VIEWBOX` (`0 0 1000 900`) y los 10 nodos (`raiz=3`, `tronco=4`, `fruto=3`) sin duplicar el texto editorial de los MDX; `title`, `summary` e `isPlaceholder` se resuelven desde cada artículo y admiten overrides validados solo si se necesitan.
 - **Loader compartido (`src/lib/tree.ts`):** `getTree()`, `getTreeNodes()`, `getTreeSections()`, `getTreeNodesBySection()`, `getTreeNodeById()` y `getTreeNodeBySlug()` exponen los mismos objetos `TreeNode` y grupos ordenados (`raiz` → `tronco` → `fruto`) con metadatos de `prototypeHomeContent.bands`, listos para ser consumidos tanto por el árbol SVG desktop (F016/F017) como por la lista mobile equivalente (F018).
 - **Validación en CLI y build (`scripts/validate-content.mjs`, `vite.config.ts`):** `npm run validate:content` y `npm run build` validan conjuntamente artículos MDX y relaciones del árbol; el CLI acepta `--tree <ruta>` para validar fixtures alternativos en pruebas.
 
@@ -114,11 +113,11 @@ pasó la primera vez que se cargaron LinkedIn y el CV.
 Un campo **vacío** no es un problema: significa "todavía no lo tenemos" y omite el enlace a propósito
 (regla 6 de `AGENTS.md`).
 
-## Contenido inicial para prototipo
+## Contenido base actual
 
-- Raíces: valores, escuela y primeros intereses ficticios marcados como demo.
-- Tronco: materias/aprendizajes de demostración, sin afirmar que Emilio las cursó si no se confirmó.
-- Frutos: proyectos de muestra explícitamente ficticios, sin clientes ni resultados reales inventados.
+- Raíces: valores, hábitos de estudio y forma de colaborar, sin avisos visibles de prototipo.
+- Tronco: aprendizajes centrales de Ingeniería en Sistemas, sin afirmar materias ni calificaciones no confirmadas.
+- Frutos: casos de estudio redactados en torno al problema y criterio técnico, sin clientes ni métricas inventadas.
 
 ## Contenido real requerido antes del release
 

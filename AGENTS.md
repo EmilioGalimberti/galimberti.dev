@@ -138,8 +138,9 @@ Producción, dominio, DNS y correo pueden requerir permisos o acciones del dueñ
 - Cloudflare Workers Static Assets.
 - Fondo negro/carbón, acento azul tecnológico, Geist principal y JetBrains Mono solo para detalles técnicos.
 - Header **no persistente**: no `fixed`, no `sticky`, no acompaña el scroll.
+- **Portafolio final (no prototipo ni MVP, D024):** nunca mostrar carteles, badges ni textos aclarando «prototipo», «MVP», «sitio en construcción» o «ejemplo ficticio» en la interfaz visible.
 
-La fuente canónica está en `docs/`; no revivir decisiones anteriores de Next, Vercel, fondo blanco o header fijo sin una decisión nueva del usuario. Ver `docs/decisions/README.md`.
+La fuente canónica está en `docs/`; no revivir decisiones anteriores de Next, Vercel, fondo blanco, header fijo o interfaz de prototipo sin una decisión nueva del usuario. Ver `docs/decisions/README.md`.
 
 ## Reglas de implementación
 
@@ -147,7 +148,7 @@ La fuente canónica está en `docs/`; no revivir decisiones anteriores de Next, 
 2. No introducir Next.js, Astro, backend, CMS, Three.js ni una segunda librería de animación sin aprobación.
 3. Mantener contenido, datos del árbol, ilustración y animación separados.
 4. La navegación debe funcionar antes de la animación; GSAP nunca determina si un enlace existe.
-5. No usar contenido ficticio como si fuera biografía, experiencia o métricas reales. Todo fixture debe ser identificable y quedar fuera del release real.
+5. Este proyecto es el **portafolio final** de Emilio (no un prototipo ni un MVP, `D024`): nunca mostrar avisos, etiquetas ni textos de prototipo/demo en la interfaz visible, y a la vez no inventar biografía, empleos ni métricas falsas. Los metadatos `isPlaceholder` son estrictamente internos para auditoría de contenido pendiente.
 6. No inventar clientes, resultados, métricas, enlaces, email, LinkedIn, CV ni licencias.
 7. Elegir detalles rutinarios de frontend con criterio y documentarlos cuando sean decisiones nuevas relevantes.
 8. Preservar trabajo existente. No borrar, resetear ni formatear archivos fuera de alcance.

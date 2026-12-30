@@ -511,7 +511,12 @@
         "Se prueban anchors, headings, lectura y responsive.",
         "Se inspeccionan capturas de la home completa en desktop y mobile."
       ],
-      "docs": ["docs/PROJECT_OVERVIEW.md", "docs/VISUAL_DESIGN.md", "docs/CONTENT.md"],
+      "docs": [
+        "docs/PROJECT_OVERVIEW.md",
+        "docs/VISUAL_DESIGN.md",
+        "docs/CONTENT.md",
+        "docs/decisions/D024-final-portfolio-no-prototype-ui.md"
+      ],
       "approval": null
     },
     {

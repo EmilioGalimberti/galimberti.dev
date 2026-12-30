@@ -29,7 +29,9 @@ Hero a viewport completo
 → Contacto, redes y CV si está publicado
 ```
 
-## Alcance del MVP
+## Alcance del portafolio final
+
+`galimberti.dev` es el **portafolio final de Emilio Andrés Galimberti**, no un prototipo ni un MVP ([D024](./decisions/D024-final-portfolio-no-prototype-ui.md)):
 
 - Header no persistente.
 - Hero con la imagen seleccionada y efecto halftone reactivo.
@@ -37,11 +39,11 @@ Hero a viewport completo
 - Navegación por hover, foco, click, touch y lista mobile equivalente.
 - Artículos MDX con rutas prerenderizadas.
 - Layout editorial de artículos en dos bloques (portada integrada con visual de valores + cuerpo centrado en tres columnas en desktop).
-- Contenido de demostración para prototipo, claramente identificado.
+- Contenido editorial redactado con tono final para RR. HH., sin carteles ni etiquetas de «prototipo» o «MVP» en la interfaz visible.
 - Accesibilidad, responsive, SEO y pruebas agenticas.
 - Deploy estático en Cloudflare y contacto real antes del release.
 
-## Fuera del MVP salvo nueva decisión
+## Fuera del alcance actual salvo nueva decisión
 
 - Next.js, Astro u otro framework.
 - Backend, base de datos, CMS o autenticación.
@@ -50,17 +52,14 @@ Hero a viewport completo
 - Animación del árbol controlada por scroll, pinning o scroll secuestrado.
 - Un nodo por cada materia o actividad menor.
 
-## Contenido ficticio autorizado para prototipo
+## Criterio editorial y contenido definitivo ([D024](./decisions/D024-final-portfolio-no-prototype-ui.md))
 
-El usuario autorizó inventar contenido inicial de raíces, tronco y frutos **solo para mostrar cómo sería la experiencia**.
+El sitio se diseña y redacta directamente como el portafolio final de Emilio:
 
-Reglas:
-
-- Identificarlo en datos como `isPlaceholder: true` o mecanismo equivalente.
-- No presentarlo como hechos reales en producción.
-- No incluir métricas, clientes o logros ficticios verosímiles.
-- El release real exige reemplazarlo u ocultarlo.
-- Las features de contenido real dependen de material aportado por Emilio.
+- La interfaz visible nunca muestra avisos, badges ni párrafos que hablen de «prototipo», «MVP», «sitio en construcción», «ejemplo ficticio» ni «proyecto demo».
+- No inventar clientes, empleos, métricas, logros ni experiencia laboral ficticia.
+- Los textos temporales pendientes de recibir material definitivo de Emilio se siguen gestionando internamente en datos/MDX para poder reemplazarlos sin tocar componentes visuales, manteniendo el seguimiento en metadatos internos (`isPlaceholder`) y nunca como texto visible para el visitante.
+- Las features de contenido personal/proyectos definitivos dependen de material aportado por Emilio.
 
 ## Fuente canónica
 
@@ -71,7 +70,7 @@ Reglas:
 - Header sin seguimiento del scroll.
 - Imagen definitiva del hero.
 - RR. HH. como audiencia.
-- Contenido ficticio permitido solo para prototipo.
+- Portafolio final (no prototipo ni MVP), sin avisos ni badges de prototipo en la interfaz visible ([D024](./decisions/D024-final-portfolio-no-prototype-ui.md)).
 
 Si una nota antigua externa contradice estos documentos, prevalece esta documentación. Cambios posteriores deben registrarse en `docs/decisions/`.
 
