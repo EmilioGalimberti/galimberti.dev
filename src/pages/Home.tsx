@@ -5,10 +5,10 @@ import { useDocumentTitle } from '../lib/use-document-title'
 
 /**
  * Home: el hero de F007/F044 ocupa el primer viewport completo, seguido del
- * árbol SVG por capas con nodos navegables en desktop/tablet (F016/F017) y su
- * representación mobile simplificada con lista agrupada equivalente (F018),
- * mientras se completan la animación GSAP (F019) y las secciones editoriales
- * definitivas (F021).
+ * árbol SVG por capas con nodos navegables en desktop/tablet (F016/F017), su
+ * animación GSAP automática de una sola vez (F019) y su representación mobile
+ * simplificada con lista agrupada equivalente (F018), mientras se completan la
+ * resiliencia avanzada (F020) y las secciones editoriales definitivas (F021).
  */
 export function Home() {
   useDocumentTitle()
@@ -21,8 +21,8 @@ export function Home() {
         <NarrativeTree />
 
         <p className="max-w-(--measure-prose) border-l border-line-strong pl-4 font-mono text-xs tracking-label text-ink-faint">
-          Sitio en construcción: el hero, los nodos navegables del árbol y su vista mobile ya están,
-          pero todavía faltan la animación de entrada y las secciones definitivas de presentación.
+          Sitio en construcción: el hero, los nodos navegables, la animación de entrada del árbol y
+          su vista mobile ya están, pero todavía faltan las secciones definitivas de presentación.
         </p>
       </Page>
     </>

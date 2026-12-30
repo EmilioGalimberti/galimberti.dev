@@ -602,7 +602,48 @@
   border-radius: var(--radius-sm);
 }
 
+/* Estado de preparación y reproducción de la animación GSAP de una sola vez (F019, D004).
+   Solo se activa en desktop tras confirmar GSAP y sin `prefers-reduced-motion`; nunca en HTML
+   estático. Mantiene enlaces `<a>`, áreas táctiles y foco operativos antes, durante y después. */
+.tree-stage[data-tree-animation='waiting'] [data-tree-layer='strata'] .tree-path,
+.tree-stage[data-tree-animation='waiting'] [data-tree-layer='strata'] .tree-diagram-label,
+.tree-stage[data-tree-animation='waiting'] [data-tree-layer='raices'] .tree-path,
+.tree-stage[data-tree-animation='waiting'] [data-tree-layer='tronco'] .tree-path,
+.tree-stage[data-tree-animation='waiting'] [data-tree-layer='ramas'] .tree-path,
+.tree-stage[data-tree-animation='waiting'] [data-tree-fruit] > *,
+.tree-stage[data-tree-animation='waiting'] .tree-node-marker,
+.tree-stage[data-tree-animation='waiting'] .tree-node-caption {
+  opacity: 0;
+}
+
+.tree-stage[data-tree-animation='playing'] .tree-node-marker,
+.tree-stage[data-tree-animation='playing'] .tree-node-caption {
+  transition: none;
+}
+
+.tree-stage[data-tree-animation='waiting'] .tree-node-link:focus-visible .tree-node-marker,
+.tree-stage[data-tree-animation='waiting'] .tree-node-link:focus-visible .tree-node-caption,
+.tree-stage[data-tree-animation='waiting'] .tree-node-link[data-active='true'] .tree-node-marker,
+.tree-stage[data-tree-animation='waiting'] .tree-node-link[data-active='true'] .tree-node-caption,
+.tree-stage[data-tree-animation='playing'] .tree-node-link:focus-visible .tree-node-marker,
+.tree-stage[data-tree-animation='playing'] .tree-node-link:focus-visible .tree-node-caption,
+.tree-stage[data-tree-animation='playing'] .tree-node-link[data-active='true'] .tree-node-marker,
+.tree-stage[data-tree-animation='playing'] .tree-node-link[data-active='true'] .tree-node-caption {
+  opacity: 1 !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .tree-stage[data-tree-animation='waiting'] [data-tree-layer='strata'] .tree-path,
+  .tree-stage[data-tree-animation='waiting'] [data-tree-layer='strata'] .tree-diagram-label,
+  .tree-stage[data-tree-animation='waiting'] [data-tree-layer='raices'] .tree-path,
+  .tree-stage[data-tree-animation='waiting'] [data-tree-layer='tronco'] .tree-path,
+  .tree-stage[data-tree-animation='waiting'] [data-tree-layer='ramas'] .tree-path,
+  .tree-stage[data-tree-animation='waiting'] [data-tree-fruit] > *,
+  .tree-stage[data-tree-animation='waiting'] .tree-node-marker,
+  .tree-stage[data-tree-animation='waiting'] .tree-node-caption {
+    opacity: 1;
+  }
+
   .tree-preview,
   .tree-node-marker,
   .tree-anchor-focus-ring,
