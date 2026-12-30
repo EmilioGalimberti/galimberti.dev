@@ -38,10 +38,13 @@ function RouterAwareArticleLink({ href, children, ...rest }: MobileArticleLinkPr
 
 export type TreeMobileListProps = {
   tree: ResolvedTree
+  /** Nivel semántico de cada grupo (`3` por defecto, `4` dentro de `#trayectoria`). */
+  headingLevel?: 3 | 4
 }
 
-export function TreeMobileList({ tree }: TreeMobileListProps) {
+export function TreeMobileList({ tree, headingLevel = 3 }: TreeMobileListProps) {
   const instanceId = useId()
+  const GroupHeadingTag = headingLevel === 4 ? 'h4' : 'h3'
 
   return (
     <div data-tree-mobile-list className="flex flex-col gap-7">
@@ -59,13 +62,13 @@ export function TreeMobileList({ tree }: TreeMobileListProps) {
           >
             <div className="flex flex-col gap-1.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3
+                <GroupHeadingTag
                   id={headingId}
                   className="m-0 flex items-center gap-2 text-lg font-medium tracking-tight text-ink"
                 >
                   <TreeBandGlyph section={group.section} />
                   <span>{group.label}</span>
-                </h3>
+                </GroupHeadingTag>
                 <span className="font-mono text-xs tracking-label text-ink-faint tabular-nums">
                   {formatArticleCountLabel(group.nodes.length)}
                 </span>

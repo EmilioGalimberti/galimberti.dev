@@ -31,6 +31,12 @@ import { TreeSvg } from './TreeSvg'
 
 export type NarrativeTreeProps = {
   tree?: ResolvedTree
+  /**
+   * Nivel semántico del encabezado del árbol (`2` cuando se usa de forma
+   * independiente; `3` cuando vive dentro de `#trayectoria` en la home para
+   * mantener una jerarquía de headings sin saltos).
+   */
+  headingLevel?: 2 | 3
 }
 
 type ActivePreviewState = {
@@ -42,7 +48,7 @@ type ActivePreviewState = {
 const HOVER_WARM_WINDOW_MS = 300
 const TOUCH_FOCUS_SUPPRESS_MS = 500
 
-export function NarrativeTree({ tree = getTree() }: NarrativeTreeProps) {
+export function NarrativeTree({ tree = getTree(), headingLevel = 2 }: NarrativeTreeProps) {
   const instanceId = useId()
   const previewId = `${instanceId}-tree-preview`
   const previewSummaryId = `${instanceId}-tree-preview-summary`
@@ -284,6 +290,13 @@ export function NarrativeTree({ tree = getTree() }: NarrativeTreeProps) {
     ],
   )
 
+  const TreeHeadingTag = headingLevel === 3 ? 'h3' : 'h2'
+  const treeHeadingClass =
+    headingLevel === 3
+      ? 'text-xl font-medium tracking-tight text-balance text-ink sm:text-2xl'
+      : 'text-2xl font-medium tracking-tight text-balance text-ink sm:text-3xl'
+  const mobileGroupHeadingLevel = headingLevel === 3 ? 4 : 3
+
   return (
     <section
       ref={sectionRef}
@@ -292,12 +305,9 @@ export function NarrativeTree({ tree = getTree() }: NarrativeTreeProps) {
       className="flex flex-col gap-8 sm:gap-10"
     >
       <div className="flex max-w-(--measure-prose) flex-col gap-3">
-        <h2
-          id="tree-section-heading"
-          className="text-2xl font-medium tracking-tight text-ink sm:text-3xl"
-        >
+        <TreeHeadingTag id="tree-section-heading" className={treeHeadingClass}>
           Raíces, tronco y frutos
-        </h2>
+        </TreeHeadingTag>
         <p className="hidden text-base text-ink-muted sm:block">
           Recorrido por raíces, formación en sistemas y proyectos: cada nodo muestra un resumen al
           pasar el cursor o enfocarlo con teclado y abre el artículo completo.
@@ -352,7 +362,7 @@ export function NarrativeTree({ tree = getTree() }: NarrativeTreeProps) {
 
       <div data-tree-mobile className="flex flex-col gap-6 sm:hidden">
         <TreeMobileDiagram tree={tree} />
-        <TreeMobileList tree={tree} />
+        <TreeMobileList tree={tree} headingLevel={mobileGroupHeadingLevel} />
       </div>
     </section>
   )
