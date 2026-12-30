@@ -448,7 +448,7 @@
       "title": "Animación GSAP automática de una sola vez",
       "phase": "tree",
       "mvp": true,
-      "status": "review",
+      "status": "done",
       "dependsOn": ["F017"],
       "description": "Animar raíces, tronco, ramas, frutos y nodos al entrar en pantalla, sin scrub ni pinning.",
       "acceptanceCriteria": [
@@ -462,7 +462,11 @@
         "Se inspecciona la animación en navegador y se verifica ausencia de pinning/scrub."
       ],
       "docs": ["docs/TREE.md", "docs/decisions/D004-tree-animation.md"],
-      "approval": null
+        "approval": {
+        "by": "user",
+        "date": "2026-12-30",
+        "confirmation": "perfecto f019 aprobado"
+      }
     },
     {
       "id": "F020",
