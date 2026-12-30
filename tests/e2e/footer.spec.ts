@@ -96,7 +96,8 @@ test('el footer no acompaña el scroll y va después del contenido', async ({ pa
 test('el texto del footer mantiene contraste AA y el enlace su anillo', async ({ page }) => {
   await page.goto('/')
 
-  const styles = await page.getByRole('link', { name: 'GitHub' }).evaluate((element) => {
+  const footer = page.getByRole('contentinfo')
+  const styles = await footer.getByRole('link', { name: 'GitHub' }).evaluate((element) => {
     const computed = getComputedStyle(element)
     return { color: computed.color, outline: `${computed.outlineWidth} ${computed.outlineStyle}` }
   })
@@ -104,24 +105,28 @@ test('el texto del footer mantiene contraste AA y el enlace su anillo', async ({
   // 6.36:1 contra el carbón, por encima del mínimo de texto.
   expect(contrastRatio(faint, canvas)).toBeGreaterThanOrEqual(4.5)
 
-  // Recorre los tab stops reales de la página (incluidos los nodos del árbol) hasta
-  // llegar al enlace del footer, verificando que no hay trampas de foco.
-  let focused = { text: '', focusVisible: false, outline: '', offset: '' }
-  for (let step = 0; step < 30; step += 1) {
+  // Recorre los tab stops reales de la página (incluidos árbol y secciones de la home)
+  // hasta llegar al enlace del footer, verificando que no hay trampas de foco.
+  let focused = { inFooter: false, text: '', focusVisible: false, outline: '', offset: '' }
+  for (let step = 0; step < 50; step += 1) {
     await page.keyboard.press('Tab')
     focused = await page.evaluate(() => {
       const element = document.activeElement as HTMLElement | null
-      if (!element) return { text: '', focusVisible: false, outline: '', offset: '' }
+      if (!element) {
+        return { inFooter: false, text: '', focusVisible: false, outline: '', offset: '' }
+      }
       const computed = getComputedStyle(element)
       return {
+        inFooter: Boolean(element.closest('footer')),
         text: element.textContent?.trim() ?? '',
         focusVisible: element.matches(':focus-visible'),
         outline: `${computed.outlineWidth} ${computed.outlineStyle} ${computed.outlineColor}`,
         offset: computed.outlineOffset,
       }
     })
-    if (focused.text === 'GitHub') break
+    if (focused.inFooter && focused.text === 'GitHub') break
   }
+  expect(focused.inFooter).toBe(true)
   expect(focused.text).toBe('GitHub')
   expect(focused.focusVisible).toBe(true)
   expect(focused.outline).toBe(`2px solid ${rgbOf(brand)}`)
@@ -132,7 +137,10 @@ test('el área táctil del enlace de contacto es cómoda', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
 
-  const box = await page.getByRole('link', { name: 'GitHub' }).boundingBox()
+  const box = await page
+    .getByRole('contentinfo')
+    .getByRole('link', { name: 'GitHub' })
+    .boundingBox()
   expect(box).not.toBeNull()
   expect(box?.height).toBeGreaterThanOrEqual(44)
 })

@@ -33,6 +33,9 @@ test('dist/ contiene HTML prerenderizado real para home, cada artículo publicad
   expect(homeHtml).toContain('<picture>')
   expect(homeHtml).toContain('rel="preload"')
   expect(homeHtml).toContain('<meta name="description"')
+  for (const sectionId of ['trayectoria', 'proyectos', 'sobre-mi', 'contacto']) {
+    expect(homeHtml).toContain(`id="${sectionId}"`)
+  }
 
   const slugs = expectedFixtureSlugs()
   expect(slugs.length).toBeGreaterThanOrEqual(3)
@@ -68,7 +71,9 @@ test('home y un artículo publicado muestran contenido real con JavaScript desac
   try {
     await page.goto(`${baseURL}/`)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Galimberti, Emilio Andrés')
-    await expect(page.getByText('Estudiante de Ingeniería en Sistemas')).toBeVisible()
+    await expect(
+      page.locator('[data-hero-copy]').getByText('Estudiante de Ingeniería en Sistemas'),
+    ).toBeVisible()
 
     await page.goto(`${baseURL}${sampleArticlePath}`)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(sampleArticleTitle)

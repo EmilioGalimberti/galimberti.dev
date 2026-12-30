@@ -1,5 +1,7 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import { contactSource } from '../../src/data/contact'
+import { resolveContact } from '../../src/lib/contact'
 import { heroHalftone } from '../../src/lib/halftone'
 import { heroBuckets, heroSrcset, type HeroBucket } from '../../src/lib/hero'
 import { Home } from '../../src/pages/Home'
@@ -12,33 +14,42 @@ import { Home } from '../../src/pages/Home'
 
 describe('Home con hero (F007)', () => {
   it('muestra nombre y formación como encabezado principal', () => {
-    render(<Home />)
+    const { container } = render(<Home />)
+    const hero = container.querySelector<HTMLElement>('[data-hero]')
+    expect(hero).not.toBeNull()
+    if (!hero) return
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Galimberti, Emilio Andrés')
-    expect(screen.getByText('Estudiante de Ingeniería en Sistemas')).toBeVisible()
+    expect(within(hero).getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Galimberti, Emilio Andrés',
+    )
+    expect(within(hero).getByText('Estudiante de Ingeniería en Sistemas')).toBeVisible()
   })
 
-  it('declara que el sitio sigue en construcción', () => {
+  it('declara de forma visible que la versión actual usa contenido de prototipo', () => {
     render(<Home />)
 
-    // Desde F004 el `<main>` pertenece al shell: la home solo aporta contenido.
-    expect(screen.getByText(/^Sitio en construcción/)).toBeVisible()
+    // Desde F004 el `<main>` pertenece al shell y desde F021 la home expone el
+    // aviso de prototipo y las cuatro secciones canónicas de navegación.
+    expect(screen.getByText('Contenido de prototipo')).toBeVisible()
   })
 
   it('no publica enlaces externos ni contactos inventados', () => {
     const { container } = render(<Home />)
 
-    // Regla 6 de AGENTS.md: sin email, LinkedIn, GitHub o CV ficticios.
-    // Desde F017/F018 los enlaces de la home apuntan solo a artículos internos
-    // (`/articulos/:slug`) o anclas de nivel del árbol mobile (`#arbol-*`).
+    // Regla 6 de AGENTS.md: solo enlaces internos (`/articulos/:slug`), anclas
+    // internas válidas (`#arbol-*`) o canales confirmados por `resolveContact()`.
+    const allowedExternal = new Set(resolveContact(contactSource).map((entry) => entry.href))
     const links = Array.from(container.querySelectorAll('a[href]'))
     expect(links.length).toBeGreaterThan(0)
     for (const link of links) {
-      expect(link.getAttribute('href')).toMatch(
-        /^(?:\/articulos\/[a-z0-9-]+|#arbol-(?:raiz|tronco|fruto))$/,
-      )
+      const href = link.getAttribute('href') ?? ''
+      if (/^https?:/.test(href)) {
+        expect(allowedExternal.has(href), `enlace externo no autorizado: ${href}`).toBe(true)
+      } else {
+        expect(href).toMatch(/^(?:\/articulos\/[a-z0-9-]+|#arbol-(?:raiz|tronco|fruto))$/)
+      }
     }
-    expect(container.textContent).not.toMatch(/mailto:|linkedin\.com|github\.com|\.pdf/i)
+    expect(container.textContent).not.toMatch(/mailto:|example\.com|hola@/i)
   })
 
   it('ofrece un source por bucket y formato, AVIF primero', () => {

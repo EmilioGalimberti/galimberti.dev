@@ -168,7 +168,10 @@ test('con el cursor sobre el rostro o el texto se mantienen visibilidad y contra
   )
 
   const heading = await page.locator('h1').boundingBox()
-  const role = await page.getByText('Estudiante de Ingeniería en Sistemas').boundingBox()
+  const role = await page
+    .locator('[data-hero-copy]')
+    .getByText('Estudiante de Ingeniería en Sistemas')
+    .boundingBox()
   if (!heading || !role) throw new Error('sin cajas de texto')
 
   await page.mouse.move(role.x + role.width / 2, role.y + role.height / 2)

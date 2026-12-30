@@ -57,7 +57,9 @@ test('nombre y rol existen como texto y se leen', async ({ page }) => {
   const heading = page.getByRole('heading', { level: 1 })
   await expect(heading).toHaveText('Galimberti, Emilio Andrés')
   await expect(heading).toBeVisible()
-  await expect(page.getByText('Estudiante de Ingeniería en Sistemas')).toBeVisible()
+  await expect(
+    page.locator('[data-hero-copy]').getByText('Estudiante de Ingeniería en Sistemas'),
+  ).toBeVisible()
 
   // Es texto HTML, no lettering incrustado en la imagen (ACCESSIBILITY.md).
   const insideImage = await page.evaluate(() => {
@@ -78,7 +80,10 @@ test('el bloque de texto no pisa el rostro medido sobre el original', async ({ p
 
   const copy = await page.locator('[data-hero-copy]').boundingBox()
   const heading = await page.locator('h1').boundingBox()
-  const role = await page.getByText('Estudiante de Ingeniería en Sistemas').boundingBox()
+  const role = await page
+    .locator('[data-hero-copy]')
+    .getByText('Estudiante de Ingeniería en Sistemas')
+    .boundingBox()
   expect(copy && heading && role && face.width * face.height).toBeTruthy()
 
   // Criterio 3: ni el contenedor, ni el nombre, ni el rol tocan la cara. Se exige
@@ -175,7 +180,10 @@ test('el texto cumple AA contra los píxeles reales que tiene detrás', async ({
   })
 
   const heading = await page.locator('h1').boundingBox()
-  const role = await page.getByText('Estudiante de Ingeniería en Sistemas').boundingBox()
+  const role = await page
+    .locator('[data-hero-copy]')
+    .getByText('Estudiante de Ingeniería en Sistemas')
+    .boundingBox()
   if (!heading || !role) throw new Error('el nombre o el rol no tienen caja')
 
   // Se fotografía el fondo con el texto invisible: el contraste se mide contra lo
