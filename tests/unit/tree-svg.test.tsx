@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { NarrativeTree } from '../../src/components/tree/NarrativeTree'
 import { TreeSvg } from '../../src/components/tree/TreeSvg'
@@ -143,15 +143,19 @@ describe('árbol SVG estático por capas (F016)', () => {
   })
 
   it('funciona completo sin GSAP y ofrece leyenda HTML accesible para las tres secciones', () => {
-    render(<NarrativeTree />)
+    const { container } = render(<NarrativeTree />)
 
     expect(screen.getByRole('heading', { level: 2, name: 'Raíces, tronco y frutos' })).toBeVisible()
 
+    const legend = container.querySelector<HTMLElement>('[data-tree-legend]')
+    expect(legend).not.toBeNull()
+    if (!legend) return
+
     for (const section of getTree().sections) {
-      expect(screen.getByText(section.headline)).toBeVisible()
+      expect(within(legend).getByText(section.headline)).toBeVisible()
     }
-    expect(screen.getAllByText('3 nodos')).toHaveLength(2)
-    expect(screen.getByText('4 nodos')).toBeVisible()
+    expect(within(legend).getAllByText('3 nodos')).toHaveLength(2)
+    expect(within(legend).getByText('4 nodos')).toBeVisible()
   })
 
   it('expone renderAnchor para que F017 envuelva cada anclaje sin tocar el arte base', () => {

@@ -29,11 +29,14 @@ describe('Home con hero (F007)', () => {
     const { container } = render(<Home />)
 
     // Regla 6 de AGENTS.md: sin email, LinkedIn, GitHub o CV ficticios.
-    // Desde F017 los nodos del árbol son enlaces internos reales a `/articulos/:slug`.
+    // Desde F017/F018 los enlaces de la home apuntan solo a artículos internos
+    // (`/articulos/:slug`) o anclas de nivel del árbol mobile (`#arbol-*`).
     const links = Array.from(container.querySelectorAll('a[href]'))
     expect(links.length).toBeGreaterThan(0)
     for (const link of links) {
-      expect(link.getAttribute('href')).toMatch(/^\/articulos\/[a-z0-9-]+$/)
+      expect(link.getAttribute('href')).toMatch(
+        /^(?:\/articulos\/[a-z0-9-]+|#arbol-(?:raiz|tronco|fruto))$/,
+      )
     }
     expect(container.textContent).not.toMatch(/mailto:|linkedin\.com|github\.com|\.pdf/i)
   })

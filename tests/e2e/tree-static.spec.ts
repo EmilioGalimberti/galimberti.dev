@@ -10,6 +10,10 @@ test.describe('árbol SVG estático por capas (F016)', () => {
   test('renderiza el árbol con viewBox, todas las capas y 10 anclajes sin errores ni overflow', async ({
     page,
   }, testInfo) => {
+    test.skip(
+      testInfo.project.name !== 'desktop-1440',
+      'el árbol SVG completo aplica en desktop/tablet (>= 640px); mobile usa tree-mobile.spec.ts (F018)',
+    )
     const consoleMessages: string[] = []
     const failedRequests: string[] = []
 
@@ -134,7 +138,11 @@ test.describe('árbol SVG estático por capas (F016)', () => {
 
     test('muestra el árbol completo, todas las capas y los 10 anclajes sin ejecutar JS', async ({
       page,
-    }) => {
+    }, testInfo) => {
+      test.skip(
+        testInfo.project.name !== 'desktop-1440',
+        'el árbol SVG completo aplica en desktop/tablet (>= 640px); mobile usa tree-mobile.spec.ts (F018)',
+      )
       await page.goto('/')
 
       const section = page.locator('section[data-narrative-tree]')
