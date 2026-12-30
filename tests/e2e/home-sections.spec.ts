@@ -10,7 +10,7 @@ const ARTIFACTS_DIR = path.resolve(process.cwd(), 'artifacts', 'f021')
 const shouldCapture = process.env.CAPTURE_HOME_SCREENSHOTS === '1'
 
 test.describe('secciones de home y presentación para RR. HH. (F021)', () => {
-  test('presenta las cuatro secciones con anchors reales, jerarquía de headings, lectura controlada y navegación a proyectos y contacto', async ({
+  test('presenta árbol limpio en #trayectoria, #proyectos, #sobre-mi y cierre #contacto en footer con anchors reales', async ({
     page,
   }, testInfo) => {
     test.skip(
@@ -40,7 +40,7 @@ test.describe('secciones de home y presentación para RR. HH. (F021)', () => {
     await page.goto('/')
     await page.evaluate(() => document.fonts.ready)
 
-    // 1. Las 4 secciones de navegación existen con IDs únicos y cero avisos de prototipo (D024).
+    // 1. Los 4 destinos existen con IDs únicos y cero avisos de prototipo (D024).
     await expect(page.locator('[data-prototype-notice]')).toHaveCount(0)
     await expect(page.locator('[data-placeholder-badge]')).toHaveCount(0)
 
@@ -48,9 +48,9 @@ test.describe('secciones de home y presentación para RR. HH. (F021)', () => {
       (expectedIds) => {
         const ids = Array.from(document.querySelectorAll('[id]')).map((el) => el.id)
         const duplicateIds = ids.filter((id, idx) => ids.indexOf(id) !== idx)
-        const mainText = document.querySelector('main')?.textContent ?? ''
+        const bodyText = document.body.textContent ?? ''
 
-        const sections = expectedIds.map((id) => {
+        const targets = expectedIds.map((id) => {
           const el = document.getElementById(id)
           const styles = el ? getComputedStyle(el) : null
           return {
@@ -62,6 +62,10 @@ test.describe('secciones de home y presentación para RR. HH. (F021)', () => {
           }
         })
 
+        const treeIntroParagraphCount = document.querySelectorAll(
+          'section#trayectoria > p, section#trayectoria > div > p',
+        ).length
+
         const headings = Array.from(document.querySelectorAll('h1, h2, h3, h4, h5, h6')).map(
           (el) => ({
             level: Number(el.tagName.slice(1)),
@@ -69,7 +73,7 @@ test.describe('secciones de home y presentación para RR. HH. (F021)', () => {
           }),
         )
 
-        // Medir ancho real de los párrafos de lectura visibles de la columna principal.
+        // Medir ancho real de los párrafos de lectura visibles de #proyectos y #sobre-mi.
         const paragraphWidths = Array.from(
           document.querySelectorAll<HTMLParagraphElement>(
             'section[data-home-section] [data-home-section-prose] p',
@@ -90,8 +94,9 @@ test.describe('secciones de home y presentación para RR. HH. (F021)', () => {
 
         return {
           duplicateIds,
-          mainText,
-          sections,
+          bodyText,
+          targets,
+          treeIntroParagraphCount,
           headings,
           paragraphWidths,
           hasForm,
@@ -103,17 +108,18 @@ test.describe('secciones de home y presentación para RR. HH. (F021)', () => {
     )
 
     expect(structure.duplicateIds).toEqual([])
-    expect(structure.mainText).not.toMatch(
+    expect(structure.bodyText).not.toMatch(
       /\b(?:prototipo|mvp|proyecto demo|ejemplo ficticio|texto de muestra|fixture|sitio en construcción)\b/i,
     )
     expect(structure.hasForm).toBe(false)
+    expect(structure.treeIntroParagraphCount).toBe(0)
     expect(structure.scrollWidth).toBe(structure.clientWidth)
 
-    for (const section of structure.sections) {
-      expect(section.exists, `falta #${section.id}`).toBe(true)
-      expect(section.tag).toBe('SECTION')
-      expect(section.scrollMarginTop).toBeGreaterThanOrEqual(24)
-      expect(section.hasHeading).toBe(true)
+    for (const target of structure.targets) {
+      expect(target.exists, `falta #${target.id}`).toBe(true)
+      expect(target.tag).toBe(target.id === 'contacto' ? 'FOOTER' : 'SECTION')
+      expect(target.scrollMarginTop).toBeGreaterThanOrEqual(24)
+      expect(target.hasHeading).toBe(true)
     }
 
     // Jerarquía sin saltos y un único H1.
@@ -125,22 +131,22 @@ test.describe('secciones de home y presentación para RR. HH. (F021)', () => {
     }
 
     // Párrafos de lectura en Geist Sans y dentro de la medida controlada (~34rem / 544px).
-    expect(structure.paragraphWidths.length).toBeGreaterThanOrEqual(6)
+    expect(structure.paragraphWidths.length).toBeGreaterThanOrEqual(4)
     for (const item of structure.paragraphWidths) {
       expect(item.fontFamily).toContain('Geist Variable')
       expect(item.width).toBeLessThanOrEqual(560)
       expect(item.width).toBeGreaterThanOrEqual(300)
     }
 
-    // 2. Saltos directos por hash a cada una de las cuatro secciones.
-    for (const sectionId of HOME_SECTION_IDS) {
-      await page.goto(`/#${sectionId}`)
-      const top = await page.locator(`section#${sectionId}`).evaluate((el) => {
+    // 2. Saltos directos por hash a cada uno de los cuatro destinos.
+    for (const targetId of HOME_SECTION_IDS) {
+      await page.goto(`/#${targetId}`)
+      const top = await page.locator(`#${targetId}`).evaluate((el) => {
         return Math.round(el.getBoundingClientRect().top)
       })
-      // La sección queda visible en pantalla al navegar por hash (cerca del tope o al final del documento).
-      expect(top, `#${sectionId} debe quedar visible al saltar por hash`).toBeGreaterThanOrEqual(-8)
-      expect(top, `#${sectionId} no debe quedar debajo del viewport`).toBeLessThan(650)
+      // El destino queda visible en pantalla al navegar por hash (cerca del tope o al final del documento).
+      expect(top, `#${targetId} debe quedar visible al saltar por hash`).toBeGreaterThanOrEqual(-8)
+      expect(top, `#${targetId} no debe quedar debajo del viewport`).toBeLessThan(700)
     }
 
     // 3. Capturas de la home completa en desktop 1440px (con árbol ya asentado) y tablet 768px.
@@ -154,19 +160,19 @@ test.describe('secciones de home y presentación para RR. HH. (F021)', () => {
         fullPage: true,
       })
 
+      await page.locator('section#trayectoria').scrollIntoViewIfNeeded()
+      await page.screenshot({
+        path: path.join(ARTIFACTS_DIR, 'home-section-trayectoria-1440.png'),
+      })
+
       await page.locator('section#proyectos').scrollIntoViewIfNeeded()
       await page.screenshot({
         path: path.join(ARTIFACTS_DIR, 'home-sections-proyectos-sobre-mi-1440.png'),
       })
 
-      await page.locator('section#sobre-mi').scrollIntoViewIfNeeded()
+      await page.locator('footer#contacto').scrollIntoViewIfNeeded()
       await page.screenshot({
-        path: path.join(ARTIFACTS_DIR, 'home-section-sobre-mi-1440.png'),
-      })
-
-      await page.locator('section#contacto').scrollIntoViewIfNeeded()
-      await page.screenshot({
-        path: path.join(ARTIFACTS_DIR, 'home-section-contacto-footer-1440.png'),
+        path: path.join(ARTIFACTS_DIR, 'home-section-sobre-mi-footer-1440.png'),
       })
 
       await page.setViewportSize({ width: 768, height: 1024 })
@@ -203,21 +209,22 @@ test.describe('secciones de home y presentación para RR. HH. (F021)', () => {
       await expect(page).toHaveURL('/')
     }
 
-    // 5. Canales de #contacto coinciden con `resolveContact(contactSource)` y tienen foco visible inmediato.
+    // 5. Canales de #contacto en footer coinciden con `resolveContact(contactSource)` sin duplicación en main.
     const expectedContact = resolveContact(contactSource)
-    const contactLinks = page.locator('section#contacto a[data-home-contact]')
+    await expect(page.locator('main #contacto')).toHaveCount(0)
+    const contactLinks = page.locator('footer#contacto a[data-contact]')
     await expect(contactLinks).toHaveCount(expectedContact.length)
     for (const entry of expectedContact) {
-      const link = page.locator(`section#contacto a[data-home-contact="${entry.key}"]`)
+      const link = page.locator(`footer#contacto a[data-contact="${entry.key}"]`)
       await expect(link).toHaveAttribute('href', entry.href)
       const box = await link.boundingBox()
       expect(box?.height ?? 0).toBeGreaterThanOrEqual(44)
     }
 
-    // Verificar teclado real (Tab -> `:focus-visible`) en el primer canal de #contacto.
+    // Verificar teclado real (Tab -> `:focus-visible`) desde el último proyecto al primer canal del footer.
     const lastProjectLink = projectLinks.last()
     const firstContactLink = page.locator(
-      `section#contacto a[data-home-contact="${expectedContact[0]?.key ?? 'github'}"]`,
+      `footer#contacto a[data-contact="${expectedContact[0]?.key ?? 'github'}"]`,
     )
     await lastProjectLink.scrollIntoViewIfNeeded()
     await lastProjectLink.focus()
@@ -284,7 +291,7 @@ test.describe('secciones de home y presentación para RR. HH. (F021)', () => {
     await page.evaluate(() => document.fonts.ready)
 
     for (const id of HOME_SECTION_IDS) {
-      await expect(page.locator(`section#${id}`)).toBeVisible()
+      await expect(page.locator(`#${id}`)).toBeVisible()
     }
 
     const metrics = await page.evaluate(() => {
@@ -293,7 +300,7 @@ test.describe('secciones de home y presentación para RR. HH. (F021)', () => {
         document.querySelectorAll<HTMLAnchorElement>('section#proyectos a[data-home-project-link]'),
       )
       const contactLinks = Array.from(
-        document.querySelectorAll<HTMLAnchorElement>('section#contacto a[data-home-contact]'),
+        document.querySelectorAll<HTMLAnchorElement>('footer#contacto a[data-contact]'),
       )
       return {
         scrollWidth: document.documentElement.scrollWidth,
@@ -344,7 +351,7 @@ test.describe('secciones de home y presentación para RR. HH. (F021)', () => {
   test.describe('sin JavaScript (HTML prerenderizado)', () => {
     test.use({ javaScriptEnabled: false })
 
-    test('expone las cuatro secciones y los enlaces reales sin ejecutar JS ni textos de prototipo', async ({
+    test('expone los cuatro destinos y enlaces reales sin ejecutar JS ni textos de prototipo', async ({
       page,
     }, testInfo) => {
       test.skip(
@@ -357,8 +364,8 @@ test.describe('secciones de home y presentación para RR. HH. (F021)', () => {
       await expect(page.locator('[data-prototype-notice]')).toHaveCount(0)
       await expect(page.getByRole('main')).not.toContainText(/prototipo|proyecto demo|mvp/i)
       for (const id of HOME_SECTION_IDS) {
-        await expect(page.locator(`section#${id}`)).toBeVisible()
-        await expect(page.locator(`section#${id} h2`)).toBeVisible()
+        await expect(page.locator(`#${id}`)).toBeVisible()
+        await expect(page.locator(`#${id} h2`)).toBeVisible()
       }
 
       const firstProject = treeDataset.nodes.find((node) => node.section === 'fruto')

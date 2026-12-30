@@ -25,14 +25,15 @@ describe('Home con hero (F007)', () => {
     expect(within(hero).getByText('Estudiante de Ingeniería en Sistemas')).toBeVisible()
   })
 
-  it('presenta las cuatro secciones editoriales del portafolio sin carteles de prototipo', () => {
+  it('presenta las secciones principales de la home sin carteles de prototipo', () => {
     const { container } = render(<Home />)
 
-    // Desde F004 el `<main>` pertenece al shell y desde F021/D024 la home expone
-    // las cuatro secciones definitivas sin avisos de construcción ni prototipo.
-    for (const id of ['trayectoria', 'proyectos', 'sobre-mi', 'contacto']) {
+    // Desde F004 el `<main>` y el `<footer id="contacto">` pertenecen al shell;
+    // la home compone `#trayectoria` (árbol solo con su título), `#proyectos` y `#sobre-mi`.
+    for (const id of ['trayectoria', 'proyectos', 'sobre-mi']) {
       expect(container.querySelector(`section#${id}`)).not.toBeNull()
     }
+    expect(container.querySelector('section#contacto')).toBeNull()
     expect(container.textContent).not.toMatch(/sitio en construcción|contenido de prototipo/i)
   })
 

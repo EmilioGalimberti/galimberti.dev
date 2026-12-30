@@ -3,15 +3,14 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { paths } from '../../src/app/paths'
 import { routes } from '../../src/app/routes'
+import { SiteFooter } from '../../src/components/layout/SiteFooter'
 import { contactSource } from '../../src/data/contact'
 import { prototypeHomeContent } from '../../src/data/prototype-home'
 import { resolveContact, type ContactSource } from '../../src/lib/contact'
 import {
-  formatContactDisplayTarget,
   formatTopicTag,
   getConfirmedProfileFacts,
   getFeaturedProjects,
-  getHomeContactChannels,
   getHomeSection,
   getHomeSectionsMap,
   HOME_SECTION_IDS,
@@ -27,33 +26,49 @@ function renderHomeWithRouter() {
 }
 
 describe('secciones de home y presentación para RR. HH. (F021, D024)', () => {
-  it('renderiza las cuatro secciones de navegación con IDs únicos, landmarks y jerarquía de headings sin saltos', () => {
-    const { container } = render(<Home />)
+  it('renderiza los cuatro destinos de navegación con IDs únicos, árbol sin sobre-explicación y jerarquía de headings sin saltos', () => {
+    const { container } = renderHomeWithRouter()
 
-    // Todas las secciones de navegación existen en orden canónico con IDs únicos.
-    const sections = Array.from(
-      container.querySelectorAll<HTMLElement>('section[data-home-section]'),
-    )
-    expect(sections.map((section) => section.id)).toEqual([...HOME_SECTION_IDS])
+    // Los cuatro anchors canónicos existen en orden: #trayectoria, #proyectos, #sobre-mi y #contacto (footer).
+    const orderedAnchorIds = Array.from(container.querySelectorAll<HTMLElement>('[id]'))
+      .map((el) => el.id)
+      .filter((id) => (HOME_SECTION_IDS as readonly string[]).includes(id))
+    expect(orderedAnchorIds).toEqual([...HOME_SECTION_IDS])
 
     for (const id of HOME_SECTION_IDS) {
       const matches = container.querySelectorAll(`#${id}`)
       expect(matches, `el ID #${id} debe ser único`).toHaveLength(1)
 
-      const sectionEl = matches[0] as HTMLElement
-      const labelledBy = sectionEl.getAttribute('aria-labelledby')
-      expect(labelledBy).toBe(`${id}-heading`)
-      const heading = container.querySelector(`#${labelledBy}`)
-      expect(heading?.tagName).toBe('H2')
-      expect(heading?.textContent?.trim()).toBe(getHomeSection(id).title)
-      expect(sectionEl.className).toContain('scroll-mt-')
+      const targetEl = matches[0] as HTMLElement
+      expect(targetEl.className).toContain('scroll-mt-')
+
+      if (id === 'contacto') {
+        expect(targetEl.tagName).toBe('FOOTER')
+        const heading = targetEl.querySelector('h2')
+        expect(heading?.textContent?.trim()).toBe('Canales directos')
+      } else {
+        expect(targetEl.tagName).toBe('SECTION')
+        const labelledBy = targetEl.getAttribute('aria-labelledby')
+        expect(labelledBy).toBeTruthy()
+        const heading = labelledBy ? container.querySelector(`#${labelledBy}`) : null
+        expect(heading?.tagName).toBe('H2')
+        expect(heading?.textContent?.trim()).toBe(getHomeSection(id).title)
+      }
     }
+
+    // `#trayectoria` es directamente el árbol con su título, sin párrafos introductorios encima.
+    const treeSection = container.querySelector<HTMLElement>('section#trayectoria')
+    expect(treeSection?.hasAttribute('data-narrative-tree')).toBe(true)
+    expect(treeSection?.querySelectorAll(':scope > p')).toHaveLength(0)
+
+    // No existe una sección `#contacto` duplicada dentro de `<main>`.
+    expect(container.querySelector('main #contacto')).toBeNull()
 
     // Ningún atributo `id` duplicado en toda la home.
     const allIds = Array.from(container.querySelectorAll('[id]')).map((el) => el.id)
     expect(new Set(allIds).size).toBe(allIds.length)
 
-    // Jerarquía de headings coherente: un único H1 y cero saltos de nivel (h1 -> h2 -> h3 -> h4).
+    // Jerarquía de headings coherente: un único H1 y cero saltos de nivel (h1 -> h2 -> h3).
     const headings = Array.from(container.querySelectorAll('h1, h2, h3, h4, h5, h6')).map((el) =>
       Number(el.tagName.slice(1)),
     )
@@ -70,7 +85,7 @@ describe('secciones de home y presentación para RR. HH. (F021, D024)', () => {
   })
 
   it('no muestra carteles, badges ni textos de prototipo o MVP en la interfaz visible (D024)', () => {
-    const { container } = render(<Home />)
+    const { container } = renderHomeWithRouter()
 
     expect(container.querySelector('[data-prototype-notice]')).toBeNull()
     expect(container.querySelector('[data-placeholder-badge]')).toBeNull()
@@ -148,42 +163,40 @@ describe('secciones de home y presentación para RR. HH. (F021, D024)', () => {
     expect(aboutSection.textContent).not.toMatch(/prototipo|mvp|antes del lanzamiento/i)
   })
 
-  it('muestra en #contacto solo canales confirmados (sin formularios ni enlaces inventados) y soporta configuraciones completas y vacías', () => {
-    const { container, rerender } = render(<Home />)
-    const contactSection = container.querySelector<HTMLElement>('section#contacto')
-    expect(contactSection).not.toBeNull()
-    if (!contactSection) return
+  it('concentra #contacto en SiteFooter sin formularios ni duplicación y responde a configs completas y vacías', () => {
+    const { container, rerender } = render(<SiteFooter />)
+    const footer = container.querySelector<HTMLElement>('footer#contacto')
+    expect(footer).not.toBeNull()
+    if (!footer) return
 
     // Sin formulario de contacto (fuera del alcance actual según D009).
-    expect(contactSection.querySelectorAll('form, input, textarea')).toHaveLength(0)
+    expect(footer.querySelectorAll('form, input, textarea')).toHaveLength(0)
 
     const expected = resolveContact(contactSource)
-    const links = Array.from(
-      contactSection.querySelectorAll<HTMLAnchorElement>('a[data-home-contact]'),
-    )
+    const links = Array.from(footer.querySelectorAll<HTMLAnchorElement>('a[data-contact]'))
     expect(links.map((el) => el.getAttribute('href'))).toEqual(expected.map((item) => item.href))
-    expect(contactSection.querySelector('a[href^="mailto:"]')).toBeNull()
+    expect(footer.querySelector('a[href^="mailto:"]')).toBeNull()
 
     // Configuración completa incluyendo email real: aparece en orden canónico.
     const completeSource: ContactSource = {
       ...contactSource,
       email: 'hola@galimberti.dev',
     }
-    rerender(<Home contact={completeSource} />)
+    rerender(<SiteFooter source={completeSource} />)
     const emailLink = container.querySelector<HTMLAnchorElement>(
-      'section#contacto a[data-home-contact="email"]',
+      'footer#contacto a[data-contact="email"]',
     )
     expect(emailLink).not.toBeNull()
     expect(emailLink?.getAttribute('href')).toBe('mailto:hola@galimberti.dev')
-    expect(emailLink).toHaveTextContent('hola@galimberti.dev')
+    expect(emailLink).toHaveTextContent('Email')
 
-    // Configuración vacía: estado vacío honesto sin enlaces rotos.
-    rerender(<Home contact={{}} />)
-    expect(container.querySelectorAll('section#contacto a[data-home-contact]')).toHaveLength(0)
-    expect(container.querySelector('[data-home-contact-empty]')).not.toBeNull()
+    // Configuración vacía: omite la banda de canales sin dejar enlaces rotos.
+    rerender(<SiteFooter source={{}} />)
+    expect(container.querySelectorAll('footer#contacto a[data-contact]')).toHaveLength(0)
+    expect(container.querySelector('footer#contacto h2')).toBeNull()
   })
 
-  it('cubre utilidades de datos, etiquetas legibles y destinos de contacto', () => {
+  it('cubre utilidades de datos y etiquetas legibles de la home', () => {
     const map = getHomeSectionsMap()
     expect(Object.keys(map)).toEqual([...HOME_SECTION_IDS])
     expect(HOME_SECTION_NAV_LABELS).toEqual({
@@ -197,27 +210,6 @@ describe('secciones de home y presentación para RR. HH. (F021, D024)', () => {
     expect(formatTopicTag('busqueda')).toBe('Búsqueda')
     expect(formatTopicTag('diseno-responsive')).toBe('Diseno responsive')
     expect(formatTopicTag('   ')).toBe('')
-
-    const channels = getHomeContactChannels({
-      email: 'emilio@galimberti.dev',
-      github: 'https://github.com/EmilioGalimberti',
-      linkedin: 'www.linkedin.com/in/emiliogalimberti',
-      cv: 'https://drive.google.com/file/d/1OTw8sWwfBJdGj1EnLqBwLSIAKwwvqLJ6/view?usp=sharing',
-    })
-    expect(channels.map((item) => item.displayTarget)).toEqual([
-      'emilio@galimberti.dev',
-      'github.com/EmilioGalimberti',
-      'linkedin.com/in/emiliogalimberti',
-      'PDF en Google Drive',
-    ])
-    expect(
-      formatContactDisplayTarget({
-        key: 'cv',
-        label: 'CV',
-        href: '/cv/emilio.pdf',
-        kind: 'file',
-      }),
-    ).toBe('/cv/emilio.pdf')
 
     expect(() =>
       getHomeSection('contacto', {

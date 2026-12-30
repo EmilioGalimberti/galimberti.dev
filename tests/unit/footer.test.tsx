@@ -91,10 +91,14 @@ describe('SiteFooter (F006)', () => {
     }
   })
 
-  it('el pie queda como landmark contentinfo único', () => {
+  it('el pie queda como landmark contentinfo único con anchor #contacto', () => {
     render(<SiteFooter />)
 
+    const footer = screen.getByRole('contentinfo')
     expect(screen.getAllByRole('contentinfo')).toHaveLength(1)
+    expect(footer).toHaveAttribute('id', 'contacto')
+    expect(footer.className).toContain('scroll-mt-')
+    expect(screen.getByRole('heading', { level: 2, name: 'Canales directos' })).toBeVisible()
     expect(contactSource.github).toBe('https://github.com/EmilioGalimberti')
   })
 })
