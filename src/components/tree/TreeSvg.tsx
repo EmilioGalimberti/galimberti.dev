@@ -136,22 +136,31 @@ export function TreeSvg({
       </g>
 
       <g id="tree-layer-anclajes" data-tree-layer="anclajes">
-        {tree.nodes.map((node) => {
-          const defaultMarker = renderDefaultAnchorMarker(node)
-          return (
-            <g
-              key={node.id}
-              data-tree-anchor={node.id}
-              data-tree-section={node.section}
-              data-tree-slug={node.slug}
-              data-tree-x={node.position.x}
-              data-tree-y={node.position.y}
-              transform={`translate(${node.position.x} ${node.position.y})`}
-            >
-              {renderAnchor ? renderAnchor(node, defaultMarker) : defaultMarker}
-            </g>
-          )
-        })}
+        {tree.sections.map((group) => (
+          <g
+            key={group.section}
+            data-tree-anchor-group={group.section}
+            role="group"
+            aria-label={group.headline ? `${group.label}: ${group.headline}` : group.label}
+          >
+            {group.nodes.map((node) => {
+              const defaultMarker = renderDefaultAnchorMarker(node)
+              return (
+                <g
+                  key={node.id}
+                  data-tree-anchor={node.id}
+                  data-tree-section={node.section}
+                  data-tree-slug={node.slug}
+                  data-tree-x={node.position.x}
+                  data-tree-y={node.position.y}
+                  transform={`translate(${node.position.x} ${node.position.y})`}
+                >
+                  {renderAnchor ? renderAnchor(node, defaultMarker) : defaultMarker}
+                </g>
+              )
+            })}
+          </g>
+        ))}
       </g>
     </svg>
   )

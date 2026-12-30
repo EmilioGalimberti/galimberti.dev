@@ -334,6 +334,9 @@
 }
 
 .tree-preview__section {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   line-height: var(--text-xs--line-height);
@@ -621,10 +624,14 @@
   transition: none;
 }
 
+.tree-stage[data-tree-animation='waiting'] .tree-node-link:focus .tree-node-marker,
+.tree-stage[data-tree-animation='waiting'] .tree-node-link:focus .tree-node-caption,
 .tree-stage[data-tree-animation='waiting'] .tree-node-link:focus-visible .tree-node-marker,
 .tree-stage[data-tree-animation='waiting'] .tree-node-link:focus-visible .tree-node-caption,
 .tree-stage[data-tree-animation='waiting'] .tree-node-link[data-active='true'] .tree-node-marker,
 .tree-stage[data-tree-animation='waiting'] .tree-node-link[data-active='true'] .tree-node-caption,
+.tree-stage[data-tree-animation='playing'] .tree-node-link:focus .tree-node-marker,
+.tree-stage[data-tree-animation='playing'] .tree-node-link:focus .tree-node-caption,
 .tree-stage[data-tree-animation='playing'] .tree-node-link:focus-visible .tree-node-marker,
 .tree-stage[data-tree-animation='playing'] .tree-node-link:focus-visible .tree-node-caption,
 .tree-stage[data-tree-animation='playing'] .tree-node-link[data-active='true'] .tree-node-marker,
@@ -640,7 +647,15 @@
   .tree-stage[data-tree-animation='waiting'] [data-tree-layer='ramas'] .tree-path,
   .tree-stage[data-tree-animation='waiting'] [data-tree-fruit] > *,
   .tree-stage[data-tree-animation='waiting'] .tree-node-marker,
-  .tree-stage[data-tree-animation='waiting'] .tree-node-caption {
+  .tree-stage[data-tree-animation='waiting'] .tree-node-caption,
+  .tree-stage[data-tree-animation='playing'] [data-tree-layer='strata'] .tree-path,
+  .tree-stage[data-tree-animation='playing'] [data-tree-layer='strata'] .tree-diagram-label,
+  .tree-stage[data-tree-animation='playing'] [data-tree-layer='raices'] .tree-path,
+  .tree-stage[data-tree-animation='playing'] [data-tree-layer='tronco'] .tree-path,
+  .tree-stage[data-tree-animation='playing'] [data-tree-layer='ramas'] .tree-path,
+  .tree-stage[data-tree-animation='playing'] [data-tree-fruit] > *,
+  .tree-stage[data-tree-animation='playing'] .tree-node-marker,
+  .tree-stage[data-tree-animation='playing'] .tree-node-caption {
     opacity: 1;
   }
 
@@ -648,6 +663,10 @@
   .tree-node-marker,
   .tree-anchor-focus-ring,
   .tree-node-caption,
+  .tree-anchor-raiz-frame,
+  .tree-anchor-raiz-core,
+  .tree-anchor-tronco-outer,
+  .tree-anchor-fruto-outer,
   .tree-mobile-jump,
   .tree-mobile-item,
   .tree-mobile-item__title,
@@ -656,8 +675,68 @@
   }
 
   .tree-preview,
+  .tree-node-link:hover .tree-node-marker,
+  .tree-node-link:active .tree-node-marker,
   .tree-mobile-jump:active,
-  .tree-mobile-item:active {
+  .tree-mobile-item:active,
+  .tree-mobile-item:hover .tree-mobile-item__chevron {
     transform: none;
+  }
+}
+
+/* Alto contraste / colores forzados del sistema: preserva formas, etiquetas y foco sin depender del color */
+@media (forced-colors: active) {
+  .tree-path,
+  .tree-mobile-path {
+    stroke: CanvasText;
+  }
+
+  .tree-diagram-label,
+  .tree-node-caption {
+    fill: CanvasText;
+    stroke: Canvas;
+  }
+
+  .tree-fruit-disc {
+    fill: Canvas;
+  }
+
+  .tree-fruit-ring,
+  .tree-fruit-orbit,
+  .tree-fruit-calyx {
+    fill: none;
+    stroke: LinkText;
+  }
+
+  .tree-anchor-raiz-frame,
+  .tree-anchor-tronco-outer,
+  .tree-anchor-tronco-inner,
+  .tree-anchor-fruto-outer {
+    fill: Canvas;
+    stroke: LinkText;
+  }
+
+  .tree-anchor-raiz-core,
+  .tree-anchor-tronco-core,
+  .tree-anchor-fruto-core {
+    fill: LinkText;
+  }
+
+  .tree-node-link:focus-visible .tree-anchor-focus-ring,
+  .tree-node-link[data-active='true'] .tree-anchor-focus-ring {
+    fill: none;
+    stroke: Highlight;
+    opacity: 1;
+  }
+
+  .tree-preview {
+    background-color: Canvas;
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+
+  .tree-mobile-jump:focus-visible,
+  .tree-mobile-item:focus-visible {
+    outline-color: Highlight;
   }
 }
