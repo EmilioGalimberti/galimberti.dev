@@ -164,7 +164,7 @@ Composición editorial debajo del hero orientada a RR. HH. y equipos, sobre ret�
 
 - **Anchors canónicos únicos (`scroll-mt-8 sm:scroll-mt-10`), listos para F022:**
   - `#trayectoria`: `NarrativeTree` directo con su único título (`<h2>` «El árbol de mi trayectoria» y `<h3>` para las bandas mobile), sin párrafos explicativos por encima para que la metáfora del árbol hable por sí misma.
-  - `#proyectos`: lista editorial de los casos de estudio de la banda `fruto` derivados directamente desde `getTree()` y `getArticleBySlug()` (`src/lib/home-sections.ts`), sin duplicar copy ni hardcodear slugs.
+  - `#proyectos`: encabezado directo (`<h2>` «Proyectos») con glifo de fruto y contador en el carril izquierdo junto a la lista escaneable de casos de estudio de la banda `fruto` derivados desde `getTree()` y `getArticleBySlug()` (`src/lib/home-sections.ts`), sin párrafos introductorios redundantes ni slugs hardcodeados.
   - `#sobre-mi`: texto de presentación para RR. HH. en medida controlada (`--measure-prose`) acompañado por una ficha separada de datos confirmados (`Nombre`, `Carrera`, `Enfoque`), sin inventar experiencia ni métricas.
   - `#contacto`: integrado directamente en `SiteFooter` (`<footer id="contacto">`), evitando duplicar GitHub, LinkedIn y CV al pie de la home.
 
