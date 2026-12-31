@@ -66,6 +66,9 @@ test.describe('secciones de home y presentación para RR. HH. (F021)', () => {
         const treeIntroParagraphCount = document.querySelectorAll(
           'section#trayectoria > p, section#trayectoria > div > p',
         ).length
+        const projectsIntroProseCount = document.querySelectorAll(
+          'section#proyectos [data-home-section-prose]',
+        ).length
 
         const headings = Array.from(document.querySelectorAll('h1, h2, h3, h4, h5, h6')).map(
           (el) => ({
@@ -74,10 +77,10 @@ test.describe('secciones de home y presentación para RR. HH. (F021)', () => {
           }),
         )
 
-        // Medir ancho real de los párrafos de lectura visibles de #proyectos y #sobre-mi.
+        // Medir ancho real de los párrafos de lectura visibles de #sobre-mi y resúmenes de #proyectos.
         const paragraphWidths = Array.from(
           document.querySelectorAll<HTMLParagraphElement>(
-            'section[data-home-section] [data-home-section-prose] p',
+            'section#sobre-mi [data-home-section-prose] p, section#proyectos a[data-home-project-link] p',
           ),
         )
           .filter(
@@ -98,6 +101,7 @@ test.describe('secciones de home y presentación para RR. HH. (F021)', () => {
           bodyText,
           targets,
           treeIntroParagraphCount,
+          projectsIntroProseCount,
           headings,
           paragraphWidths,
           hasForm,
@@ -112,8 +116,10 @@ test.describe('secciones de home y presentación para RR. HH. (F021)', () => {
     expect(structure.bodyText).not.toMatch(
       /\b(?:prototipo|mvp|proyecto demo|ejemplo ficticio|texto de muestra|fixture|sitio en construcción)\b/i,
     )
+    expect(structure.bodyText).not.toMatch(/coronan el árbol/i)
     expect(structure.hasForm).toBe(false)
     expect(structure.treeIntroParagraphCount).toBe(0)
+    expect(structure.projectsIntroProseCount).toBe(0)
     expect(structure.scrollWidth).toBe(structure.clientWidth)
 
     for (const target of structure.targets) {

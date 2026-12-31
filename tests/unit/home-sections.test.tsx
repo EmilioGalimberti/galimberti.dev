@@ -106,6 +106,14 @@ describe('secciones de home y presentación para RR. HH. (F021, D024)', () => {
     expect(projectsSection).not.toBeNull()
     if (!projectsSection) return
 
+    // `#proyectos` va directo al índice sin párrafos introductorios ni meta-copy redundante.
+    expect(projectsSection.querySelector('[data-home-section-prose]')).toBeNull()
+    expect(
+      within(projectsSection).getByRole('heading', { level: 2, name: 'Proyectos' }),
+    ).toBeVisible()
+    expect(within(projectsSection).getByText(`${frutoNodes.length} casos de estudio`)).toBeVisible()
+    expect(projectsSection.textContent).not.toMatch(/coronan el árbol|explicados con claridad/i)
+
     const links = Array.from(
       projectsSection.querySelectorAll<HTMLAnchorElement>('a[data-home-project-link]'),
     )
