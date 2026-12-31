@@ -498,7 +498,7 @@
       "title": "Secciones de home y presentación para RR. HH.",
       "phase": "experience",
       "mvp": true,
-      "status": "review",
+      "status": "done",
       "dependsOn": ["F007", "F010", "F016"],
       "description": "Componer trayectoria, proyectos, sobre mí y contacto con anchors reales y texto claro, usando fixtures solo donde estén identificados.",
       "acceptanceCriteria": [
@@ -517,7 +517,11 @@
         "docs/CONTENT.md",
         "docs/decisions/D024-final-portfolio-no-prototype-ui.md"
       ],
-      "approval": null
+      "approval": {
+        "by": "user",
+        "date": "2026-12-30",
+        "confirmation": "perfecto f021 aprobado, mantener seccion proyectos para rrhh pero evitar la duplicacion"
+      }
     },
     {
       "id": "F022",
