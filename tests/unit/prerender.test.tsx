@@ -29,17 +29,17 @@ describe('prerender estático en build (F012)', () => {
     expect(result.hydrationData).not.toBeNull()
   })
 
-  it('renderiza un artículo MDX publicado con encabezados sincronizados y contenido real del fixture', async () => {
+  it('renderiza un artículo MDX publicado con encabezados sincronizados y contenido real', async () => {
     const result = await renderRoute('/articulos/fruto-agenda-taller-demo')
 
     expect(result.status).toBe(200)
-    expect(result.title).toBe(siteTitle('Agenda simple de turnos para un taller (proyecto demo)'))
+    expect(result.title).toBe(siteTitle('Agenda simple de turnos para un taller'))
     expect(result.description).toContain('agenda clara para coordinar turnos')
     expect(result.html).toContain('<h1')
-    expect(result.html).toContain('Agenda simple de turnos para un taller (proyecto demo)')
+    expect(result.html).toContain('Agenda simple de turnos para un taller')
     expect(result.html).toMatch(/<h2\b[^>]*id="contexto-y-problema"[^>]*>Contexto y problema<\/h2>/)
     expect(result.html).toMatch(
-      /<h2\b[^>]*id="resultado-de-muestra"[^>]*>Resultado de muestra<\/h2>/,
+      /<h2\b[^>]*id="resultado-y-aprendizajes"[^>]*>Resultado y aprendizajes<\/h2>/,
     )
     expect(result.html).toContain('Volver a la home')
     expect(result.hydrationData).not.toBeNull()

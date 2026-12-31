@@ -3,12 +3,13 @@ import type { ContactEntry, ContactSource } from '../../lib/contact'
 import { resolveContact } from '../../lib/contact'
 
 /**
- * Footer del shell (F006): contacto y copyright, data-driven.
+ * Footer del shell (F006) y destino `#contacto` (F021): contacto y copyright, data-driven.
  *
  * `docs/VISUAL_DESIGN.md` le asigna un papel concreto: concentrar el contacto sin
- * duplicar la navegación del header (F022). Por eso acá no hay enlaces a secciones:
- * solo lo que `resolveContact` valida. Un campo vacío, mal escrito o de plantilla no
- * genera enlace; nunca `href=""` ni perfiles inventados.
+ * duplicar la navegación del header (F022) ni repetir una sección de contacto aparte
+ * en la home. Por eso lleva `id="contacto"` y solo muestra lo que `resolveContact`
+ * valida. Un campo vacío, mal escrito o de plantilla no genera enlace; nunca
+ * `href=""` ni perfiles inventados.
  */
 type SiteFooterProps = {
   /** Permite probar el pie con otras configuraciones sin tocar el estado global. */
@@ -38,7 +39,10 @@ export function SiteFooter({ source, year }: SiteFooterProps) {
   const currentYear = year ?? new Date().getFullYear()
 
   return (
-    <footer className="mx-auto w-full max-w-(--page-max) border-t border-line px-(--page-gutter) py-8">
+    <footer
+      id="contacto"
+      className="mx-auto w-full max-w-(--page-max) scroll-mt-8 border-t border-line px-(--page-gutter) py-8 sm:scroll-mt-10"
+    >
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <p className="font-mono text-xs tracking-label text-ink-faint">
           © {currentYear} {siteOwner}

@@ -1,6 +1,6 @@
-# D009 — Sin backend ni CMS en el MVP
+# D009 — Sin backend ni CMS en el portafolio
 
-**Fecha:** 2026-12-08 · **Estado:** vigente
+**Fecha:** 2026-12-08 · **Estado:** vigente (actualizado por [D024](./D024-final-portfolio-no-prototype-ui.md))
 
 ## Decisión
 

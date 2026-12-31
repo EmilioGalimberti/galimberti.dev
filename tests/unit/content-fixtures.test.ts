@@ -107,12 +107,18 @@ describe('fixtures de contenido para prototipo (F010)', () => {
     expect(articleIds).toEqual(fixtures.map((item) => item.frontmatter.slug).sort())
   })
 
-  it('cada artículo incluye aviso explícito de prototipo en el cuerpo y cero rutas de imagen rotas', () => {
+  it('mantiene el seguimiento interno en frontmatter sin filtrar avisos de prototipo al texto visible ni rutas rotas (D024)', () => {
     const { fixtures } = loadAllArticleFixtures()
 
     for (const article of fixtures) {
       expect(article.frontmatter.isPlaceholder).toBe(true)
-      expect(article.body).toMatch(/\b(?:prototipo|demostración|ficticio)\b/i)
+      expect(article.frontmatter.title).not.toMatch(/\b(?:prototipo|proyecto demo|mvp)\b/i)
+      expect(article.frontmatter.summary).not.toMatch(
+        /\b(?:prototipo|ejemplo ficticio|texto de muestra|fixture|mvp)\b/i,
+      )
+      expect(article.body).not.toMatch(/\b(?:prototipo|proyecto demo|fixture|mvp)\b/i)
+      expect(article.frontmatter.tags).not.toContain('prototipo')
+      expect(article.frontmatter.tags).not.toContain('proyecto-demo')
       expect(article.frontmatter.cover).toBeUndefined()
       for (const visual of article.frontmatter.visuals) {
         expect(visual.image).toBeUndefined()

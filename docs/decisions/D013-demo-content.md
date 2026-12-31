@@ -1,6 +1,8 @@
 # D013 — Contenido ficticio solo para prototipo
 
-**Fecha:** 2026-12-08 · **Estado:** vigente
+**Fecha:** 2026-12-08 · **Estado:** reemplazada por [D024](./D024-final-portfolio-no-prototype-ui.md)
+
+> **Nota histórica (2026-12-30):** Emilio aclaró que `galimberti.dev` es su portafolio final, no un prototipo ni un MVP. No se muestran avisos, badges ni aclaraciones de prototipo en la interfaz visible. Ver [D024](./D024-final-portfolio-no-prototype-ui.md).
 
 ## Decisión
 

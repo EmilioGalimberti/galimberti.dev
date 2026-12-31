@@ -12,7 +12,9 @@ test('la home renderiza nombre y formación', async ({ page }) => {
   await expect(
     page.getByRole('heading', { level: 1, name: 'Galimberti, Emilio Andrés' }),
   ).toBeVisible()
-  await expect(page.getByText('Estudiante de Ingeniería en Sistemas')).toBeVisible()
+  await expect(
+    page.locator('[data-hero-copy]').getByText('Estudiante de Ingeniería en Sistemas'),
+  ).toBeVisible()
 })
 
 test('la consola y la red quedan limpias', async ({ page }) => {
@@ -53,8 +55,13 @@ test('no hay scroll horizontal en ningún viewport de referencia', async ({ page
 
 test('el contenido existe sin JavaScript de animación', async ({ page }) => {
   // El árbol y GSAP no pueden condicionar la navegación: se verifica que el
-  // texto esencial llega renderizado y visible desde el primer paint.
+  // texto esencial y los cuatro destinos de navegación llegan renderizados desde el primer paint.
   await page.goto('/')
 
-  await expect(page.getByRole('main')).toContainText('Sitio en construcción')
+  await expect(page.getByRole('main')).toContainText('El árbol de mi trayectoria')
+  await expect(page.getByRole('main')).not.toContainText(/prototipo|sitio en construcción/i)
+  for (const id of ['trayectoria', 'proyectos', 'sobre-mi']) {
+    await expect(page.locator(`section#${id}`)).toBeVisible()
+  }
+  await expect(page.locator('footer#contacto')).toBeVisible()
 })

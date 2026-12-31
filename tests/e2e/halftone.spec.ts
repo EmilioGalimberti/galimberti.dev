@@ -190,7 +190,10 @@ test('nombre y rol mantienen contraste AA ≥ 4.5:1 sobre el hero LED dot-matrix
   await settled(page)
 
   const heading = await page.locator('h1').boundingBox()
-  const role = await page.getByText('Estudiante de Ingeniería en Sistemas').boundingBox()
+  const role = await page
+    .locator('[data-hero-copy]')
+    .getByText('Estudiante de Ingeniería en Sistemas')
+    .boundingBox()
   if (!heading || !role) throw new Error('sin cajas de texto')
 
   const tokens = await page.evaluate(() => {

@@ -145,7 +145,11 @@ describe('árbol SVG estático por capas (F016)', () => {
   it('funciona completo sin GSAP y ofrece leyenda HTML accesible para las tres secciones', () => {
     const { container } = render(<NarrativeTree />)
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Raíces, tronco y frutos' })).toBeVisible()
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'El árbol de mi trayectoria' }),
+    ).toBeVisible()
+    // Sin párrafos explicativos arriba del árbol: el título y la metáfora hablan solos.
+    expect(container.querySelectorAll('section[data-narrative-tree] > p')).toHaveLength(0)
 
     const legend = container.querySelector<HTMLElement>('[data-tree-legend]')
     expect(legend).not.toBeNull()

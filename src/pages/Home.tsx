@@ -1,30 +1,60 @@
+import { HomeAboutSection } from '../components/home/HomeAboutSection'
+import { HomeProjectsSection } from '../components/home/HomeProjectsSection'
 import { Hero } from '../components/Hero'
 import { Page } from '../components/layout/Page'
 import { NarrativeTree } from '../components/tree/NarrativeTree'
+import { prototypeHomeContent } from '../data/prototype-home'
+import {
+  getConfirmedProfileFacts,
+  getFeaturedProjects,
+  getHomeSectionsMap,
+} from '../lib/home-sections'
+import type { PrototypeHomeContent } from '../lib/prototype-content'
+import { getTree } from '../lib/tree'
+import type { ResolvedTree } from '../lib/tree-schema'
 import { useDocumentTitle } from '../lib/use-document-title'
 
 /**
- * Home: el hero de F007/F044 ocupa el primer viewport completo, seguido del
- * árbol SVG por capas con nodos navegables en desktop/tablet (F016/F017), su
- * animación GSAP automática de una sola vez con resiliencia y soporte completo
- * de reduced motion (F019/F020) y su representación mobile simplificada con
- * lista agrupada equivalente (F018), mientras se completan las secciones
- * editoriales definitivas (F021).
+ * Home del portafolio (F007–F009, F016–F021, D024).
+ *
+ * Recorrido editorial orientado a RR. HH. y equipos:
+ * 1. Hero de primer viewport con fotografía LED dot-matrix y campo azul reactivo.
+ * 2. `#trayectoria`: el árbol interactivo directamente con su título, dejando que
+ *    la metáfora visual hable por sí misma sin sobre-explicaciones.
+ * 3. `#proyectos`: acceso directo a los casos de estudio (`fruto`) sin duplicar
+ *    contenido editorial.
+ * 4. `#sobre-mi`: presentación clara para RR. HH. junto a ficha de datos
+ *    confirmados del perfil.
+ * 5. `#contacto`: vive directamente en `SiteFooter` (`<footer id="contacto">`),
+ *    concentrando los canales confirmados sin duplicar enlaces al final de la home.
  */
-export function Home() {
+export type HomeProps = {
+  content?: PrototypeHomeContent
+  tree?: ResolvedTree
+}
+
+export function Home({ content = prototypeHomeContent, tree = getTree() }: HomeProps) {
   useDocumentTitle()
+
+  const sections = getHomeSectionsMap(content)
+  const featuredProjects = getFeaturedProjects(tree)
+  const confirmedFacts = getConfirmedProfileFacts()
 
   return (
     <>
       <Hero />
 
-      <Page className="gap-12 sm:gap-16">
-        <NarrativeTree />
+      <Page padding="section" className="gap-(--section-gap)">
+        <NarrativeTree
+          id="trayectoria"
+          title={sections.trayectoria.title}
+          tree={tree}
+          headingLevel={2}
+        />
 
-        <p className="max-w-(--measure-prose) border-l border-line-strong pl-4 font-mono text-xs tracking-label text-ink-faint">
-          Sitio en construcción: el hero, el árbol interactivo con soporte de movimiento reducido y
-          su vista mobile ya están, pero todavía faltan las secciones definitivas de presentación.
-        </p>
+        <HomeProjectsSection section={sections.proyectos} projects={featuredProjects} />
+
+        <HomeAboutSection section={sections['sobre-mi']} facts={confirmedFacts} />
       </Page>
     </>
   )

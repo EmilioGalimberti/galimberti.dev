@@ -123,10 +123,11 @@ Concentra contacto, no duplica navegación:
 - Copyright.
 - Omitir campos desconocidos; no usar URLs ficticias como si fueran reales.
 
-### Implementado en F006
+### Implementado en F006 y enlazado como `#contacto` en F021
 
 `components/layout/SiteFooter.tsx`, montado en `RootLayout` **después** de `<main>` (landmark
-`contentinfo`, no una barra anclada: `position: static`, sube con el scroll como el header de D012).
+`contentinfo` con `id="contacto"` y `scroll-mt-8 sm:scroll-mt-10`, no una barra anclada:
+`position: static`, sube con el scroll como el header de D012).
 
 - Separador: `border-t border-line` (línea decorativa de 1.5:1, no funcional).
 - Copyright `© <año> Emilio Andrés Galimberti` y los enlaces, en `font-mono text-xs tracking-label
@@ -137,9 +138,10 @@ Concentra contacto, no duplica navegación:
   retrasaba la confirmación de foco 120 ms; se retiró del enlace de la marca en el mismo cambio.
 - Fila con `flex-wrap` y `justify-between`: en 320 px el copyright y los enlaces quiebran en dos
   líneas sin desbordar.
-- Con la configuración actual el pie muestra GitHub, LinkedIn y CV (email pendiente de F034). Un campo
-  mal escrito no desaparece en silencio: `describeContactIssues` lo reporta y `npm run check` falla.
-  No se agregan links a secciones: esa navegación es del header (F022).
+- Con la configuración actual el pie muestra GitHub, LinkedIn y CV (email pendiente de F034),
+  concentrando `#contacto` sin duplicar una sección aparte en la home ni links a secciones del
+  header (F022). Un campo mal escrito no desaparece en silencio: `describeContactIssues` lo reporta
+  y `npm run check` falla.
 
 ## Hero
 
@@ -153,6 +155,18 @@ Ilustración LED dot-matrix blanco y negro (`2688×1512`, [D023](./decisions/D02
 - Nombre `text-display` (56 → 36 px) en `--color-ink`, rol en `--color-ink-muted`; el contraste se
   verifica sobre los píxeles reales detrás del texto, no sobre `--color-canvas`.
 - Un solo `<h1>` en la página (regla 2 de `ACCESSIBILITY.md`).
+
+## Secciones de la home
+
+### Implementado en F021
+
+Composición editorial debajo del hero orientada a RR. HH. y equipos, sobre retícula asimétrica de 12 columnas (`4` de rótulo/ficha + `8` de lectura y listas interactivas separadas por líneas hairline `border-line` sobre `--color-canvas`, sin tarjetas con sombras, sin formularios y sin carteles ni badges de prototipo según [D024](./decisions/D024-final-portfolio-no-prototype-ui.md)):
+
+- **Anchors canónicos únicos (`scroll-mt-8 sm:scroll-mt-10`), listos para F022:**
+  - `#trayectoria`: `NarrativeTree` directo con su único título (`<h2>` «El árbol de mi trayectoria» y `<h3>` para las bandas mobile), sin párrafos explicativos por encima para que la metáfora del árbol hable por sí misma.
+  - `#proyectos`: encabezado directo (`<h2>` «Proyectos») con glifo de fruto y contador en el carril izquierdo junto a la lista escaneable de casos de estudio de la banda `fruto` derivados desde `getTree()` y `getArticleBySlug()` (`src/lib/home-sections.ts`), sin párrafos introductorios redundantes ni slugs hardcodeados.
+  - `#sobre-mi`: texto de presentación para RR. HH. en medida controlada (`--measure-prose`) acompañado por una ficha separada de datos confirmados (`Nombre`, `Carrera`, `Enfoque`), sin inventar experiencia ni métricas.
+  - `#contacto`: integrado directamente en `SiteFooter` (`<footer id="contacto">`), evitando duplicar GitHub, LinkedIn y CV al pie de la home.
 
 ## Interacción
 

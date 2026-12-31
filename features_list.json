@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "galimberti.dev",
   "updatedAt": "2026-12-30",
-  "currentFeatureId": "F020",
+  "currentFeatureId": "F021",
   "policy": {
     "userSelectsFeature": true,
     "oneFeatureAtATime": true,
@@ -498,7 +498,7 @@
       "title": "Secciones de home y presentación para RR. HH.",
       "phase": "experience",
       "mvp": true,
-      "status": "pending",
+      "status": "done",
       "dependsOn": ["F007", "F010", "F016"],
       "description": "Componer trayectoria, proyectos, sobre mí y contacto con anchors reales y texto claro, usando fixtures solo donde estén identificados.",
       "acceptanceCriteria": [
@@ -511,8 +511,17 @@
         "Se prueban anchors, headings, lectura y responsive.",
         "Se inspeccionan capturas de la home completa en desktop y mobile."
       ],
-      "docs": ["docs/PROJECT_OVERVIEW.md", "docs/VISUAL_DESIGN.md", "docs/CONTENT.md"],
-      "approval": null
+      "docs": [
+        "docs/PROJECT_OVERVIEW.md",
+        "docs/VISUAL_DESIGN.md",
+        "docs/CONTENT.md",
+        "docs/decisions/D024-final-portfolio-no-prototype-ui.md"
+      ],
+      "approval": {
+        "by": "user",
+        "date": "2026-12-30",
+        "confirmation": "perfecto f021 aprobado, mantener seccion proyectos para rrhh pero evitar la duplicacion"
+      }
     },
     {
       "id": "F022",

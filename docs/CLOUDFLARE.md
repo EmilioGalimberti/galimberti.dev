@@ -48,6 +48,6 @@ Recibir y enviar son problemas distintos:
 
 La dirección local (`hola@`, `emilio@`, etc.) y el proveedor saliente están pendientes. Hasta tener datos reales, el footer no inventa un enlace de contacto.
 
-## Contacto MVP
+## Contacto directo
 
-`mailto:` es suficiente cuando exista la casilla. Un formulario no pertenece al MVP: requeriría servicio de envío y protección antispam en una feature posterior explícita.
+`mailto:` es suficiente cuando exista la casilla. Un formulario queda fuera del alcance actual: requeriría servicio de envío y protección antispam en una feature posterior explícita.

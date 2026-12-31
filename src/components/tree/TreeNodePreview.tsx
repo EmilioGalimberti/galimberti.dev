@@ -48,7 +48,6 @@ export function TreeNodePreview({
           <TreeBandGlyph section={node.section} className="h-4 w-4 shrink-0" />
           <span>{sectionLabel}</span>
         </span>
-        {node.isPlaceholder ? <span className="tree-preview__badge">Prototipo</span> : null}
       </div>
 
       <p className="tree-preview__title">{node.title}</p>

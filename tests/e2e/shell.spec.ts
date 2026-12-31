@@ -10,7 +10,7 @@ import type { Page } from '@playwright/test'
  */
 
 const articlePath = '/articulos/fruto-agenda-taller-demo'
-const articleTitle = 'Agenda simple de turnos para un taller (proyecto demo)'
+const articleTitle = 'Agenda simple de turnos para un taller'
 
 /** Anillo de foco del elemento activo, como `2px solid rgb(...)`. */
 function focusRing(page: Page): Promise<string> {
@@ -83,9 +83,7 @@ test('el título del documento sigue a la ruta', async ({ page }) => {
   await expect(page).toHaveTitle(/^Emilio Andrés Galimberti · galimberti\.dev$/)
 
   await page.goto(articlePath)
-  await expect(page).toHaveTitle(
-    /^Agenda simple de turnos para un taller \(proyecto demo\) · galimberti\.dev$/,
-  )
+  await expect(page).toHaveTitle(/^Agenda simple de turnos para un taller · galimberti\.dev$/)
 
   await page.goto('/sin-nada-aqui')
   await expect(page).toHaveTitle(/^Página no encontrada · galimberti\.dev$/)
