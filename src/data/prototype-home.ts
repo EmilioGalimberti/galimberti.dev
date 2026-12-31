@@ -73,15 +73,14 @@ export const prototypeHomeContent: PrototypeHomeContent = {
     {
       id: 'proyectos',
       eyebrow: 'Proyectos',
-      title: 'Casos de estudio explicados con claridad para RR. HH. y equipos',
-      summary:
-        'Acceso directo a los proyectos que coronan el árbol, poniendo el foco en el problema que resuelven, las decisiones tomadas y el criterio aplicado.',
+      title: 'Proyectos',
+      summary: 'Acceso directo a los casos de estudio publicados en la banda de frutos del árbol.',
       paragraphs: [
-        'Cada caso explica qué necesidad se buscaba cubrir, qué se priorizó primero y cómo se mantuvo el alcance simple, usable y fácil de mantener.',
+        'La sección de proyectos muestra únicamente el título, el contador y la lista directa de casos de estudio para evitar redundancia con el árbol.',
       ],
       isPlaceholder: true,
       placeholderNote:
-        'Copy editable de la sección Proyectos (F021); actualizable al incorporar los casos reales de Emilio.',
+        'Título editable de la sección Proyectos (F021); los párrafos no se renderizan para ir directo a la lista sin sobre-explicar.',
     },
     {
       id: 'sobre-mi',
